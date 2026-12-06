@@ -5,12 +5,17 @@ extends Node
 signal coins_changed(collected: int, total: int)
 signal health_changed(health: int, max_health: int)
 signal level_completed
+signal magnet_changed(scale: float)
 
 var coins := 0
 var total_coins := 0
 var completed := false
 var max_health := 3
 var health := 3
+## Forza dell'aiuto all'atterraggio ("magnetismo"), per tutto il gioco.
+## 0 = spento, 1 = normale. Si cambia in gioco col tasto M.
+var magnet_scale := 1.0
+const MAGNET_STEPS: Array[float] = [0.0, 0.5, 1.0, 1.5, 2.0]
 
 
 func _ready() -> void:
@@ -58,6 +63,14 @@ func complete_level() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		get_tree().reload_current_scene()
+	elif event.is_action_pressed("magnet"):
+		var i := MAGNET_STEPS.find(magnet_scale)
+		set_magnet_scale(MAGNET_STEPS[(i + 1) % MAGNET_STEPS.size()])
+
+
+func set_magnet_scale(value: float) -> void:
+	magnet_scale = maxf(value, 0.0)
+	magnet_changed.emit(magnet_scale)
 
 
 # --- Comandi ---------------------------------------------------------------
@@ -76,6 +89,7 @@ func _setup_input() -> void:
 	_add_action("camera_up", [], [], [[JOY_AXIS_RIGHT_Y, -1.0]])
 	_add_action("camera_down", [], [], [[JOY_AXIS_RIGHT_Y, 1.0]])
 	_add_action("restart", [KEY_R], [JOY_BUTTON_BACK])
+	_add_action("magnet", [KEY_M], [JOY_BUTTON_Y])
 
 
 func _add_action(action: StringName, keys: Array, buttons: Array = [], axes: Array = []) -> void:

@@ -91,6 +91,23 @@ extends CharacterBody3D
 @export var stomp_bounce_velocity := 11.0
 @export var stomp_bounce_velocity_held := 16.0
 
+@export_group("Magnetismo")
+## Aiuto all'atterraggio: mentre cade, il personaggio viene attirato
+## leggermente verso la piattaforma più vicina se sta per mancarla.
+## Utile soprattutto con i comandi touch.
+@export var magnet_enabled := true
+## Forza dell'aiuto. Si moltiplica con Game.magnet_scale (tasto M in gioco).
+@export_range(0.0, 3.0, 0.05) var magnet_strength := 1.0
+## Fin dove cerca piattaforme attorno al punto in cui atterreresti (m).
+@export var magnet_radius := 2.0
+## Spinta orizzontale massima (m/s²) con forza 1.
+@export var magnet_acceleration := 22.0
+## Quanto all'interno del bordo cerca di farti atterrare (m).
+@export var magnet_edge_margin := 0.5
+## Una superficie conta come "piattaforma" se è almeno così più alta
+## del punto in cui atterreresti (m).
+@export var magnet_min_step := 0.4
+
 @export_group("Aspetto")
 ## Il cappello di carta stagnola (protegge dalle onde della Terra tonda).
 @export var foil_hat := true:
@@ -205,6 +222,8 @@ func _physics_process(delta: float) -> void:
 		_ground_move(dir, delta)
 	else:
 		_air_move(dir, delta)
+		if has_control and not _wall_sliding and _wall_lock <= 0.0:
+			_landing_assist(dir, delta)
 
 	# --- Salto -------------------------------------------------------------
 	if has_control and Input.is_action_just_pressed("jump"):
@@ -336,6 +355,133 @@ func _air_move(dir: Vector3, delta: float) -> void:
 func _set_hvel(hvel: Vector2) -> void:
 	velocity.x = hvel.x
 	velocity.z = hvel.y
+
+
+# --- Magnetismo (aiuto all'atterraggio) -------------------------------------
+
+## Istanti futuri (s) lungo la traiettoria attorno a cui cercare piattaforme.
+const MAGNET_LOOKAHEAD: Array[float] = [0.15, 0.35, 0.6]
+const MAGNET_DIRECTIONS := 8
+const MAGNET_RINGS := 3
+## Ogni quanti frame ripetere la ricerca (in mezzo si usa l'ultimo bersaglio).
+const MAGNET_SEARCH_EVERY := 3
+
+var _magnet_query := PhysicsRayQueryParameters3D.new()
+var _magnet_frame := 0
+## Punto verso cui il magnetismo sta attirando, o NAN se nessuno.
+var magnet_target := Vector3(NAN, NAN, NAN)
+
+
+## Mentre cade, cerca le piattaforme vicine alla traiettoria. Se ce n'è una
+## che sta per mancare di poco, corregge un po' la velocità orizzontale per
+## atterrarci. Non tira mai "all'indietro" rispetto a dove si sta andando,
+## così saltare giù di proposito da un bordo resta possibile.
+func _landing_assist(dir: Vector3, delta: float) -> void:
+	var strength := magnet_strength * Game.magnet_scale
+	# Si attiva poco prima del punto più alto del salto e per tutta la caduta.
+	if not magnet_enabled or strength <= 0.0 or velocity.y > 3.0:
+		magnet_target = Vector3(NAN, NAN, NAN)
+		_magnet_frame = 0
+		return
+	if _magnet_frame % MAGNET_SEARCH_EVERY == 0:
+		magnet_target = _find_magnet_target(dir, strength)
+	_magnet_frame += 1
+	if is_nan(magnet_target.x):
+		return
+	var t := _fall_time(global_position.y - magnet_target.y)
+	if t <= 0.0:
+		magnet_target = Vector3(NAN, NAN, NAN)
+		return
+	var here := Vector2(global_position.x, global_position.z)
+	var need := (Vector2(magnet_target.x, magnet_target.z) - here) / maxf(t, 0.1)
+	var hvel := Vector2(velocity.x, velocity.z)
+	_set_hvel(hvel.move_toward(need, magnet_acceleration * strength * delta))
+
+
+func _find_magnet_target(dir: Vector3, strength: float) -> Vector3:
+	var none := Vector3(NAN, NAN, NAN)
+	var feet := global_position.y
+	var here := Vector2(global_position.x, global_position.z)
+	var hvel := Vector2(velocity.x, velocity.z)
+	# Conta come piattaforma solo ciò che è più alto di quello che c'è sotto ora.
+	var below := _surface_height(here, feet)
+	var min_h := (below if not is_nan(below) else -INF) + magnet_min_step
+
+	# Direzione in cui il giocatore vuole andare: input, altrimenti slancio.
+	var intent := Vector2(dir.x, dir.z)
+	if intent.length() < 0.1:
+		intent = hvel
+	if intent.length() < 0.5:
+		return none  # salto sul posto: nessun aiuto
+	intent = intent.normalized()
+	var max_speed := maxf(run_speed, hvel.length()) * 1.5
+
+	var best := none
+	var best_cost := INF
+	for look in MAGNET_LOOKAHEAD:
+		var center := here + hvel * look
+		for i in MAGNET_DIRECTIONS * MAGNET_RINGS + 1:
+			var p := center
+			if i > 0:
+				var ring := (i - 1) / MAGNET_DIRECTIONS + 1
+				# Anelli sfalsati di mezzo passo, per coprire meglio lo spazio.
+				var a := TAU * (float(i % MAGNET_DIRECTIONS) + 0.5 * (ring % 2)) / MAGNET_DIRECTIONS
+				p += Vector2(cos(a), sin(a)) * magnet_radius * ring / MAGNET_RINGS
+			var h := _surface_height(p, feet)
+			if is_nan(h) or h < min_h:
+				continue
+			# Dove sarei quando arrivo a quell'altezza, senza aiuto?
+			var t := _fall_time(feet - h)
+			var off := p - (here + hvel * t)
+
+			if off.length() > 0.3 and off.normalized().dot(intent) < -0.5:
+				continue  # niente aiuti all'indietro
+			# Spostamento che la spinta riesce a dare nel tempo rimasto:
+			# più è lontano, più serve una caduta lunga (niente "teletrasporti").
+			var reach := 0.5 * magnet_acceleration * strength * t * t * 1.3 + 0.1
+			if off.length() > reach:
+				continue
+			# Un po' più dentro il bordo, se lì la superficie continua e ci si arriva.
+			if off.length() > 0.05:
+				for margin in [magnet_edge_margin, magnet_edge_margin * 0.5]:
+					var inner: Vector2 = p + off.normalized() * margin
+					if (inner - here - hvel * t).length() > reach:
+						continue
+					var inner_h := _surface_height(inner, feet)
+					if not is_nan(inner_h) and absf(inner_h - h) < 0.1:
+						p = inner
+						break
+			# Velocità orizzontale necessaria per arrivarci in tempo.
+			var need := (p - here) / maxf(t, 0.1)
+			if need.length() > max_speed:
+				continue
+			# Preferisce la correzione più piccola; a parità, la superficie più alta
+			# (è quella che si incontra prima cadendo).
+			var cost := (need - hvel).length() - h * 0.01
+			if cost < best_cost:
+				best_cost = cost
+				best = Vector3(p.x, h, p.y)
+	return best
+
+## Altezza della superficie calpestabile sotto il punto (x, z), cercando
+## dall'altezza dei piedi in giù. NAN se non c'è niente.
+func _surface_height(p: Vector2, from_y: float) -> float:
+	_magnet_query.from = Vector3(p.x, from_y + 0.05, p.y)
+	_magnet_query.to = Vector3(p.x, from_y - 40.0, p.y)
+	_magnet_query.collision_mask = 1
+	var hit := get_world_3d().direct_space_state.intersect_ray(_magnet_query)
+	if hit.is_empty() or hit.normal.y < 0.7:
+		return NAN
+	return hit.position.y
+
+
+## Tempo per scendere di "drop" metri con la velocità verticale attuale.
+func _fall_time(drop: float) -> float:
+	if drop <= 0.0:
+		return 0.0
+	var g := gravity * fall_gravity_multiplier
+	var v := velocity.y
+	return (v + sqrt(v * v + 2.0 * g * drop)) / g
 
 
 # --- Salti -------------------------------------------------------------------
