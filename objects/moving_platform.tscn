@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/moving_platform.gd" id="1_mp"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-moving.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="shape_platform"]
+size = Vector3(3.5, 1.05, 3.5)
+
+[node name="MovingPlatform" type="AnimatableBody3D"]
+script = ExtResource("1_mp")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("shape_platform")

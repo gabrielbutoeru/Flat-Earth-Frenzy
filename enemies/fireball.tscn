@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/fireball.gd" id="1_fireball"]
+
+[sub_resource type="SphereShape3D" id="shape_fireball"]
+radius = 0.3
+
+[sub_resource type="StandardMaterial3D" id="mat_core"]
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.45, 1)
+
+[sub_resource type="SphereMesh" id="mesh_core"]
+material = SubResource("mat_core")
+radius = 0.2
+height = 0.4
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="mat_flame"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.08, 0.75)
+
+[sub_resource type="SphereMesh" id="mesh_flame"]
+material = SubResource("mat_flame")
+radius = 0.32
+height = 0.64
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="mat_spark"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="mesh_spark"]
+material = SubResource("mat_spark")
+radius = 0.14
+height = 0.28
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="grad_fire"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.95, 0.5, 1, 1, 0.45, 0.08, 0.8, 0.5, 0.15, 0.05, 0)
+
+[sub_resource type="Curve" id="curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Fireball" type="Area3D"]
+script = ExtResource("1_fireball")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape_fireball")
+
+[node name="Core" type="Node3D" parent="."]
+
+[node name="Inner" type="MeshInstance3D" parent="Core"]
+cast_shadow = 0
+mesh = SubResource("mesh_core")
+
+[node name="Flame" type="MeshInstance3D" parent="Core"]
+cast_shadow = 0
+mesh = SubResource("mesh_flame")
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+amount = 20
+lifetime = 0.35
+local_coords = false
+mesh = SubResource("mesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.15
+spread = 180.0
+gravity = Vector3(0, 2, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+scale_amount_curve = SubResource("curve_shrink")
+color_ramp = SubResource("grad_fire")
+
+[node name="Burst" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 16
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("mesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.2
+spread = 180.0
+gravity = Vector3(0, 3, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+damping_min = 4.0
+damping_max = 6.0
+scale_amount_min = 1.2
+scale_amount_max = 2.0
+scale_amount_curve = SubResource("curve_shrink")
+color_ramp = SubResource("grad_fire")
