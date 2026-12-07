@@ -108,6 +108,31 @@ extends CharacterBody3D
 ## del punto in cui atterreresti (m).
 @export var magnet_min_step := 0.4
 
+@export_group("Livella (arma)")
+## Vero se il personaggio ha già la livella (di solito si trova nel livello).
+@export var has_weapon := false:
+	set(value):
+		has_weapon = value
+		if is_node_ready():
+			_weapon.visible = value
+## Durata di un colpo, dalla carica alla fine del movimento (s).
+@export var attack_duration := 0.3
+## Pausa minima tra la fine di un colpo e il successivo (s).
+@export var attack_cooldown := 0.08
+## Portata del colpo, dal centro del personaggio (m).
+@export var attack_range := 1.75
+## Piccolo scatto in avanti quando si colpisce da terra (m/s).
+@export var attack_lunge := 3.0
+## Colpendo in aria si viene sostenuti per un attimo (una volta per salto).
+@export var attack_air_hop := 5.0
+## Velocità delle palle di fuoco rimandate indietro con la livella.
+@export var fireball_reflect_speed := 15.0
+## La palla torna verso chi l'ha sparata solo se sei girato verso di lui
+## entro quest'angolo (gradi); altrimenti viene solo deviata in avanti.
+@export_range(0.0, 90.0) var fireball_return_angle := 35.0
+## Breve "fermo immagine" quando si colpisce qualcosa (s). 0 = niente.
+@export var hit_stop_time := 0.06
+
 @export_group("Aspetto")
 ## Il cappello di carta stagnola (protegge dalle onde della Terra tonda).
 @export var foil_hat := true:
@@ -163,6 +188,22 @@ var _idle_time := 0.0
 var _flip_rest_y := 0.0
 var _head_rest_y := 0.0
 var _flip_tween: Tween
+# Livella
+const SPIRIT_LEVEL := preload("res://weapons/spirit_level.tscn")
+## Inizio della fase "pericolosa" del colpo e sua durata (s).
+const ATTACK_ACTIVE_START := 0.04
+const ATTACK_ACTIVE_END := 0.22
+var _weapon_holder: Node3D
+var _weapon: Node3D
+var _weapon_trail: CPUParticles3D
+var _attack_t := -1.0  # tempo dall'inizio del colpo; < 0 = non sta colpendo
+var _attack_cd := 0.0
+var _attack_buffer := 0.0  # tasto premuto durante un colpo: parte appena possibile
+var _attack_side := 1.0  # fendenti alterni: dritto e rovescio
+var _combo_timer := 0.0
+var _attack_spin := false  # in aria: giravolta a 360°
+var _air_hop_used := false
+var _attack_hits: Array[Node] = []
 
 
 func _ready() -> void:
@@ -171,6 +212,7 @@ func _ready() -> void:
 	_head_rest_y = head.position.y
 	_air_jumps_left = air_jumps
 	$Model/Flip/Head/FoilHat.visible = foil_hat
+	_build_weapon()
 
 
 func _physics_process(delta: float) -> void:
@@ -189,7 +231,12 @@ func _physics_process(delta: float) -> void:
 	_wall_coyote = maxf(_wall_coyote - delta, 0.0)
 	_update_tree_pass()
 
+	_attack_cd = maxf(_attack_cd - delta, 0.0)
+	_combo_timer = maxf(_combo_timer - delta, 0.0)
+
 	if _climbing:
+		if _attack_t >= 0.0:
+			_end_attack()
 		_climb_process(delta, input)
 		_update_blob_shadow()
 		return
@@ -242,6 +289,16 @@ func _physics_process(delta: float) -> void:
 			_side_flip(dir)
 		else:
 			_jump()
+
+	# --- Livella -----------------------------------------------------------
+	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
+	if has_weapon and has_control and _attack_pressed():
+		_attack_buffer = 0.2
+	if _attack_buffer > 0.0 and _attack_t < 0.0 and _attack_cd <= 0.0 and not _wall_sliding:
+		_attack_buffer = 0.0
+		_start_attack(on_floor, dir)
+	if _attack_t >= 0.0:
+		_attack_process(delta)
 
 	# Mentre si scivola, una leggera spinta verso il muro mantiene il contatto.
 	if _wall_sliding:
@@ -690,6 +747,7 @@ func _after_jump() -> void:
 func _on_landed(fall_speed: float) -> void:
 	_chain_timer = chain_window
 	_air_jumps_left = air_jumps
+	_air_hop_used = false
 	model.scale = Vector3(1.3, 0.7, 1.3)
 	if fall_speed > 8.0:
 		_puff()
@@ -738,6 +796,7 @@ func take_damage(from: Vector3) -> void:
 ## Chiamata quando si salta in testa a un nemico.
 func stomp_bounce() -> void:
 	velocity.y = stomp_bounce_velocity_held if Input.is_action_pressed("jump") else stomp_bounce_velocity
+	_air_hop_used = false
 	_can_cut_jump = false
 	_coyote = 0.0
 	_chain = 0
@@ -779,6 +838,187 @@ func _spin(property: String, amount: float, duration: float) -> void:
 	_flip_tween.tween_callback(func() -> void:
 		flip.rotation.x = 0.0
 		flip.rotation.y = 0.0)
+
+
+# --- Livella (arma) ------------------------------------------------------------
+
+## Crea la livella nella mano destra e la scia di scintille sulla punta.
+func _build_weapon() -> void:
+	_weapon_holder = Node3D.new()
+	_weapon_holder.name = "WeaponHolder"
+	_weapon_holder.position = Vector3(0.0, -0.3, 0.0)
+	arm_r.add_child(_weapon_holder)
+	_weapon = SPIRIT_LEVEL.instantiate()
+	_weapon_holder.add_child(_weapon)
+	_weapon.visible = has_weapon
+
+	_weapon_trail = CPUParticles3D.new()
+	_weapon_trail.emitting = false
+	_weapon_trail.amount = 40
+	_weapon_trail.lifetime = 0.18
+	_weapon_trail.local_coords = false
+	_weapon_trail.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_weapon_trail.emission_box_extents = Vector3(0.02, 0.25, 0.02)
+	_weapon_trail.gravity = Vector3.ZERO
+	_weapon_trail.spread = 180.0
+	_weapon_trail.initial_velocity_max = 0.3
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.05
+	mesh.height = 0.1
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	mesh.material = mat
+	_weapon_trail.mesh = mesh
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 1.0, 0.85, 0.9))
+	ramp.set_color(1, Color(1.0, 0.8, 0.2, 0.0))
+	_weapon_trail.color_ramp = ramp
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 1.0))
+	curve.add_point(Vector2(1.0, 0.2))
+	_weapon_trail.scale_amount_curve = curve
+	_weapon_trail.position = Vector3(0.0, -0.45, 0.0)
+	_weapon.add_child(_weapon_trail)
+
+
+## Raccolta del power-up.
+func equip_weapon() -> void:
+	has_weapon = true
+	_weapon_holder.scale = Vector3.ONE * 0.01
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_property(_weapon_holder, "scale", Vector3.ONE, 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	model.scale = Vector3(0.8, 1.3, 0.8)
+	_spin("rotation:y", TAU, 0.5)
+
+
+## Il click sinistro serve anche a ricatturare il mouse: in quel caso non colpisce.
+func _attack_pressed() -> bool:
+	if not Input.is_action_just_pressed("attack"):
+		return false
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return false
+	return true
+
+
+func _start_attack(on_floor: bool, dir: Vector3) -> void:
+	_attack_t = 0.0
+	_attack_hits.clear()
+	_attack_side = -_attack_side if _combo_timer > 0.0 else 1.0
+	_attack_spin = not on_floor
+	# Si colpisce nella direzione in cui si sta spingendo la levetta.
+	if dir.length() > 0.3:
+		model.rotation.y = atan2(-dir.x, -dir.z)
+	var forward := -model.global_basis.z
+	if on_floor:
+		var hvel := Vector2(velocity.x, velocity.z) + Vector2(forward.x, forward.z) * attack_lunge
+		_set_hvel(hvel.limit_length(maxf(run_speed, Vector2(velocity.x, velocity.z).length())))
+		_skidding = false
+	else:
+		# Giravolta in aria: una volta per salto dà anche un piccolo sostegno.
+		if not _air_hop_used and velocity.y < attack_air_hop:
+			velocity.y = attack_air_hop
+			_air_hop_used = true
+			_can_cut_jump = false
+		_spin("rotation:y", -TAU * _attack_side, attack_duration * 0.9)
+	_weapon_trail.emitting = true
+
+
+func _attack_process(delta: float) -> void:
+	_attack_t += delta
+	if _attack_t >= ATTACK_ACTIVE_START and _attack_t <= ATTACK_ACTIVE_END:
+		_check_attack_hits()
+	if _attack_t >= ATTACK_ACTIVE_END:
+		_weapon_trail.emitting = false
+	if _attack_t >= attack_duration:
+		_end_attack()
+
+
+func _end_attack() -> void:
+	_attack_t = -1.0
+	_attack_cd = attack_cooldown
+	_combo_timer = 0.35
+	_weapon_trail.emitting = false
+
+
+## Vero se il colpo in corso copre il punto: serve ai nemici per non
+## ferire il giocatore mentre li sta colpendo.
+func weapon_covers(point: Vector3) -> bool:
+	return _attack_t >= 0.0 and _attack_t <= ATTACK_ACTIVE_END and _in_swing(point)
+
+
+func _in_swing(point: Vector3) -> bool:
+	var d := point - (global_position + Vector3.UP * 0.8)
+	if absf(d.y) > (1.7 if _attack_spin else 1.3):
+		return false
+	var flat := Vector3(d.x, 0.0, d.z)
+	if flat.length() > attack_range:
+		return false
+	if _attack_spin or flat.length() < 0.6:
+		return true  # la giravolta colpisce tutto attorno
+	var forward := -model.global_basis.z
+	forward.y = 0.0
+	return flat.normalized().dot(forward.normalized()) > -0.2
+
+
+func _check_attack_hits() -> void:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy in _attack_hits or not enemy.has_method("hit_by_weapon"):
+			continue
+		var hurtbox := enemy.get_node_or_null("Hurtbox") as Node3D
+		var point: Vector3 = hurtbox.global_position if hurtbox else enemy.global_position
+		if _in_swing(point):
+			_attack_hits.append(enemy)
+			enemy.hit_by_weapon(global_position)
+			_hit_effect(point)
+	for fireball in get_tree().get_nodes_in_group("fireballs"):
+		if fireball in _attack_hits or not _in_swing(fireball.global_position):
+			continue
+		_attack_hits.append(fireball)
+		if fireball.reflect(-model.global_basis.z, fireball_reflect_speed, fireball_return_angle):
+			_hit_effect(fireball.global_position)
+
+
+## Stelline + brevissimo fermo immagine: dà "peso" al colpo.
+func _hit_effect(point: Vector3) -> void:
+	var burst := CPUParticles3D.new()
+	burst.one_shot = true
+	burst.explosiveness = 1.0
+	burst.amount = 14
+	burst.lifetime = 0.35
+	burst.spread = 180.0
+	burst.gravity = Vector3.ZERO
+	burst.initial_velocity_min = 3.0
+	burst.initial_velocity_max = 6.0
+	burst.damping_min = 8.0
+	burst.damping_max = 10.0
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.07
+	mesh.height = 0.14
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.95, 0.55)
+	mesh.material = mat
+	burst.mesh = mesh
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 1.0))
+	curve.add_point(Vector2(1.0, 0.0))
+	burst.scale_amount_curve = curve
+	get_tree().current_scene.add_child(burst)
+	burst.global_position = point
+	burst.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(burst.queue_free)
+	if hit_stop_time > 0.0:
+		Engine.time_scale = 0.05
+		await get_tree().create_timer(hit_stop_time, true, false, true).timeout
+		Engine.time_scale = 1.0
 
 
 func _puff() -> void:
@@ -884,7 +1124,31 @@ func _animate_limbs(delta: float, on_floor: bool, speed: float) -> void:
 	leg_l.rotation.x = lerp_angle(leg_l.rotation.x, leg_l_x, t)
 	leg_r.rotation.x = lerp_angle(leg_r.rotation.x, leg_r_x, t)
 	arm_l.rotation = arm_l.rotation.lerp(arm_l_rot, t)
-	arm_r.rotation = arm_r.rotation.lerp(arm_r_rot, t)
+
+	# Livella: a riposo è tenuta in avanti come un bastone; nel colpo
+	# diventa il prolungamento del braccio.
+	var holder_x := 1.25
+	if _attack_t >= 0.0:
+		holder_x = 0.0
+		if _attack_spin:
+			# Giravolta: braccio teso di lato, il giro lo fa tutto il corpo.
+			arm_r_rot = Vector3(1.5, -1.45, 0.0)
+		else:
+			# Fendente orizzontale: carica breve, poi spazzata veloce.
+			var k := clampf((_attack_t - ATTACK_ACTIVE_START) / (ATTACK_ACTIVE_END - ATTACK_ACTIVE_START), 0.0, 1.0)
+			k = 1.0 - pow(1.0 - k, 3.0)  # parte veloce e rallenta
+			var yaw := lerpf(-1.7, 1.3, k) * _attack_side
+			if _attack_t < ATTACK_ACTIVE_START:
+				yaw = -1.9 * _attack_side
+			arm_r.rotation = Vector3(1.45, yaw, 0.0)
+			arm_l_rot = Vector3(-0.6, 0.0, -1.0)
+			arm_l.rotation = arm_l.rotation.lerp(arm_l_rot, t)
+	elif has_weapon and not _climbing and not _wall_sliding:
+		arm_r_rot.x = arm_r_rot.x * 0.5 + 0.35  # braccio un po' in avanti, oscilla meno
+	if _attack_t < 0.0 or _attack_spin:
+		arm_r.rotation = arm_r.rotation.lerp(arm_r_rot, 1.0 - exp(-(40.0 if _attack_t >= 0.0 else 18.0) * delta))
+	if _weapon_holder:
+		_weapon_holder.rotation.x = lerpf(_weapon_holder.rotation.x, holder_x, 1.0 - exp(-30.0 * delta))
 	flip.position.y = lerpf(flip.position.y, _flip_rest_y + bob, t)
 	flip.rotation.z = lerpf(flip.rotation.z, sway, t)
 	head.position.y = lerpf(head.position.y, head_y, t)

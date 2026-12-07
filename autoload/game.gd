@@ -6,6 +6,8 @@ signal coins_changed(collected: int, total: int)
 signal health_changed(health: int, max_health: int)
 signal level_completed
 signal magnet_changed(scale: float)
+## Messaggio temporaneo da mostrare a schermo (lo visualizza l'HUD).
+signal message(text: String, duration: float)
 
 var coins := 0
 var total_coins := 0
@@ -68,6 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_magnet_scale(MAGNET_STEPS[(i + 1) % MAGNET_STEPS.size()])
 
 
+func show_message(text: String, duration := 3.0) -> void:
+	message.emit(text, duration)
+
+
 func set_magnet_scale(value: float) -> void:
 	magnet_scale = maxf(value, 0.0)
 	magnet_changed.emit(magnet_scale)
@@ -90,9 +96,11 @@ func _setup_input() -> void:
 	_add_action("camera_down", [], [], [[JOY_AXIS_RIGHT_Y, 1.0]])
 	_add_action("restart", [KEY_R], [JOY_BUTTON_BACK])
 	_add_action("magnet", [KEY_M], [JOY_BUTTON_Y])
+	_add_action("attack", [KEY_F, KEY_J], [JOY_BUTTON_B], [], [MOUSE_BUTTON_LEFT])
 
 
-func _add_action(action: StringName, keys: Array, buttons: Array = [], axes: Array = []) -> void:
+func _add_action(action: StringName, keys: Array, buttons: Array = [], axes: Array = [],
+		mouse_buttons: Array = []) -> void:
 	if InputMap.has_action(action):
 		return
 	InputMap.add_action(action, 0.2)
@@ -108,4 +116,8 @@ func _add_action(action: StringName, keys: Array, buttons: Array = [], axes: Arr
 		var ev := InputEventJoypadMotion.new()
 		ev.axis = axis[0]
 		ev.axis_value = axis[1]
+		InputMap.action_add_event(action, ev)
+	for mouse_button: MouseButton in mouse_buttons:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = mouse_button
 		InputMap.action_add_event(action, ev)

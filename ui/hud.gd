@@ -13,6 +13,7 @@ func _ready() -> void:
 	Game.level_completed.connect(_on_level_completed)
 	win_label.hide()
 	Game.magnet_changed.connect(_on_magnet_changed)
+	Game.message.connect(_show_toast)
 	_toast = Label.new()
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.offset_top = 40.0
@@ -35,12 +36,20 @@ func _on_coins_changed(collected: int, total: int) -> void:
 
 
 func _on_magnet_changed(scale: float) -> void:
-	_toast.text = "Magnetismo: SPENTO" if scale <= 0.0 else "Magnetismo: %d%%" % roundi(scale * 100.0)
+	_show_toast("Magnetismo: SPENTO" if scale <= 0.0 else "Magnetismo: %d%%" % roundi(scale * 100.0), 1.2)
+
+
+## Messaggio in alto al centro che sparisce da solo.
+func _show_toast(text: String, duration: float) -> void:
+	_toast.text = text
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast.modulate.a = 1.0
+	_toast.pivot_offset = _toast.size * 0.5
+	_toast.scale = Vector2.ONE * 1.15
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.2)
+	_toast_tween.tween_property(_toast, "scale", Vector2.ONE, 0.15)
+	_toast_tween.tween_interval(duration)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
 
 

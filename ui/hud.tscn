@@ -59,5 +59,5 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
-text = "WASD muovi  ·  Shift corri  ·  Spazio salta (a tempo x3, in aria x2, salta in testa ai nemici)  ·  Mouse/Q/E camera  ·  M magnetismo  ·  R ricomincia  ·  Esc mouse"
+text = "WASD muovi  ·  Shift corri  ·  Spazio salta  ·  F/click colpisci  ·  Mouse/Q/E camera  ·  M magnetismo  ·  R ricomincia  ·  Esc mouse"
 horizontal_alignment = 1

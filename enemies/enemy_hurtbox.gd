@@ -1,3 +1,4 @@
+@tool
 class_name EnemyHurtbox
 extends Area3D
 ## Zona di contatto di un nemico, condivisa da tutti i nemici.
@@ -18,6 +19,9 @@ var _prev_feet := -INF
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		return
 	collision_layer = 0
 	collision_mask = 2
 	monitorable = false
@@ -43,5 +47,6 @@ func _physics_process(_delta: float) -> void:
 				active = false
 				player.stomp_bounce()
 				stomped.emit(player)
-			else:
+			elif not player.weapon_covers(global_position):
+				# (se il giocatore lo sta colpendo con la livella, vince lui)
 				player.take_damage(global_position)
