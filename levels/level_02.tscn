@@ -1,0 +1,565 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="1_trlnf"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="2_wbcm7"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_rx8ll"]
+[ext_resource type="Script" path="res://levels/snowfall.gd" id="4_i2hfq"]
+[ext_resource type="Shader" path="res://materials/terrain.gdshader" id="5_e5r1g"]
+[ext_resource type="Script" path="res://levels/auto_collision.gd" id="6_51bph"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/crate-strong.glb" id="7_jnccu"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/barrel.glb" id="8_078i3"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-snow-large-tall.glb" id="9_8eppb"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-snow-low.glb" id="10_4x4uk"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-snow-low-large.glb" id="11_qobob"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-snow-large.glb" id="12_5n45u"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/platform.glb" id="13_f1l0e"]
+[ext_resource type="PackedScene" path="res://objects/climbable_tree.tscn" id="14_vthfq"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/flag.glb" id="15_1p3se"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-pine-snow-small.glb" id="16_opxnq"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-pine-snow.glb" id="17_kdw0q"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-snow.glb" id="18_2huw0"]
+[ext_resource type="PackedScene" path="res://objects/spike_trap.tscn" id="19_ntmpm"]
+[ext_resource type="PackedScene" path="res://objects/moving_platform.tscn" id="20_looio"]
+[ext_resource type="PackedScene" path="res://objects/goal.tscn" id="21_n8b4s"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/sign.glb" id="22_5iq0o"]
+[ext_resource type="PackedScene" path="res://objects/snowman.tscn" id="23_aev32"]
+[ext_resource type="PackedScene" path="res://enemies/globe_walker.tscn" id="24_nvxx5"]
+[ext_resource type="PackedScene" path="res://enemies/sun_shooter.tscn" id="25_cnl6i"]
+[ext_resource type="PackedScene" path="res://objects/level_pickup.tscn" id="26_3uk1w"]
+[ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="27_o03lv"]
+[ext_resource type="PackedScene" path="res://objects/coin.tscn" id="28_d0asq"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rcvan"]
+sky_top_color = Color(0.38, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.86, 0.91, 0.98, 1)
+ground_bottom_color = Color(0.2, 0.25, 0.4, 1)
+ground_horizon_color = Color(0.86, 0.91, 0.98, 1)
+
+[sub_resource type="Sky" id="Sky_4cxxk"]
+sky_material = SubResource("ProceduralSkyMaterial_rcvan")
+
+[sub_resource type="Environment" id="Environment_cgvrk"]
+background_mode = 2
+sky = SubResource("Sky_4cxxk")
+ambient_light_source = 3
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.84, 0.9, 0.98, 1)
+fog_density = 0.004
+fog_sky_affect = 0.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3dfui"]
+render_priority = 0
+shader = ExtResource("5_e5r1g")
+shader_parameter/top_color = Color(0.95, 0.97, 1, 1)
+shader_parameter/top_color_alt = Color(0.89, 0.93, 0.99, 1)
+shader_parameter/side_color = Color(0.62, 0.72, 0.86, 1)
+shader_parameter/side_color_alt = Color(0.56, 0.66, 0.82, 1)
+shader_parameter/tile_size = 2.0
+shader_parameter/roughness_value = 0.9
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c16ne"]
+render_priority = 0
+shader = ExtResource("5_e5r1g")
+shader_parameter/top_color = Color(0.93, 0.97, 1, 1)
+shader_parameter/top_color_alt = Color(0.86, 0.93, 1, 1)
+shader_parameter/side_color = Color(0.66, 0.84, 0.98, 1)
+shader_parameter/side_color_alt = Color(0.58, 0.78, 0.95, 1)
+shader_parameter/tile_size = 1.0
+shader_parameter/roughness_value = 0.25
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tpsyo"]
+height = 0.2
+radius = 8.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ukxej"]
+albedo_color = Color(0.62, 0.84, 0.98, 1)
+metallic = 0.15
+roughness = 0.06
+clearcoat_enabled = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kc2bu"]
+material = SubResource("StandardMaterial3D_ukxej")
+top_radius = 8.0
+bottom_radius = 8.0
+height = 0.2
+
+[node name="Level02" type="Node3D" unique_id=557332602]
+script = ExtResource("1_trlnf")
+level_title = "Livello 2 · Il Muro di Ghiaccio"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2107384658]
+environment = SubResource("Environment_cgvrk")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=174253948]
+transform = Transform3D(0.8192, 0.4394, -0.3687, 0, 0.6428, 0.766, 0.5736, -0.6275, 0.5266, 0, 20, 0)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.05
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="HUD" parent="." unique_id=1881846273 instance=ExtResource("2_wbcm7")]
+
+[node name="Player" parent="." unique_id=675132338 instance=ExtResource("3_rx8ll")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 22)
+
+[node name="Snowfall" type="CPUParticles3D" parent="." unique_id=1660906383]
+amount = 700
+script = ExtResource("4_i2hfq")
+
+[node name="FlatEarth" type="CSGCylinder3D" parent="." unique_id=1425009415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+use_collision = true
+radius = 30.0
+height = 4.0
+sides = 64
+material = SubResource("ShaderMaterial_3dfui")
+
+[node name="IceRim" type="CSGCylinder3D" parent="." unique_id=835635453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+use_collision = true
+radius = 30.0
+height = 1.2
+sides = 64
+material = SubResource("ShaderMaterial_c16ne")
+
+[node name="Hole" type="CSGCylinder3D" parent="IceRim" unique_id=1313878453]
+operation = 2
+radius = 29.0
+sides = 64
+
+[node name="IceWall" type="CSGCombiner3D" parent="." unique_id=1025350943]
+use_collision = true
+
+[node name="Block" type="CSGBox3D" parent="IceWall" unique_id=2007345876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -27)
+size = Vector3(62, 12, 8)
+material = SubResource("ShaderMaterial_c16ne")
+
+[node name="WorldEdge" type="CSGCylinder3D" parent="IceWall" unique_id=1563854703]
+operation = 1
+radius = 29.5
+height = 30.0
+sides = 64
+material = SubResource("ShaderMaterial_c16ne")
+
+[node name="Terrain" type="Node3D" parent="." unique_id=580434257]
+script = ExtResource("6_51bph")
+
+[node name="Crate1" parent="Terrain" unique_id=903411494 instance=ExtResource("7_jnccu")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6, 0, 20)
+
+[node name="Crate2" parent="Terrain" unique_id=621926845 instance=ExtResource("7_jnccu")]
+transform = Transform3D(1.9318516, 0, 0.5176381, 0, 2, 0, -0.5176381, 0, 1.9318516, 7.3, 0, 20.2)
+
+[node name="Crate3" parent="Terrain" unique_id=952612415 instance=ExtResource("7_jnccu")]
+transform = Transform3D(1.9696155, 0, -0.34729636, 0, 2, 0, 0.34729636, 0, 1.9696155, 6.6, 1.2, 20.1)
+
+[node name="Barrel1" parent="Terrain" unique_id=1801561532 instance=ExtResource("8_078i3")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 0, 22)
+
+[node name="Barrel2" parent="Terrain" unique_id=1636380117 instance=ExtResource("8_078i3")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.7, 0, 23)
+
+[node name="CorridorWallL1" parent="Terrain" unique_id=94643477 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9, 0, -7)
+
+[node name="CorridorWallL2" parent="Terrain" unique_id=128088745 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9, 0, -11)
+
+[node name="CorridorWallL3" parent="Terrain" unique_id=1506858069 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9, 0, -15)
+
+[node name="CorridorWallR1" parent="Terrain" unique_id=1335131066 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9, 0, -7)
+
+[node name="CorridorWallR2" parent="Terrain" unique_id=564097252 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9, 0, -11)
+
+[node name="CorridorWallR3" parent="Terrain" unique_id=879741730 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9, 0, -15)
+
+[node name="Stone5" parent="Terrain" unique_id=432655237 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4, 0, -10)
+
+[node name="Stone2" parent="Terrain" unique_id=2054362205 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2, 0, -8)
+
+[node name="Stone7" parent="Terrain" unique_id=1964331158 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2, 0, -12)
+
+[node name="Stone1" parent="Terrain" unique_id=956512324 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -6)
+
+[node name="Stone4" parent="Terrain" unique_id=1904940868 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -10)
+
+[node name="Stone8" parent="Terrain" unique_id=1707640134 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -14)
+
+[node name="Stone6" parent="Terrain" unique_id=370431733 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2, 0, -12)
+
+[node name="Stone3" parent="Terrain" unique_id=894769282 instance=ExtResource("10_4x4uk")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4, 0, -8)
+
+[node name="Stair1" parent="Terrain" unique_id=1996224904 instance=ExtResource("11_qobob")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10, 0, -19)
+
+[node name="Stair2" parent="Terrain" unique_id=1510335736 instance=ExtResource("12_5n45u")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14, 0, -19)
+
+[node name="Stair3" parent="Terrain" unique_id=1560355617 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -18, 0, -17)
+
+[node name="Floating1" parent="Terrain" unique_id=756364620 instance=ExtResource("13_f1l0e")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -13, 5.5, -20)
+
+[node name="Floating2" parent="Terrain" unique_id=2123254528 instance=ExtResource("13_f1l0e")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -8, 7.5, -20)
+
+[node name="PillarBase" parent="Terrain" unique_id=1250164518 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9, 0, -19)
+
+[node name="PillarTop" parent="Terrain" unique_id=1417738031 instance=ExtResource("9_8eppb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 9, 4, -19)
+
+[node name="WallLedge" parent="Terrain" unique_id=747918828 instance=ExtResource("13_f1l0e")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 8.5, 10.4, -22.2)
+
+[node name="ClimbPine" parent="Terrain" unique_id=2032889269 instance=ExtResource("14_vthfq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -20)
+trunk_height = 8.0
+crown_type = 3
+
+[node name="GoalFlag" parent="Terrain" unique_id=493815928 instance=ExtResource("15_1p3se")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 2.5, 12, -27.5)
+
+[node name="WallPine1" parent="Terrain" unique_id=1134447458 instance=ExtResource("16_opxnq")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -12, 12, -26)
+
+[node name="WallPine2" parent="Terrain" unique_id=741477353 instance=ExtResource("16_opxnq")]
+transform = Transform3D(1.5320889, 0, 1.2855752, 0, 2, 0, -1.2855752, 0, 1.5320889, 12, 12, -26.5)
+
+[node name="WallPine3" parent="Terrain" unique_id=480821639 instance=ExtResource("16_opxnq")]
+transform = Transform3D(0.6156363, 0, 1.6914467, 0, 1.8, 0, -1.6914467, 0, 0.6156363, -6, 12, -28.5)
+
+[node name="Pine1" parent="Terrain" unique_id=923441669 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, -12, 0, 20)
+
+[node name="Pine2" parent="Terrain" unique_id=467047659 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(1.7569982, 0, 1.323993, 0, 2.2, 0, -1.323993, 0, 1.7569982, 12, 0, 23)
+
+[node name="Pine3" parent="Terrain" unique_id=431702844 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(0.71665716, 0, 2.4992802, 0, 2.6, 0, -2.4992802, 0, 0.71665716, -16, 0, 9)
+
+[node name="Pine4" parent="Terrain" unique_id=1073737223 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(-0.78840953, 0, 2.053877, 0, 2.2, 0, -2.053877, 0, -0.78840953, 15, 0, 8)
+
+[node name="Pine5" parent="Terrain" unique_id=1681627649 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(-2.12012, 0, 1.3247983, 0, 2.5, 0, -1.3247983, 0, -2.12012, -20, 0, -3)
+
+[node name="Pine6" parent="Terrain" unique_id=881163980 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(-2.2912478, 0, -0.20045836, 0, 2.3, 0, 0.20045836, 0, -2.2912478, 20, 0, -5)
+
+[node name="Pine7" parent="Terrain" unique_id=1979016437 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(-1.4862896, 0, -1.3382612, 0, 2, 0, 1.3382612, 0, -1.4862896, -22, 0, 14)
+
+[node name="Pine8" parent="Terrain" unique_id=1961775104 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(-0.45794126, 0, -2.3559055, 0, 2.4, 0, 2.3559055, 0, -0.45794126, 22, 0, 12)
+
+[node name="Pine9" parent="Terrain" unique_id=295652240 instance=ExtResource("17_kdw0q")]
+transform = Transform3D(0.876742, 0, -1.7975882, 0, 2, 0, 1.7975882, 0, 0.876742, -11, 0, -9)
+
+[node name="SnowTree1" parent="Terrain" unique_id=628123397 instance=ExtResource("18_2huw0")]
+transform = Transform3D(2.0673237, 0, 0.75244427, 0, 2.2, 0, -0.75244427, 0, 2.0673237, 8, 0, 25)
+
+[node name="SnowTree2" parent="Terrain" unique_id=578147574 instance=ExtResource("18_2huw0")]
+transform = Transform3D(2.078461, 0, -1.2, 0, 2.4, 0, 1.2, 0, 2.078461, -24, 0, 4)
+
+[node name="SmallPine1" parent="Terrain" unique_id=1564747001 instance=ExtResource("16_opxnq")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9, 0, 25)
+
+[node name="SmallPine2" parent="Terrain" unique_id=2053466676 instance=ExtResource("16_opxnq")]
+transform = Transform3D(1.2855753, 0, 1.5320889, 0, 2, 0, -1.5320889, 0, 1.2855753, 10, 0, 13)
+
+[node name="FrozenLake" type="StaticBody3D" parent="." unique_id=1161661111 groups=["slippery"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FrozenLake" unique_id=1077182345]
+shape = SubResource("CylinderShape3D_tpsyo")
+
+[node name="Ice" type="MeshInstance3D" parent="FrozenLake" unique_id=1575700385]
+mesh = SubResource("CylinderMesh_kc2bu")
+
+[node name="SpikeTraps" type="Node3D" parent="." unique_id=787515657]
+
+[node name="Spikes1" parent="SpikeTraps" unique_id=1526303704 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -6)
+
+[node name="Spikes2" parent="SpikeTraps" unique_id=359758059 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -8)
+
+[node name="Spikes3" parent="SpikeTraps" unique_id=881051615 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -10)
+
+[node name="Spikes4" parent="SpikeTraps" unique_id=1362416087 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -12)
+
+[node name="Spikes5" parent="SpikeTraps" unique_id=626871886 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -14)
+
+[node name="Spikes6" parent="SpikeTraps" unique_id=1942886564 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -4, 0, -6)
+
+[node name="Spikes7" parent="SpikeTraps" unique_id=1566015910 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -4, 0, -8)
+
+[node name="Spikes8" parent="SpikeTraps" unique_id=1226429539 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -4, 0, -12)
+
+[node name="Spikes9" parent="SpikeTraps" unique_id=441533950 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -4, 0, -14)
+
+[node name="Spikes10" parent="SpikeTraps" unique_id=1286795373 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2, 0, -6)
+
+[node name="Spikes11" parent="SpikeTraps" unique_id=1906500214 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2, 0, -10)
+
+[node name="Spikes12" parent="SpikeTraps" unique_id=1995521330 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2, 0, -14)
+
+[node name="Spikes13" parent="SpikeTraps" unique_id=247695560 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, -8)
+
+[node name="Spikes14" parent="SpikeTraps" unique_id=639800115 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, -12)
+
+[node name="Spikes15" parent="SpikeTraps" unique_id=1879950053 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 2, 0, -6)
+
+[node name="Spikes16" parent="SpikeTraps" unique_id=1601442128 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 2, 0, -8)
+
+[node name="Spikes17" parent="SpikeTraps" unique_id=1165220910 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 2, 0, -10)
+
+[node name="Spikes18" parent="SpikeTraps" unique_id=2122960434 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 2, 0, -14)
+
+[node name="Spikes19" parent="SpikeTraps" unique_id=1770522194 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 4, 0, -6)
+
+[node name="Spikes20" parent="SpikeTraps" unique_id=22218141 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 4, 0, -10)
+
+[node name="Spikes21" parent="SpikeTraps" unique_id=2000313497 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 4, 0, -12)
+
+[node name="Spikes22" parent="SpikeTraps" unique_id=481892835 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 4, 0, -14)
+
+[node name="Spikes23" parent="SpikeTraps" unique_id=481974719 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, -6)
+
+[node name="Spikes24" parent="SpikeTraps" unique_id=13319139 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, -8)
+
+[node name="Spikes25" parent="SpikeTraps" unique_id=1557091608 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, -10)
+
+[node name="Spikes26" parent="SpikeTraps" unique_id=745999893 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, -12)
+
+[node name="Spikes27" parent="SpikeTraps" unique_id=1588044381 instance=ExtResource("19_ntmpm")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, -14)
+
+[node name="MovingPlatform" parent="." unique_id=1862517256 instance=ExtResource("20_looio")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7.4, -20)
+offset = Vector3(8, 0, 0)
+duration = 3.5
+
+[node name="Goal" parent="." unique_id=1701384772 instance=ExtResource("21_n8b4s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2, -27)
+
+[node name="Decor" type="Node3D" parent="." unique_id=1770033393]
+
+[node name="Sign" parent="Decor" unique_id=1249340983 instance=ExtResource("22_5iq0o")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.5, 0, 19.5)
+
+[node name="Snowman1" parent="Decor" unique_id=1413035522 instance=ExtResource("23_aev32")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4, 0, 18.5)
+
+[node name="Snowman2" parent="Decor" unique_id=1615664433 instance=ExtResource("23_aev32")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.5, 0, -1)
+
+[node name="Enemies" type="Node3D" parent="." unique_id=58794614]
+
+[node name="Walker1" parent="Enemies" unique_id=1171078086 instance=ExtResource("24_nvxx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 16)
+routine = 2
+routine_distance = 2.0
+action_radius = 5.0
+
+[node name="Walker2" parent="Enemies" unique_id=1825999391 instance=ExtResource("24_nvxx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1)
+routine = 3
+custom_route = Array[Vector3]([Vector3(10, 0, 0)])
+route_ping_pong = true
+action_radius = 5.0
+
+[node name="Walker3" parent="Enemies" unique_id=1903725382 instance=ExtResource("24_nvxx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 8)
+routine = 2
+routine_distance = 2.0
+action_radius = 5.0
+
+[node name="Walker4" parent="Enemies" unique_id=11248534 instance=ExtResource("24_nvxx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -20)
+routine = 3
+custom_route = Array[Vector3]([Vector3(9, 0, 0)])
+route_ping_pong = true
+
+[node name="Walker5" parent="Enemies" unique_id=70769989 instance=ExtResource("24_nvxx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 4, -17)
+routine = 0
+action_radius = 3.0
+
+[node name="Walker6" parent="Enemies" unique_id=1897095257 instance=ExtResource("24_nvxx5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 12, -26)
+routine = 3
+custom_route = Array[Vector3]([Vector3(14, 0, 0)])
+route_ping_pong = true
+action_radius = 5.0
+
+[node name="Sun1" parent="Enemies" unique_id=1160589344 instance=ExtResource("25_cnl6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -10)
+action_radius = 8.0
+action_height = 7.0
+
+[node name="Sun2" parent="Enemies" unique_id=473290267 instance=ExtResource("25_cnl6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3, -15)
+routine = 2
+routine_distance = 1.5
+action_radius = 9.0
+
+[node name="Sun3" parent="Enemies" unique_id=1697081931 instance=ExtResource("25_cnl6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 15, -27)
+routine = 3
+custom_route = Array[Vector3]([Vector3(-10, 0, 0)])
+route_ping_pong = true
+action_radius = 11.0
+action_height = 12.0
+
+[node name="Powerups" type="Node3D" parent="." unique_id=492248394]
+
+[node name="LevelPickup" parent="Powerups" unique_id=1172845011 instance=ExtResource("26_3uk1w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 17)
+
+[node name="Hearts" type="Node3D" parent="." unique_id=410801337]
+
+[node name="Heart1" parent="Hearts" unique_id=797169128 instance=ExtResource("27_o03lv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1, -1)
+
+[node name="Heart2" parent="Hearts" unique_id=563039208 instance=ExtResource("27_o03lv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 9.1, -20)
+
+[node name="Coins" type="Node3D" parent="." unique_id=2027437902]
+
+[node name="Coin1" parent="Coins" unique_id=1239113707 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 18)
+
+[node name="Coin2" parent="Coins" unique_id=776390079 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 15.5)
+
+[node name="Coin3" parent="Coins" unique_id=715438333 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 13)
+
+[node name="Coin4" parent="Coins" unique_id=857519967 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, 4)
+
+[node name="Coin5" parent="Coins" unique_id=495510746 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 1, 7.8971143)
+
+[node name="Coin6" parent="Coins" unique_id=167556245 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1, 7.8971143)
+
+[node name="Coin7" parent="Coins" unique_id=1709994527 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1, 4)
+
+[node name="Coin8" parent="Coins" unique_id=1471710306 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1, 0.102885686)
+
+[node name="Coin9" parent="Coins" unique_id=1135800845 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 1, 0.102885686)
+
+[node name="Coin10" parent="Coins" unique_id=691459535 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -6)
+
+[node name="Coin11" parent="Coins" unique_id=1999298162 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -8)
+
+[node name="Coin12" parent="Coins" unique_id=1979566303 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, -8)
+
+[node name="Coin13" parent="Coins" unique_id=991489104 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -10)
+
+[node name="Coin14" parent="Coins" unique_id=2126646651 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.2, -10)
+
+[node name="Coin15" parent="Coins" unique_id=146571700 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.2, -12)
+
+[node name="Coin16" parent="Coins" unique_id=1884577582 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -12)
+
+[node name="Coin17" parent="Coins" unique_id=408518584 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -14)
+
+[node name="Coin18" parent="Coins" unique_id=753565018 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2, -19)
+
+[node name="Coin19" parent="Coins" unique_id=594620928 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, -19)
+
+[node name="Coin20" parent="Coins" unique_id=446566984 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 5, -16)
+
+[node name="Coin21" parent="Coins" unique_id=1976714721 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 7.1, -20)
+
+[node name="Coin22" parent="Coins" unique_id=1316461901 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 9.1, -21)
+
+[node name="Coin23" parent="Coins" unique_id=1329451798 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 10, -20)
+
+[node name="Coin24" parent="Coins" unique_id=2133328757 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 10.5, -20)
+
+[node name="Coin25" parent="Coins" unique_id=276045587 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 10, -20)
+
+[node name="Coin26" parent="Coins" unique_id=1208030022 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 9, -19)
+
+[node name="Coin27" parent="Coins" unique_id=1178232581 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 9.5, -22)
+
+[node name="Coin28" parent="Coins" unique_id=1461030342 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 11.9, -22)
+
+[node name="Coin29" parent="Coins" unique_id=1288807182 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 13, -26)
+
+[node name="Coin30" parent="Coins" unique_id=162860002 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 13, -26)
+
+[node name="Coin31" parent="Coins" unique_id=7191300 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -24.5)
+
+[node name="Coin32" parent="Coins" unique_id=1300806963 instance=ExtResource("28_d0asq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 13.4, -20)

@@ -12,6 +12,8 @@ signal message(text: String, duration: float)
 var coins := 0
 var total_coins := 0
 var completed := false
+## Livello successivo (lo imposta ogni livello all'avvio; vuoto = ultimo).
+var next_level := ""
 var max_health := 3
 var health := 3
 ## Forza dell'aiuto all'atterraggio ("magnetismo"), per tutto il gioco.
@@ -60,6 +62,11 @@ func complete_level() -> void:
 		return
 	completed = true
 	level_completed.emit()
+	if next_level != "":
+		var target := next_level
+		await get_tree().create_timer(3.0).timeout
+		if completed and next_level == target:  # nel frattempo nessun riavvio
+			get_tree().change_scene_to_file(target)
 
 
 func _unhandled_input(event: InputEvent) -> void:

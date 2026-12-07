@@ -54,8 +54,9 @@ func _show_toast(text: String, duration: float) -> void:
 
 
 func _on_level_completed() -> void:
-	win_label.text = "LIVELLO COMPLETATO!\nMonete: %d / %d\n\nPremi R per ricominciare" \
-		% [Game.coins, Game.total_coins]
+	var next := "Prossimo livello in arrivo..." if Game.next_level != "" \
+		else "Hai finito tutti i livelli!\nPremi R per rigiocare"
+	win_label.text = "LIVELLO COMPLETATO!\nMonete: %d / %d\n\n%s" % [Game.coins, Game.total_coins, next]
 	win_label.show()
 	win_label.pivot_offset = win_label.size * 0.5
 	win_label.scale = Vector2.ZERO

@@ -64,6 +64,8 @@ shader_parameter/roughness_value = 0.3
 
 [node name="Level01" type="Node3D"]
 script = ExtResource("1_level")
+level_title = "Livello 1 · La Pianura Piatta"
+next_level = "res://levels/level_02.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

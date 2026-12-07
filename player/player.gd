@@ -91,6 +91,14 @@ extends CharacterBody3D
 @export var stomp_bounce_velocity := 11.0
 @export var stomp_bounce_velocity_held := 16.0
 
+@export_group("Ghiaccio")
+## Sulle superfici scivolose (gruppo "slippery") si accelera di meno...
+@export_range(0.05, 1.0, 0.05) var ice_acceleration := 0.3
+## ...si frena molto di meno (si continua a scivolare)...
+@export_range(0.02, 1.0, 0.01) var ice_deceleration := 0.08
+## ...e si sterza più lentamente.
+@export_range(0.05, 1.0, 0.05) var ice_turning := 0.3
+
 @export_group("Magnetismo")
 ## Aiuto all'atterraggio: mentre cade, il personaggio viene attirato
 ## leggermente verso la piattaforma più vicina se sta per mancarla.
@@ -166,6 +174,7 @@ var _can_cut_jump := false
 var _was_on_floor := true
 var _air_jumps_left := 0
 var _skidding := false
+var _on_ice := false
 # Pareti
 var _wall_sliding := false
 var _wall_normal := Vector3.ZERO
@@ -308,6 +317,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	var now_on_floor := is_on_floor()
+	_on_ice = now_on_floor and _floor_is_slippery()
 	if now_on_floor and not _was_on_floor:
 		_on_landed(fall_speed)
 	_was_on_floor = now_on_floor
@@ -329,6 +339,24 @@ func _physics_process(delta: float) -> void:
 
 
 # --- Movimento ---------------------------------------------------------------
+
+## Vero se il pavimento appena toccato è scivoloso (nodo nel gruppo "slippery").
+func _floor_is_slippery() -> bool:
+	# Camminando in piano move_and_slide spesso non segnala il contatto col
+	# pavimento: usiamo il raggio verso il basso dell'ombra.
+	shadow_ray.force_raycast_update()
+	var node := shadow_ray.get_collider() as Node
+	if node and node.is_in_group("slippery") \
+			and global_position.y - shadow_ray.get_collision_point().y < 0.2:
+		return true
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		if col.get_normal().y > 0.7:
+			node = col.get_collider() as Node
+			if node and node.is_in_group("slippery"):
+				return true
+	return false
+
 
 func _camera_relative(input: Vector2) -> Vector3:
 	var cam := get_viewport().get_camera_3d()
@@ -376,21 +404,25 @@ func _ground_move(dir: Vector3, delta: float) -> void:
 		_skidding = true
 		return
 
+	# Sul ghiaccio: poca presa, si scivola.
+	var grip_accel := ice_acceleration if _on_ice else 1.0
+	var grip_decel := ice_deceleration if _on_ice else 1.0
+	var grip_turn := ice_turning if _on_ice else 1.0
 	if amount > 0.05:
-		if speed < 1.0:
+		if speed < (0.3 if _on_ice else 1.0):
 			heading = want
 		else:
-			var rate := lerpf(turn_rate_slow, turn_rate_fast, clampf(speed / run_speed, 0.0, 1.0))
+			var rate := lerpf(turn_rate_slow, turn_rate_fast, clampf(speed / run_speed, 0.0, 1.0)) * grip_turn
 			var angle := clampf(heading.angle_to(want), -rate * delta, rate * delta)
 			heading = heading.rotated(angle)
 		var target_speed := _top_speed() * amount
 		if speed < target_speed:
 			var accel := ground_acceleration if speed < walk_speed else run_acceleration
-			speed = move_toward(speed, target_speed, accel * delta)
+			speed = move_toward(speed, target_speed, accel * grip_accel * delta)
 		else:
-			speed = move_toward(speed, target_speed, run_release_deceleration * delta)
+			speed = move_toward(speed, target_speed, run_release_deceleration * grip_decel * delta)
 	else:
-		speed = move_toward(speed, 0.0, ground_deceleration * delta)
+		speed = move_toward(speed, 0.0, ground_deceleration * grip_decel * delta)
 
 	_set_hvel(heading * speed)
 

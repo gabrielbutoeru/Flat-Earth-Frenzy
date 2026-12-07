@@ -9,9 +9,11 @@ extends Node3D
 const CROWNS: Array[PackedScene] = [
 	preload("res://assets/kenney/platformer-kit/tree.glb"),
 	preload("res://assets/kenney/platformer-kit/tree-pine.glb"),
+	preload("res://assets/kenney/platformer-kit/tree-snow.glb"),
+	preload("res://assets/kenney/platformer-kit/tree-pine-snow.glb"),
 ]
 ## Per ogni chioma: [altezza a cui inizia il fogliame, altezza totale] (scala 1).
-const CROWN_SIZES := [Vector2(0.7, 1.93), Vector2(0.5, 2.0)]
+const CROWN_SIZES := [Vector2(0.7, 1.93), Vector2(0.5, 2.0), Vector2(0.7, 1.93), Vector2(0.5, 2.0)]
 const TRUNK_COLOR := Color8(220, 133, 94)
 ## Distanza tra la superficie del tronco e il centro del giocatore aggrappato.
 const HOLD_DISTANCE := 0.42
@@ -26,7 +28,7 @@ const PLAYER_HEIGHT := 1.6
 	set(value):
 		trunk_radius = value
 		_rebuild()
-@export_enum("Tondo", "Pino") var crown_type := 0:
+@export_enum("Tondo", "Pino", "Tondo innevato", "Pino innevato") var crown_type := 0:
 	set(value):
 		crown_type = value
 		_rebuild()
