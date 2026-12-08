@@ -81,6 +81,34 @@ func _ready() -> void:
 	var settings := ConfigFile.new()
 	settings.load(SETTINGS_PATH)
 	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args() 		or bool(settings.get_value("prove", "sblocca_tutto", false))
+	# Sul web il browser permette lo schermo intero solo dopo un clic o un tasto:
+	# all'avvio si parte sempre nella pagina.
+	if not OS.has_feature("web") and bool(settings.get_value("video", "schermo_intero", false)):
+		set_fullscreen(true)
+
+
+# --- Schermo intero -------------------------------------------------------------
+# F11 (o Alt+Invio) e i pulsanti nella mappa e nella pausa touch.
+# Sul web chiede al browser di mettere il gioco a tutto schermo; si esce anche
+# con Esc. Sugli iPhone Safari non lo permette: lì non succede nulla.
+
+func is_fullscreen() -> bool:
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN 		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+func set_fullscreen(enabled: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled
+		else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not OS.has_feature("web"):
+		var settings := ConfigFile.new()
+		settings.load(SETTINGS_PATH)
+		settings.set_value("video", "schermo_intero", enabled)
+		settings.save(SETTINGS_PATH)
+
+
+func toggle_fullscreen() -> void:
+	set_fullscreen(not is_fullscreen())
 
 
 ## Sblocca (o riblocca) tutti i livelli. Non tocca i progressi salvati.
@@ -111,6 +139,12 @@ func set_touch_mode(enabled: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed and not touch_mode:
 		set_touch_mode(true)
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: Key = event.physical_keycode
+		# Sul web F11 lo gestisce già il browser (schermo intero della pagina).
+		if (key == KEY_F11 and not OS.has_feature("web")) or (key == KEY_ENTER and event.alt_pressed):
+			toggle_fullscreen()
+			get_viewport().set_input_as_handled()
 
 
 func start_level(coin_count: int, star_count := 0) -> void:

@@ -20,6 +20,7 @@ var _pop := 0.0  # piccolo salto di Tim quando cambia selezione
 var _title: Label
 var _stars_label: Label
 var _unlock: Button
+var _fullscreen: Button
 var _info_title: Label
 var _info_stats: Label
 var _play: Button
@@ -65,6 +66,10 @@ func _pick_start() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	# Si può uscire dallo schermo intero anche con Esc (o dal browser).
+	var fs_text := "Esci da schermo intero" if Game.is_fullscreen() else "Schermo intero"
+	if _fullscreen.text != fs_text:
+		_fullscreen.text = fs_text
 	_pop = maxf(_pop - delta * 3.0, 0.0)
 	queue_redraw()
 
@@ -108,9 +113,19 @@ func _build_ui() -> void:
 	_unlock.add_theme_font_size_override("font_size", 20)
 	for state in ["normal", "hover", "pressed"]:
 		(_unlock.get_theme_stylebox(state) as StyleBoxFlat).set_content_margin_all(14)
-	_unlock.position = Vector2(84, 18)
 	_unlock.pressed.connect(_toggle_unlock_all)
-	add_child(_unlock)
+	_fullscreen = _round_button("")
+	_fullscreen.custom_minimum_size = Vector2(0, 54)
+	_fullscreen.add_theme_font_size_override("font_size", 20)
+	for state in ["normal", "hover", "pressed"]:
+		(_fullscreen.get_theme_stylebox(state) as StyleBoxFlat).set_content_margin_all(14)
+	_fullscreen.pressed.connect(func(): Game.toggle_fullscreen())
+	var top_row := HBoxContainer.new()
+	top_row.position = Vector2(84, 18)
+	top_row.add_theme_constant_override("separation", 12)
+	top_row.add_child(_unlock)
+	top_row.add_child(_fullscreen)
+	add_child(top_row)
 
 	# Riquadro in basso: livello scelto e pulsante GIOCA.
 	var panel := PanelContainer.new()
@@ -174,7 +189,6 @@ func _toggle_unlock_all() -> void:
 func _refresh() -> void:
 	var w: Dictionary = Game.WORLDS[_world]
 	_unlock.text = "Riblocca i livelli" if Game.unlock_all else "Sblocca tutto"
-	_unlock.reset_size()
 	_title.text = "Mondo %d · %s" % [_world + 1, w.title]
 	_stars_label.text = "★ %d" % Game.total_stars_collected()
 	_prev.disabled = _world == 0

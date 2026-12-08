@@ -21,6 +21,7 @@ const OUTLINE := Color(1, 1, 1, 0.75)
 
 var _canvas: Control
 var _pause_panel: Control
+var _fullscreen_button: Button
 ## Ruolo di ogni dito: indice del tocco -> "joy", "look" o nome del pulsante.
 var _touches := {}
 var _joy_center := Vector2.ZERO
@@ -232,17 +233,20 @@ func _build_pause_panel() -> void:
 	title.add_theme_constant_override("outline_size", 12)
 	col.add_child(title)
 	for item in [["Riprendi", _close_pause], ["Ricomincia il livello", _restart],
-			["Torna al menu", _to_menu]]:
+			["Schermo intero", _toggle_fullscreen], ["Torna al menu", _to_menu]]:
 		var b := Button.new()
 		b.text = item[0]
 		b.custom_minimum_size.y = 72
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(item[1])
 		col.add_child(b)
+		if item[0] == "Schermo intero":
+			_fullscreen_button = b
 
 
 func _open_pause() -> void:
 	_release_all()
+	_update_fullscreen_text()
 	_pause_panel.show()
 	get_tree().paused = true
 
@@ -250,6 +254,15 @@ func _open_pause() -> void:
 func _close_pause() -> void:
 	_pause_panel.hide()
 	get_tree().paused = false
+
+
+func _toggle_fullscreen() -> void:
+	Game.toggle_fullscreen()
+	_update_fullscreen_text.call_deferred()
+
+
+func _update_fullscreen_text() -> void:
+	_fullscreen_button.text = "Esci da schermo intero" if Game.is_fullscreen() else "Schermo intero"
 
 
 func _restart() -> void:
