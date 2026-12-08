@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/falling_platform.gd" id="1_fp"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/platform.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(3, 0.585, 3)
+
+[sub_resource type="BoxShape3D" id="shape_trigger"]
+size = Vector3(2.8, 0.5, 2.8)
+
+[node name="FallingPlatform" type="AnimatableBody3D"]
+script = ExtResource("1_fp")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Mesh" parent="Model" instance=ExtResource("2_model")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, -0.585, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2925, 0)
+shape = SubResource("shape")
+
+[node name="Trigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
+shape = SubResource("shape_trigger")

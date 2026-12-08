@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/checkpoint.gd" id="1_cp"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/flag.glb" id="2_flag"]
+
+[sub_resource type="CylinderShape3D" id="shape_cp"]
+height = 2.4
+radius = 1.0
+
+[node name="Checkpoint" type="Area3D"]
+script = ExtResource("1_cp")
+
+[node name="Flag" parent="." instance=ExtResource("2_flag")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.8, 0)
+light_color = Color(1, 0.85, 0.4, 1)
+omni_range = 3.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape_cp")

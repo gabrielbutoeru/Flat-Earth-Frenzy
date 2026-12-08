@@ -3,14 +3,21 @@ extends Node
 ## Tiene il conto delle monete, gestisce la vittoria e registra i comandi.
 
 signal coins_changed(collected: int, total: int)
+signal stars_changed(collected: int, total: int)
 signal health_changed(health: int, max_health: int)
 signal level_completed
 signal magnet_changed(scale: float)
 ## Messaggio temporaneo da mostrare a schermo (lo visualizza l'HUD).
 signal message(text: String, duration: float)
+## Un oggetto del giocatore è andato perso (es. "weapon", "foil_hat"):
+## il suo power-up ricompare nel livello.
+signal item_lost(kind: String)
 
 var coins := 0
 var total_coins := 0
+## Stelle nascoste del livello (0 = il livello non ne ha).
+var stars := 0
+var total_stars := 0
 var completed := false
 ## Livello successivo (lo imposta ogni livello all'avvio; vuoto = ultimo).
 var next_level := ""
@@ -27,9 +34,12 @@ func _ready() -> void:
 	_setup_input()
 
 
-func start_level(coin_count: int) -> void:
+func start_level(coin_count: int, star_count := 0) -> void:
 	coins = 0
 	total_coins = coin_count
+	stars = 0
+	total_stars = star_count
+	stars_changed.emit(stars, total_stars)
 	completed = false
 	health = max_health
 	coins_changed.emit(coins, total_coins)
@@ -55,6 +65,11 @@ func player_died() -> void:
 func collect_coin() -> void:
 	coins += 1
 	coins_changed.emit(coins, total_coins)
+
+
+func collect_star() -> void:
+	stars += 1
+	stars_changed.emit(stars, total_stars)
 
 
 func complete_level() -> void:
@@ -104,6 +119,8 @@ func _setup_input() -> void:
 	_add_action("restart", [KEY_R], [JOY_BUTTON_BACK])
 	_add_action("magnet", [KEY_M], [JOY_BUTTON_Y])
 	_add_action("attack", [KEY_F, KEY_J], [JOY_BUTTON_B], [], [MOUSE_BUTTON_LEFT])
+	_add_action("crouch", [KEY_CTRL, KEY_C], [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER],
+		[[JOY_AXIS_TRIGGER_LEFT, 1.0], [JOY_AXIS_TRIGGER_RIGHT, 1.0]])
 
 
 func _add_action(action: StringName, keys: Array, buttons: Array = [], axes: Array = [],

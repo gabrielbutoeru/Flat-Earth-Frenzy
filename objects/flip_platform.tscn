@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/rotating_platform.gd" id="1_rp"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-moving-blue.glb" id="2_block"]
+[ext_resource type="PackedScene" path="res://objects/spike_trap.tscn" id="3_spikes"]
+
+[sub_resource type="BoxShape3D" id="shape_slab"]
+size = Vector3(3, 0.75, 3)
+
+[node name="FlipPlatform" type="AnimatableBody3D"]
+script = ExtResource("1_rp")
+axis = Vector3(1, 0, 0)
+step_degrees = 180.0
+hold_time = 2.4
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Block1" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -0.75, -0.375, -0.75)
+
+[node name="Block2" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0.75, -0.375, -0.75)
+
+[node name="Block3" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -0.75, -0.375, 0.75)
+
+[node name="Block4" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0.75, -0.375, 0.75)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape_slab")
+
+[node name="Spikes1" parent="." instance=ExtResource("3_spikes")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.75, -0.375, -0.75)
+
+[node name="Spikes2" parent="." instance=ExtResource("3_spikes")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.75, -0.375, -0.75)
+
+[node name="Spikes3" parent="." instance=ExtResource("3_spikes")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -0.75, -0.375, 0.75)
+
+[node name="Spikes4" parent="." instance=ExtResource("3_spikes")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.75, -0.375, 0.75)

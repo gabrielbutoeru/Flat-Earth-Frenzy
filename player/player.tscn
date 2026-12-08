@@ -2,222 +2,18 @@
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://player/camera_rig.gd" id="2_cam"]
-[ext_resource type="Shader" path="res://materials/gingham.gdshader" id="3_gingham"]
-[ext_resource type="Shader" path="res://materials/hair_shell.gdshader" id="4_hair"]
+[ext_resource type="PackedScene" path="res://assets/tim_foil/tim_foil.fbx" id="2_g1dw6"]
+[ext_resource type="PackedScene" path="res://objects/foil_hat.tscn" id="5_foilhat"]
 
 [sub_resource type="CapsuleShape3D" id="shape_body"]
 radius = 0.4
 height = 1.5
-
-[sub_resource type="StandardMaterial3D" id="mat_skin"]
-albedo_color = Color(0.93, 0.62, 0.45, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="mat_skin_dark"]
-albedo_color = Color(0.8, 0.47, 0.35, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="mat_hair"]
-albedo_color = Color(0.2, 0.13, 0.1, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="mat_white"]
-albedo_color = Color(0.98, 0.97, 0.95, 1)
-roughness = 0.4
-
-[sub_resource type="StandardMaterial3D" id="mat_black"]
-albedo_color = Color(0.04, 0.04, 0.06, 1)
-roughness = 0.15
-
-[sub_resource type="StandardMaterial3D" id="mat_nose"]
-albedo_color = Color(0.8, 0.12, 0.17, 1)
-roughness = 0.3
-
-[sub_resource type="StandardMaterial3D" id="mat_mustache"]
-albedo_color = Color(0.15, 0.1, 0.08, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="mat_mouth"]
-albedo_color = Color(0.4, 0.08, 0.1, 1)
-roughness = 0.6
-
-[sub_resource type="StandardMaterial3D" id="mat_tongue"]
-albedo_color = Color(0.88, 0.42, 0.42, 1)
-roughness = 0.5
-
-[sub_resource type="ShaderMaterial" id="mat_shirt"]
-render_priority = 0
-shader = ExtResource("3_gingham")
-
-[sub_resource type="StandardMaterial3D" id="mat_button"]
-albedo_color = Color(0.14, 0.14, 0.3, 1)
-roughness = 0.3
-
-[sub_resource type="StandardMaterial3D" id="mat_pants"]
-albedo_color = Color(0.14, 0.17, 0.27, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="mat_shoes"]
-albedo_color = Color(0.4, 0.24, 0.14, 1)
-roughness = 0.5
-
-[sub_resource type="StandardMaterial3D" id="mat_glove"]
-albedo_color = Color(0.76, 0.69, 0.56, 1)
-roughness = 0.8
-
-[sub_resource type="FastNoiseLite" id="noise_foil"]
-frequency = 0.05
-fractal_octaves = 3
-
-[sub_resource type="NoiseTexture2D" id="tex_foil_normal"]
-width = 256
-height = 256
-seamless = true
-as_normal_map = true
-bump_strength = 12.0
-noise = SubResource("noise_foil")
-
-[sub_resource type="StandardMaterial3D" id="mat_foil"]
-albedo_color = Color(0.86, 0.87, 0.9, 1)
-metallic = 0.85
-roughness = 0.28
-normal_enabled = true
-normal_scale = 1.2
-normal_texture = SubResource("tex_foil_normal")
-
-[sub_resource type="SphereMesh" id="mesh_skull"]
-material = SubResource("mat_skin")
-radius = 0.38
-height = 0.92
-
-[sub_resource type="SphereMesh" id="mesh_jowls"]
-material = SubResource("mat_skin")
-radius = 0.37
-height = 0.56
-
-[sub_resource type="SphereMesh" id="mesh_ear"]
-material = SubResource("mat_skin")
-radius = 0.1
-height = 0.2
-
-[sub_resource type="SphereMesh" id="mesh_ear_inner"]
-material = SubResource("mat_skin_dark")
-radius = 0.055
-height = 0.11
-
-[sub_resource type="ShaderMaterial" id="mat_hair_shell"]
-render_priority = 0
-shader = ExtResource("4_hair")
-
-[sub_resource type="SphereMesh" id="mesh_hair_shell"]
-material = SubResource("mat_hair_shell")
-radius = 0.395
-height = 0.95
-radial_segments = 48
-rings = 24
-
-[sub_resource type="SphereMesh" id="mesh_eye"]
-material = SubResource("mat_white")
-radius = 0.085
-height = 0.22
-
-[sub_resource type="SphereMesh" id="mesh_pupil"]
-material = SubResource("mat_black")
-radius = 0.04
-height = 0.08
-
-[sub_resource type="SphereMesh" id="mesh_glint"]
-material = SubResource("mat_white")
-radius = 0.013
-height = 0.026
-
-[sub_resource type="CapsuleMesh" id="mesh_brow"]
-material = SubResource("mat_hair")
-radius = 0.024
-height = 0.09
-
-[sub_resource type="SphereMesh" id="mesh_nose"]
-material = SubResource("mat_nose")
-radius = 0.11
-height = 0.22
-
-[sub_resource type="SphereMesh" id="mesh_mustache"]
-material = SubResource("mat_mustache")
-radius = 0.14
-height = 0.2
-
-[sub_resource type="SphereMesh" id="mesh_mustache_tip"]
-material = SubResource("mat_mustache")
-radius = 0.06
-height = 0.1
-
-[sub_resource type="SphereMesh" id="mesh_mouth"]
-material = SubResource("mat_mouth")
-radius = 0.13
-height = 0.16
-
-[sub_resource type="SphereMesh" id="mesh_tongue"]
-material = SubResource("mat_tongue")
-radius = 0.06
-height = 0.06
-
-[sub_resource type="SphereMesh" id="mesh_torso"]
-material = SubResource("mat_shirt")
-radius = 0.27
-height = 0.5
-
-[sub_resource type="SphereMesh" id="mesh_button"]
-material = SubResource("mat_button")
-radius = 0.018
-height = 0.036
-
-[sub_resource type="SphereMesh" id="mesh_hips"]
-material = SubResource("mat_pants")
-radius = 0.23
-height = 0.28
-
-[sub_resource type="CapsuleMesh" id="mesh_leg"]
-material = SubResource("mat_pants")
-radius = 0.085
-height = 0.26
-
-[sub_resource type="SphereMesh" id="mesh_shoe"]
-material = SubResource("mat_shoes")
-radius = 0.1
-height = 0.12
-
-[sub_resource type="CapsuleMesh" id="mesh_sleeve"]
-material = SubResource("mat_shirt")
-radius = 0.065
-height = 0.3
-
-[sub_resource type="SphereMesh" id="mesh_hand"]
-material = SubResource("mat_glove")
-radius = 0.075
-height = 0.16
-
-[sub_resource type="TorusMesh" id="mesh_hat_rim"]
-material = SubResource("mat_foil")
-inner_radius = 0.23
-outer_radius = 0.3
-rings = 24
-ring_segments = 8
-
-[sub_resource type="CylinderMesh" id="mesh_hat_cone"]
-material = SubResource("mat_foil")
-top_radius = 0.015
-bottom_radius = 0.27
-height = 0.36
-radial_segments = 9
-rings = 4
 
 [sub_resource type="Gradient" id="grad_shadow"]
 colors = PackedColorArray(0, 0, 0, 0.6, 0, 0, 0, 0)
 
 [sub_resource type="GradientTexture2D" id="tex_shadow"]
 gradient = SubResource("grad_shadow")
-width = 64
-height = 64
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
@@ -234,7 +30,6 @@ size = Vector2(1.1, 1.1)
 [sub_resource type="StandardMaterial3D" id="mat_dust"]
 transparency = 1
 vertex_color_use_as_albedo = true
-roughness = 1.0
 
 [sub_resource type="SphereMesh" id="mesh_dust"]
 material = SubResource("mat_dust")
@@ -253,207 +48,37 @@ colors = PackedColorArray(0.92, 0.88, 0.8, 0.85, 0.92, 0.88, 0.8, 0)
 [sub_resource type="SphereShape3D" id="shape_cam"]
 radius = 0.25
 
-[node name="Player" type="CharacterBody3D" groups=["player"]]
+[node name="Player" type="CharacterBody3D" unique_id=1093944428 groups=["player"]]
 collision_layer = 2
-collision_mask = 1
 script = ExtResource("1_player")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=235402935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("shape_body")
 
-[node name="Model" type="Node3D" parent="."]
+[node name="Model" type="Node3D" parent="." unique_id=29169731]
 
-[node name="Flip" type="Node3D" parent="Model"]
+[node name="Flip" type="Node3D" parent="Model" unique_id=321782498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 
-[node name="Head" type="Node3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+[node name="TimFoil" parent="Model/Flip" unique_id=626521863 instance=ExtResource("2_g1dw6")]
+transform = Transform3D(-1.53, 0, -1.3375684e-07, 0, 1.53, 0, 1.3375684e-07, 0, -1.53, 0, -0.75, 0)
 
-[node name="Skull" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
-mesh = SubResource("mesh_skull")
+[node name="FoilHat" parent="Model/Flip" unique_id=1489405756 instance=ExtResource("5_foilhat")]
 
-[node name="Jowls" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1.04, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.02)
-mesh = SubResource("mesh_jowls")
-
-[node name="EarL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.75, -0.39, -0.03, 0.03)
-mesh = SubResource("mesh_ear")
-
-[node name="EarR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.75, 0.39, -0.03, 0.03)
-mesh = SubResource("mesh_ear")
-
-[node name="EarInnerL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.4, 0, 0, 0, 1, 0, 0, 0, 0.7, -0.425, -0.03, 0.02)
-mesh = SubResource("mesh_ear_inner")
-
-[node name="EarInnerR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.4, 0, 0, 0, 1, 0, 0, 0, 0.7, 0.425, -0.03, 0.02)
-mesh = SubResource("mesh_ear_inner")
-
-[node name="Hair" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1.08, 0, 0, 0, 1, 0, 0, 0, 1.1, 0, 0.04, 0.01)
-mesh = SubResource("mesh_hair_shell")
-[node name="EyeL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, 0.04, -0.325)
-mesh = SubResource("mesh_eye")
-
-[node name="EyeR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.04, -0.325)
-mesh = SubResource("mesh_eye")
-
-[node name="PupilL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, 0.03, -0.405)
-mesh = SubResource("mesh_pupil")
-
-[node name="PupilR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, 0.03, -0.405)
-mesh = SubResource("mesh_pupil")
-
-[node name="GlintL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.05, -0.44)
-mesh = SubResource("mesh_glint")
-
-[node name="GlintR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.05, -0.44)
-mesh = SubResource("mesh_glint")
-
-[node name="BrowL1" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.275, -0.962, 0, 0.962, 0.275, 0, 0, 0, 1, -0.072, 0.2, -0.352)
-mesh = SubResource("mesh_brow")
-
-[node name="BrowL2" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.275, 0.962, 0, -0.962, 0.275, 0, 0, 0, 1, -0.142, 0.2, -0.335)
-mesh = SubResource("mesh_brow")
-
-[node name="BrowR1" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.275, 0.962, 0, -0.962, 0.275, 0, 0, 0, 1, 0.072, 0.2, -0.352)
-mesh = SubResource("mesh_brow")
-
-[node name="BrowR2" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.275, -0.962, 0, 0.962, 0.275, 0, 0, 0, 1, 0.142, 0.2, -0.335)
-mesh = SubResource("mesh_brow")
-[node name="Mouth" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, -0.33, -0.31)
-mesh = SubResource("mesh_mouth")
-
-[node name="Tongue" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, -0.36, -0.345)
-mesh = SubResource("mesh_tongue")
-
-[node name="MustacheL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.985, -0.122, 0, 0.174, 0.689, 0, 0, 0, 0.55, -0.1, -0.21, -0.375)
-mesh = SubResource("mesh_mustache")
-
-[node name="MustacheR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.985, 0.122, 0, -0.174, 0.689, 0, 0, 0, 0.55, 0.1, -0.21, -0.375)
-mesh = SubResource("mesh_mustache")
-
-[node name="MustacheTipL" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.235, -0.18, -0.315)
-mesh = SubResource("mesh_mustache_tip")
-
-[node name="MustacheTipR" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.235, -0.18, -0.315)
-mesh = SubResource("mesh_mustache_tip")
-
-[node name="Nose" type="MeshInstance3D" parent="Model/Flip/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -0.42)
-mesh = SubResource("mesh_nose")
-
-[node name="FoilHat" type="Node3D" parent="Model/Flip/Head"]
-transform = Transform3D(0.995, -0.0998, 0, 0.0998, 0.995, 0, 0, 0, 1, 0, 0.36, 0)
-
-[node name="Rim" type="MeshInstance3D" parent="Model/Flip/Head/FoilHat"]
-transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("mesh_hat_rim")
-
-[node name="Cone" type="MeshInstance3D" parent="Model/Flip/Head/FoilHat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
-mesh = SubResource("mesh_hat_cone")
-
-[node name="Torso" type="MeshInstance3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.85, 0, -0.27, 0)
-mesh = SubResource("mesh_torso")
-
-[node name="Button1" type="MeshInstance3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, -0.215)
-mesh = SubResource("mesh_button")
-
-[node name="Button2" type="MeshInstance3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, -0.232)
-mesh = SubResource("mesh_button")
-
-[node name="Button3" type="MeshInstance3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, -0.222)
-mesh = SubResource("mesh_button")
-
-[node name="Hips" type="MeshInstance3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.85, 0, -0.48, 0)
-mesh = SubResource("mesh_hips")
-
-[node name="LegL" type="Node3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.51, 0)
-
-[node name="Pant" type="MeshInstance3D" parent="Model/Flip/LegL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-mesh = SubResource("mesh_leg")
-
-[node name="Shoe" type="MeshInstance3D" parent="Model/Flip/LegL"]
-transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1.45, 0, -0.18, -0.04)
-mesh = SubResource("mesh_shoe")
-
-[node name="LegR" type="Node3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.51, 0)
-
-[node name="Pant" type="MeshInstance3D" parent="Model/Flip/LegR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-mesh = SubResource("mesh_leg")
-
-[node name="Shoe" type="MeshInstance3D" parent="Model/Flip/LegR"]
-transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1.45, 0, -0.18, -0.04)
-mesh = SubResource("mesh_shoe")
-
-[node name="ArmL" type="Node3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.13, 0)
-
-[node name="Sleeve" type="MeshInstance3D" parent="Model/Flip/ArmL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("mesh_sleeve")
-
-[node name="Hand" type="MeshInstance3D" parent="Model/Flip/ArmL"]
-transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 0.8, 0, -0.29, 0)
-mesh = SubResource("mesh_hand")
-
-[node name="ArmR" type="Node3D" parent="Model/Flip"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.13, 0)
-
-[node name="Sleeve" type="MeshInstance3D" parent="Model/Flip/ArmR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("mesh_sleeve")
-
-[node name="Hand" type="MeshInstance3D" parent="Model/Flip/ArmR"]
-transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 0.8, 0, -0.29, 0)
-mesh = SubResource("mesh_hand")
-
-[node name="ShadowRay" type="RayCast3D" parent="."]
+[node name="ShadowRay" type="RayCast3D" parent="." unique_id=1433665761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 target_position = Vector3(0, -60, 0)
-collision_mask = 1
 
-[node name="BlobShadow" type="MeshInstance3D" parent="."]
+[node name="BlobShadow" type="MeshInstance3D" parent="." unique_id=1195723944]
 top_level = true
 cast_shadow = 0
 mesh = SubResource("mesh_shadow")
 
-[node name="Dust" type="CPUParticles3D" parent="."]
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=1523614760]
 emitting = false
 amount = 24
 lifetime = 0.45
-local_coords = false
 mesh = SubResource("mesh_dust")
 emission_shape = 1
 emission_sphere_radius = 0.25
@@ -467,14 +92,13 @@ scale_amount_max = 1.3
 scale_amount_curve = SubResource("curve_dust")
 color_ramp = SubResource("grad_dust")
 
-[node name="LandPuff" type="CPUParticles3D" parent="."]
+[node name="LandPuff" type="CPUParticles3D" parent="." unique_id=1841332351]
 top_level = true
 emitting = false
 amount = 14
 lifetime = 0.5
 one_shot = true
 explosiveness = 1.0
-local_coords = false
 mesh = SubResource("mesh_dust")
 emission_shape = 1
 emission_sphere_radius = 0.3
@@ -490,15 +114,14 @@ scale_amount_max = 1.5
 scale_amount_curve = SubResource("curve_dust")
 color_ramp = SubResource("grad_dust")
 
-[node name="CameraRig" type="Node3D" parent="."]
+[node name="CameraRig" type="Node3D" parent="." unique_id=1379869887]
 script = ExtResource("2_cam")
 
-[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
-collision_mask = 1
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig" unique_id=45215666]
 shape = SubResource("shape_cam")
 spring_length = 7.0
 margin = 0.2
 
-[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D" unique_id=579923426]
 current = true
 fov = 65.0

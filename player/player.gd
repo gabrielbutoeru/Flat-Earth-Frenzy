@@ -10,6 +10,8 @@ extends CharacterBody3D
 ## - scivolata lungo le pareti e salto dalla parete (ricarica il doppio salto)
 ## - arrampicata sugli alberi (ClimbableTree)
 ## - salto ad altezza variabile, coyote time e jump buffer
+## - accovacciamento (si passa sotto gli ostacoli bassi) e salto da
+##   accucciato, molto più alto, con capriola all'indietro
 
 @export_group("Movimento")
 @export var walk_speed := 6.0
@@ -57,6 +59,26 @@ extends CharacterBody3D
 ## Finestra dopo l'atterraggio per concatenare il salto successivo.
 @export var chain_window := 0.2
 @export var chain_min_speed := 3.0
+
+@export_group("Accovacciamento")
+## Velocità massima camminando accucciati.
+@export var crouch_speed := 2.5
+## Salto da accucciato: molto più alto del salto normale.
+@export var crouch_jump_velocity := 19.0
+## Spinta all'indietro del salto da accucciato (capriola alla Mario).
+@export var crouch_jump_back := 2.5
+## Altezza della capsula di collisione da accucciati (in piedi è 1.5 m):
+## si passa sotto gli ostacoli più bassi di così.
+@export var crouch_height := 0.95
+
+@export_group("Indicatore di atterraggio")
+## In aria, un cerchio a terra mostra dove si trova (e dove cadrà) Tim.
+@export var landing_marker := true
+@export var landing_marker_color := Color(1.0, 0.92, 0.35, 0.85)
+## Raggio del cerchio in metri.
+@export var landing_marker_radius := 0.5
+## Altezza dal suolo da cui il cerchio inizia a comparire.
+@export var landing_marker_min_height := 0.35
 
 @export_group("Doppio salto")
 @export var air_jumps := 1
@@ -140,25 +162,106 @@ extends CharacterBody3D
 @export_range(0.0, 90.0) var fireball_return_angle := 35.0
 ## Breve "fermo immagine" quando si colpisce qualcosa (s). 0 = niente.
 @export var hit_stop_time := 0.06
+## Dove si impugna la livella rispetto all'osso della mano (m; -Y = verso le dita).
+@export var weapon_grip_offset := Vector3(0.0, -0.06, 0.0)
+## A riposo la livella punta in avanti, inclinata di quest'angolo (gradi;
+## positivo = verso il basso, negativo = verso l'alto).
+@export_range(-60.0, 90.0) var weapon_rest_angle := -12.0
 
-@export_group("Aspetto")
-## Il cappello di carta stagnola (protegge dalle onde della Terra tonda).
-@export var foil_hat := true:
+@export_group("Cappello di stagnola")
+## Power-up: protegge dalle onde della Terra tonda. Finché lo indossi, un
+## colpo fa volare via il cappello invece di toglierti un cuore.
+@export var has_foil_hat := false:
 	set(value):
-		foil_hat = value
+		has_foil_hat = value
 		if is_node_ready():
-			$Model/Flip/Head/FoilHat.visible = value
+			foil_hat.visible = value
+## Posizione del cappello rispetto all'osso della testa (m, assi del modello).
+@export var foil_hat_offset := Vector3(0.0, 0.8, 0.0)
+@export var foil_hat_tilt_degrees := Vector3(-5.0, 0.0, 4.0)
+
+@export_group("Animazioni")
+## Velocità a cui l'animazione di camminata / corsa va a velocità normale:
+## più bassa = gambe più veloci.
+@export var walk_anim_speed := 2.6
+@export var run_anim_speed := 5.5
+## Velocità generale delle animazioni: sopra 1 sono più scattanti, "cartoon".
+@export_range(0.5, 2.5, 0.05) var animation_speed_scale := 1.35:
+	set(value):
+		animation_speed_scale = value
+		if _rig:
+			_rig.base_speed = value
+
+@export_group("Braccia cartoon")
+## Braccia alla Super Mario: staccate dal corpo, gomiti piegati e pugni in
+## avanti; camminando e correndo pompano in opposizione alle gambe. Le
+## animazioni KayKit (fatte per braccia lunghe) terrebbero le mani di Tim
+## ferme sulla pancia. Colpo, arrampicata, danno ed esultanza usano invece
+## la posa originale dell'animazione.
+@export var cartoon_arms := true
+## Braccia più lunghe (e un po' più grosse) per le pose cartoon.
+@export_range(0.5, 2.0, 0.05) var arm_scale := 1.35:
+	set(value):
+		arm_scale = value
+		if _rig:
+			_rig.head_tilt.arm_scale = value
+## Dimensione delle mani rispetto al modello originale (1 = invariate),
+## indipendente da arm_scale.
+@export_range(0.5, 2.0, 0.05) var hand_scale := 1.0:
+	set(value):
+		hand_scale = value
+		if _rig:
+			_rig.head_tilt.hand_scale = value
+## Da fermo: apertura dai fianchi e piega del gomito (gradi).
+@export_range(0.0, 90.0) var arm_idle_side := 45.0
+@export_range(0.0, 150.0) var arm_idle_bend := 35.0
+## Camminata: oscillazione avanti/indietro e piega del gomito (gradi).
+@export_range(0.0, 90.0) var arm_walk_swing := 35.0
+@export_range(0.0, 150.0) var arm_walk_bend := 70.0
+## Corsa: oscillazione e piega del gomito (gradi).
+@export_range(0.0, 90.0) var arm_run_swing := 55.0
+@export_range(0.0, 150.0) var arm_run_bend := 95.0
+## Apertura dai fianchi mentre si muove (gradi).
+@export_range(0.0, 90.0) var arm_move_side := 38.0
+## In aria: apertura e piega del gomito (gradi).
+@export_range(0.0, 90.0) var arm_air_side := 60.0
+@export_range(0.0, 150.0) var arm_air_bend := 40.0
+
+@export_group("Juice: squash & stretch")
+## Allungamento al momento del salto (poi torna elasticamente a 1).
+@export var jump_stretch := Vector3(0.85, 1.2, 0.85)
+## Schiacciamento all'atterraggio.
+@export var land_squash := Vector3(1.25, 0.75, 1.25)
+## Quanto dura lo schiacciamento prima di rimbalzare indietro (s).
+@export_range(0.0, 0.5, 0.01) var land_squash_time := 0.1
+## Quanto resta allungato al momento del salto prima di rimbalzare (s).
+@export_range(0.0, 0.5, 0.01) var jump_stretch_time := 0.08
+## Durata del ritorno elastico a Vector3.ONE (s).
+@export_range(0.05, 1.5, 0.01) var squash_return_time := 0.45
+## Sotto questa velocità di caduta l'atterraggio schiaccia di meno (m/s).
+@export var land_squash_full_speed := 14.0
+## Tipo di rimbalzo del ritorno: elastico (più gommoso) o "back" (più secco).
+@export var squash_elastic := true
+
+@export_group("Juice: inclinazione")
+## Inclinazione in avanti alla velocità di corsa (gradi).
+@export_range(0.0, 45.0) var tilt_max_pitch := 14.0
+## Inclinazione laterale massima in curva (gradi).
+@export_range(0.0, 45.0) var tilt_max_roll := 18.0
+## Quanto si inclina di lato per ogni rad/s di sterzata (a velocità di corsa).
+@export var tilt_roll_strength := 0.12
+## Velocità con cui l'inclinazione raggiunge il valore voluto.
+@export var tilt_speed := 10.0
+## Inclinazione all'indietro durante la scivolata (gradi).
+@export var skid_lean := 25.0
 
 @export_group("Varie")
 @export var kill_height := -20.0
 
 @onready var model: Node3D = $Model
 @onready var flip: Node3D = $Model/Flip
-@onready var head: Node3D = $Model/Flip/Head
-@onready var leg_l: Node3D = $Model/Flip/LegL
-@onready var leg_r: Node3D = $Model/Flip/LegR
-@onready var arm_l: Node3D = $Model/Flip/ArmL
-@onready var arm_r: Node3D = $Model/Flip/ArmR
+@onready var tim: Node3D = $Model/Flip/TimFoil
+@onready var foil_hat: Node3D = $Model/Flip/FoilHat
 @onready var shadow_ray: RayCast3D = $ShadowRay
 @onready var blob_shadow: MeshInstance3D = $BlobShadow
 @onready var dust: CPUParticles3D = $Dust
@@ -174,6 +277,10 @@ var _can_cut_jump := false
 var _was_on_floor := true
 var _air_jumps_left := 0
 var _skidding := false
+var _crouching := false
+var _crouch_jumping := false  # in aria dopo un salto da accucciato
+var _body_shape: CapsuleShape3D
+var _stand_height := 1.5
 var _on_ice := false
 # Pareti
 var _wall_sliding := false
@@ -192,11 +299,11 @@ var _invincible := 0.0
 var _hurt_lock := 0.0
 var _dying := false
 # Animazione
-var _walk_cycle := 0.0
-var _idle_time := 0.0
 var _flip_rest_y := 0.0
-var _head_rest_y := 0.0
 var _flip_tween: Tween
+var _squash_tween: Tween
+var _prev_yaw := 0.0
+var _roll := 0.0
 # Livella
 const SPIRIT_LEVEL := preload("res://weapons/spirit_level.tscn")
 ## Inizio della fase "pericolosa" del colpo e sua durata (s).
@@ -213,15 +320,42 @@ var _combo_timer := 0.0
 var _attack_spin := false  # in aria: giravolta a 360°
 var _air_hop_used := false
 var _attack_hits: Array[Node] = []
+var _attack_count := 0  # cresce a ogni colpo: fa ripartire l'animazione
+# Animazioni KayKit sul modello di Tim
+const RIG_ATTACK_ANIM := "Melee_1H_Attack_Slice_Horizontal"
+const RIG_ATTACK_SPEED := 1.2
+const RIG_ATTACK_FROM := 0.15
+const RIG_CLIMB_ANIM := "Crawling"
+const RIG_CLIMB_OFFSET := Vector3(0.0, 0.25, -0.2)
+## La testa (enorme) si piega verso il tronco mentre si arrampica.
+const RIG_CLIMB_HEAD_NOD := 1.1
+const RIG_WALL_ANIM := "Jump_Idle"
+const RIG_SKID_ANIM := "Dodge_Backward"
+var _rig: CharacterRig
+var _rig_attack_count := 0
+var _land_anim := 0.0  # tempo rimasto all'animazione di atterraggio
+var _tim_rest: Transform3D
+var _climb_blend := 0.0
+var _landing_marker: Node3D
+var _landing_marker_mat: StandardMaterial3D
+var _landing_marker_time := 0.0
+var _weapon_size := 1.0  # dimensione della livella (animata quando la si raccoglie)
 
 
 func _ready() -> void:
 	spawn_point = global_position
 	_flip_rest_y = flip.position.y
-	_head_rest_y = head.position.y
 	_air_jumps_left = air_jumps
-	$Model/Flip/Head/FoilHat.visible = foil_hat
+	# Copia della capsula: accucciandosi la si accorcia.
+	var col := $CollisionShape3D as CollisionShape3D
+	_body_shape = (col.shape as CapsuleShape3D).duplicate()
+	col.shape = _body_shape
+	_stand_height = _body_shape.height
+	_setup_rig()
 	_build_weapon()
+	_build_landing_marker()
+	foil_hat.visible = has_foil_hat
+	_prev_yaw = model.rotation.y
 
 
 func _physics_process(delta: float) -> void:
@@ -273,6 +407,8 @@ func _physics_process(delta: float) -> void:
 	if velocity.y <= 0.0:
 		_can_cut_jump = false
 
+	_update_crouch(on_floor, has_control)
+
 	# --- Movimento orizzontale ---------------------------------------------
 	if on_floor:
 		_ground_move(dir, delta)
@@ -296,6 +432,8 @@ func _physics_process(delta: float) -> void:
 	if _jump_buffer > 0.0 and _coyote > 0.0:
 		if _skidding:
 			_side_flip(dir)
+		elif _crouching:
+			_crouch_jump()
 		else:
 			_jump()
 
@@ -314,7 +452,10 @@ func _physics_process(delta: float) -> void:
 		velocity -= _wall_normal * 0.5
 
 	var fall_speed := -velocity.y
+	var rise_speed := velocity.y
 	move_and_slide()
+	if rise_speed > 0.0 and is_on_ceiling():
+		_bump_head()
 
 	var now_on_floor := is_on_floor()
 	_on_ice = now_on_floor and _floor_is_slippery()
@@ -371,6 +512,8 @@ func _camera_relative(input: Vector2) -> Vector3:
 
 
 func _top_speed() -> float:
+	if _crouching:
+		return crouch_speed
 	return run_speed if Input.is_action_pressed("run") else walk_speed
 
 
@@ -400,7 +543,7 @@ func _ground_move(dir: Vector3, delta: float) -> void:
 			return
 
 	# Inversione brusca mentre si corre: inizia la scivolata.
-	if amount > 0.5 and speed > skid_min_speed and heading.dot(want) < skid_dot:
+	if amount > 0.5 and speed > skid_min_speed and heading.dot(want) < skid_dot and not _crouching:
 		_skidding = true
 		return
 
@@ -583,6 +726,69 @@ func _about_to_land() -> bool:
 	return height <= -velocity.y * jump_buffer_time + 0.1
 
 
+# --- Accovacciamento ------------------------------------------------------------
+
+## A terra, tenendo premuto il tasto, ci si accuccia: si va piano e la
+## capsula di collisione si abbassa. Correndo, accucciandosi si scivola
+## per un tratto (la velocità cala piano). Ci si rialza solo se sopra la
+## testa c'è spazio.
+func _update_crouch(on_floor: bool, has_control: bool) -> void:
+	var want := on_floor and has_control and Input.is_action_pressed("crouch") 		and _attack_t < 0.0 and not _skidding
+	if want and not _crouching:
+		_set_crouch(true)
+	elif not want and _crouching and (not on_floor or _can_stand_up()):
+		_set_crouch(false)
+
+
+## Testata contro un soffitto: se è un blocco da colpire (monete, mattoni...)
+## lo si colpisce, scegliendo quello più vicino alla testa.
+func _bump_head() -> void:
+	var best: Object = null
+	var best_d := INF
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var block := col.get_collider()
+		if block and block.has_method("hit_from_below") and col.get_normal().y < -0.5:
+			var d := Vector2(col.get_position().x - global_position.x,
+				col.get_position().z - global_position.z).length()
+			if d < best_d:
+				best_d = d
+				best = block
+	if best:
+		best.hit_from_below(self)
+
+
+func _set_crouch(value: bool) -> void:
+	_crouching = value
+	var h := crouch_height if value else _stand_height
+	_body_shape.height = h
+	($CollisionShape3D as CollisionShape3D).position.y = h * 0.5
+
+
+func _can_stand_up() -> bool:
+	# Si prova a spostare la capsula (ancora bassa) verso l'alto.
+	return not test_move(global_transform, Vector3.UP * (_stand_height - crouch_height))
+
+
+## Salto da accucciato: molto alto, con una capriola all'indietro.
+func _crouch_jump() -> void:
+	if not _can_stand_up():
+		_jump_buffer = 0.0  # niente spazio sopra la testa
+		return
+	var back := model.global_basis.z
+	back.y = 0.0
+	_set_hvel(Vector2(back.x, back.z).normalized() * crouch_jump_back)
+	velocity.y = crouch_jump_velocity
+	_after_jump()
+	_can_cut_jump = false  # altezza fissa, come la capriola di Mario
+	_chain = 0
+	_crouch_jumping = true
+	_set_crouch(false)
+	_stretch(1.6)
+	_spin("rotation:x", TAU, 0.6)
+	_puff()
+
+
 func _jump() -> void:
 	var hspeed := Vector2(velocity.x, velocity.z).length()
 	if _chain_timer > 0.0 and hspeed >= chain_min_speed and _chain < jump_velocities.size() - 1:
@@ -591,7 +797,8 @@ func _jump() -> void:
 		_chain = 0
 	velocity.y = jump_velocities[_chain]
 	_after_jump()
-	model.scale = Vector3(0.75, 1.3, 0.75) if _chain < 2 else Vector3(0.65, 1.45, 0.65)
+	# Il terzo salto della catena si allunga di più.
+	_stretch(1.0 if _chain < 2 else 1.6)
 	if _chain == jump_velocities.size() - 1:
 		_spin("rotation:x", -TAU, 0.55)
 
@@ -608,7 +815,7 @@ func _air_jump(dir: Vector3) -> void:
 		model.rotation.y = atan2(-want.x, -want.y)
 	_after_jump()
 	_chain = 0
-	model.scale = Vector3(0.8, 1.25, 0.8)
+	_stretch(0.8)
 	_spin("rotation:y", TAU, 0.35)
 	_puff()
 
@@ -622,7 +829,7 @@ func _side_flip(dir: Vector3) -> void:
 	velocity.y = sideflip_velocity
 	_after_jump()
 	_chain = 0
-	model.scale = Vector3(0.65, 1.45, 0.65)
+	_stretch(1.6)
 	_spin("rotation:x", TAU, 0.6)
 	_puff()
 
@@ -662,7 +869,7 @@ func _wall_jump() -> void:
 	_wall_lock = wall_jump_lock_time
 	# Il salto dalla parete ricarica il doppio salto.
 	_air_jumps_left = air_jumps
-	model.scale = Vector3(0.75, 1.3, 0.75)
+	_stretch(1.0)
 	_puff()
 
 
@@ -700,7 +907,7 @@ func _try_grab_tree() -> void:
 	if _flip_tween:
 		_flip_tween.kill()
 	flip.rotation = Vector3.ZERO
-	model.scale = Vector3(1.15, 0.9, 1.15)
+	_squash(Vector3(1.15, 0.9, 1.15))
 
 
 func _climb_process(delta: float, input: Vector2) -> void:
@@ -716,8 +923,7 @@ func _climb_process(delta: float, input: Vector2) -> void:
 		+ Vector3.UP * height
 	velocity = Vector3.ZERO
 	model.rotation.y = _climb_angle
-	model.rotation.x = 0.0
-	model.scale = model.scale.lerp(Vector3.ONE, 1.0 - exp(-12.0 * delta))
+	_reset_tilt()
 
 	if Input.is_action_just_pressed("jump"):
 		_climb_jump(out, height >= tree.climb_top - 0.05)
@@ -725,7 +931,7 @@ func _climb_process(delta: float, input: Vector2) -> void:
 		# Arrivati in fondo: si lascia il tronco.
 		_release_tree()
 	dust.emitting = false
-	_animate_limbs(delta, false, 0.0)
+	_animate(delta, false, 0.0)
 
 
 func _climb_jump(out: Vector3, at_top: bool) -> void:
@@ -749,7 +955,7 @@ func _climb_jump(out: Vector3, at_top: bool) -> void:
 		_spin("rotation:y", TAU, 0.35)
 	_after_jump()
 	_can_cut_jump = false
-	model.scale = Vector3(0.75, 1.3, 0.75)
+	_stretch(1.0)
 
 
 func _release_tree() -> void:
@@ -780,7 +986,11 @@ func _on_landed(fall_speed: float) -> void:
 	_chain_timer = chain_window
 	_air_jumps_left = air_jumps
 	_air_hop_used = false
-	model.scale = Vector3(1.3, 0.7, 1.3)
+	_crouch_jumping = false
+	# Più forte la caduta, più forte lo schiacciamento.
+	var k := clampf(fall_speed / land_squash_full_speed, 0.35, 1.0)
+	_squash(Vector3.ONE.lerp(land_squash, k))
+	_land_anim = 0.22
 	if fall_speed > 8.0:
 		_puff()
 
@@ -794,7 +1004,7 @@ func bounce(strength: float) -> void:
 	_skidding = false
 	_wall_sliding = false
 	_air_jumps_left = air_jumps
-	model.scale = Vector3(0.7, 1.4, 0.7)
+	_stretch(1.4)
 	_spin("rotation:x", -TAU, 0.55)
 
 
@@ -803,23 +1013,36 @@ func bounce(strength: float) -> void:
 func take_damage(from: Vector3) -> void:
 	if _invincible > 0.0 or _dying or Game.completed:
 		return
-	Game.damage(1)
-	if _climbing:
-		_release_tree()
-	_wall_sliding = false
-	_skidding = false
-	_chain = 0
 	var away := global_position - from
 	away.y = 0.0
 	if away.length() < 0.01:
 		away = model.global_basis.z
 	away = away.normalized()
+	# Il cappello para il colpo (vola via al posto di un cuore); la livella
+	# invece cade sempre di mano. Entrambi tornano al loro posto nel livello.
+	if has_foil_hat:
+		has_foil_hat = false
+		_fling(foil_hat, away)
+		Game.item_lost.emit("foil_hat")
+	else:
+		Game.damage(1)
+	if has_weapon:
+		if _attack_t >= 0.0:
+			_end_attack()
+		has_weapon = false
+		_fling(_weapon, -away)
+		Game.item_lost.emit("weapon")
+	if _climbing:
+		_release_tree()
+	_wall_sliding = false
+	_skidding = false
+	_chain = 0
 	velocity = away * knockback_speed + Vector3.UP * knockback_up
 	_coyote = 0.0
 	_can_cut_jump = false
 	_hurt_lock = hurt_lock_time
 	_invincible = invincibility_time
-	model.scale = Vector3(1.3, 0.7, 1.3)
+	_squash(land_squash, 0.0)
 	_puff()
 	if Game.health <= 0:
 		_die()
@@ -833,7 +1056,7 @@ func stomp_bounce() -> void:
 	_coyote = 0.0
 	_chain = 0
 	_air_jumps_left = air_jumps
-	model.scale = Vector3(0.7, 1.4, 0.7)
+	_stretch(1.4)
 	_spin("rotation:x", -TAU, 0.5)
 	_puff()
 
@@ -859,6 +1082,61 @@ func respawn() -> void:
 
 # --- Aspetto -----------------------------------------------------------------
 
+## Squash & stretch: porta subito il modello a "target", lo tiene così per
+## "hold" secondi (di default land_squash_time) e poi lo riporta a
+## Vector3.ONE con un rimbalzo elastico. Il pivot del nodo Model è ai piedi,
+## quindi deformandolo i piedi restano attaccati a terra.
+## Un nuovo squash cancella quello in corso: niente deformazioni permanenti
+## anche con salti e atterraggi ravvicinati.
+func _squash(target: Vector3, hold := -1.0) -> void:
+	if hold < 0.0:
+		hold = land_squash_time
+	if _squash_tween:
+		_squash_tween.kill()
+	model.scale = target
+	_squash_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	if hold > 0.0:
+		_squash_tween.tween_interval(hold)
+	_squash_tween.tween_property(model, "scale", Vector3.ONE, squash_return_time) \
+		.set_trans(Tween.TRANS_ELASTIC if squash_elastic else Tween.TRANS_BACK) \
+		.set_ease(Tween.EASE_OUT)
+
+
+## Allungamento verticale (salti, rimbalzi): "amount" 1 = jump_stretch.
+func _stretch(amount: float) -> void:
+	_squash(Vector3.ONE + (jump_stretch - Vector3.ONE) * amount, jump_stretch_time)
+
+
+## Un oggetto perso (cappello, livella) vola via con un arco e sparisce.
+func _fling(source: Node3D, dir: Vector3) -> void:
+	var copy := source.duplicate() as Node3D
+	get_tree().current_scene.add_child(copy)
+	copy.global_transform = source.global_transform
+	copy.visible = true
+	var start := copy.global_position
+	var end := start + dir * 2.2 + Vector3.DOWN * 0.6
+	var spin := copy.rotation + Vector3(TAU * 2.0, TAU, 0.0)
+	var tw := copy.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.set_parallel()
+	tw.tween_method(func(t: float) -> void:
+		copy.global_position = start.lerp(end, t) + Vector3.UP * sin(t * PI) * 1.6,
+		0.0, 1.0, 0.75)
+	tw.tween_property(copy, "rotation", spin, 0.75)
+	tw.chain().tween_property(copy, "scale", Vector3.ONE * 0.01, 0.2)
+	tw.chain().tween_callback(copy.queue_free)
+
+
+## Raccolta del power-up "cappello di stagnola".
+func equip_foil_hat() -> void:
+	has_foil_hat = true
+	var s := foil_hat.scale
+	foil_hat.scale = s * 0.01
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_property(foil_hat, "scale", s, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_stretch(1.2)
+	_spin("rotation:y", TAU, 0.5)
+
+
 func _spin(property: String, amount: float, duration: float) -> void:
 	if _flip_tween:
 		_flip_tween.kill()
@@ -876,10 +1154,17 @@ func _spin(property: String, amount: float, duration: float) -> void:
 
 ## Crea la livella nella mano destra e la scia di scintille sulla punta.
 func _build_weapon() -> void:
+	# Supporto agganciato alla mano destra: il suo "giù" (-Y) punta lungo il
+	# braccio, come se la livella ne fosse il prolungamento.
+	var mount := Node3D.new()
+	mount.name = "WeaponMount"
+	var forearm := _rig.bone_rest_in(model, "RightLowerArm").origin
+	var hand := _rig.bone_rest_in(model, "RightHand").origin
+	var along := Basis(Quaternion(Vector3.UP, (forearm - hand).normalized()))
+	_rig.attach(mount, "RightHand", Transform3D(along, along * weapon_grip_offset), model)
 	_weapon_holder = Node3D.new()
 	_weapon_holder.name = "WeaponHolder"
-	_weapon_holder.position = Vector3(0.0, -0.3, 0.0)
-	arm_r.add_child(_weapon_holder)
+	mount.add_child(_weapon_holder)
 	_weapon = SPIRIT_LEVEL.instantiate()
 	_weapon_holder.add_child(_weapon)
 	_weapon.visible = has_weapon
@@ -917,14 +1202,46 @@ func _build_weapon() -> void:
 	_weapon.add_child(_weapon_trail)
 
 
+## Orienta la livella: a riposo è tenuta in avanti e verso il basso come un
+## bastone (indipendente dalla posa delle braccine di Tim); durante il colpo
+## diventa il prolungamento dell'avambraccio, così segue il fendente.
+func _aim_weapon(delta: float) -> void:
+	var sk := _rig.skeleton
+	var elbow := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("RightLowerArm")).origin
+	var hand := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("RightHand")).origin
+	var fwd := -model.global_basis.z
+	var tip_dir: Vector3
+	if _attack_t >= 0.0 and hand.distance_to(elbow) > 0.001:
+		tip_dir = (hand - elbow).normalized()
+	elif _climbing:
+		tip_dir = Vector3.DOWN
+	else:
+		var a := deg_to_rad(weapon_rest_angle)
+		tip_dir = (fwd * cos(a) + Vector3.DOWN * sin(a)).normalized()
+	# Assi: -Y verso la punta, X verso destra del personaggio.
+	var y := -tip_dir
+	var x := model.global_basis.x
+	x = (x - y * x.dot(y))
+	if x.length() < 0.01:
+		x = fwd.cross(y)
+	x = x.normalized()
+	var target := Basis(x, y, x.cross(y)).orthonormalized()
+	var current := _weapon_holder.global_basis.orthonormalized()
+	var k := 1.0 if _attack_t >= 0.0 else 1.0 - exp(-25.0 * delta)
+	var rot := current.slerp(target, k)
+	# La dimensione si imposta qui, non si rilegge dal nodo: il corpo viene
+	# schiacciato/allungato e rileggerla la farebbe crescere a ogni salto.
+	_weapon_holder.global_basis = rot.scaled(Vector3.ONE * _weapon_size)
+
+
 ## Raccolta del power-up.
 func equip_weapon() -> void:
 	has_weapon = true
-	_weapon_holder.scale = Vector3.ONE * 0.01
+	_weapon_size = 0.01
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tw.tween_property(_weapon_holder, "scale", Vector3.ONE, 0.35) \
+	tw.tween_property(self, "_weapon_size", 1.0, 0.35) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	model.scale = Vector3(0.8, 1.3, 0.8)
+	_stretch(1.2)
 	_spin("rotation:y", TAU, 0.5)
 
 
@@ -940,6 +1257,7 @@ func _attack_pressed() -> bool:
 
 func _start_attack(on_floor: bool, dir: Vector3) -> void:
 	_attack_t = 0.0
+	_attack_count += 1
 	_attack_hits.clear()
 	_attack_side = -_attack_side if _combo_timer > 0.0 else 1.0
 	_attack_spin = not on_floor
@@ -1075,115 +1393,122 @@ func _update_visuals(delta: float, dir: Vector3, on_floor: bool) -> void:
 		var yaw := atan2(-dir.x, -dir.z)
 		model.rotation.y = lerp_angle(model.rotation.y, yaw, 1.0 - exp(-air_turn_speed * delta))
 
-	# Inclinazione: in avanti quando corre, all'indietro quando scivola.
-	var lean := 0.0
-	if _skidding:
-		lean = 0.45
-	elif on_floor:
-		lean = -0.25 * clampf((speed - walk_speed) / (run_speed - walk_speed), 0.0, 1.0)
-	model.rotation.x = lerpf(model.rotation.x, lean, 1.0 - exp(-12.0 * delta))
-
-	model.scale = model.scale.lerp(Vector3.ONE, 1.0 - exp(-12.0 * delta))
+	_update_tilt(delta, on_floor, speed)
 	dust.emitting = _wall_sliding or (on_floor and (_skidding or speed > walk_speed + 1.5))
-	_animate_limbs(delta, on_floor, speed)
+	_animate(delta, on_floor, speed)
 
 
-## Animazione procedurale di braccia e gambe (nessuna animazione da file).
-## Le rotazioni: gamba/braccio con rotation.x > 0 va in avanti;
-## braccio sinistro con rotation.z < 0 (destro > 0) si apre verso l'esterno.
-func _animate_limbs(delta: float, on_floor: bool, speed: float) -> void:
-	var leg_l_x := 0.0
-	var leg_r_x := 0.0
-	var arm_l_rot := Vector3(0.0, 0.0, -0.25)
-	var arm_r_rot := Vector3(0.0, 0.0, 0.25)
-	var bob := 0.0
-	var sway := 0.0
-	var head_y := _head_rest_y
+## Inclinazione dinamica del modello (mai del corpo fisico):
+## - pitch: in avanti in proporzione alla velocità, all'indietro in scivolata;
+## - roll: di lato verso l'interno della curva, in proporzione a quanto
+##   velocemente si sta girando e a quanto si va veloci.
+## Il pivot del nodo Model è ai piedi, quindi si inclina "dalle caviglie".
+func _update_tilt(delta: float, on_floor: bool, speed: float) -> void:
+	var turn_rate := angle_difference(_prev_yaw, model.rotation.y) / maxf(delta, 0.0001)
+	_prev_yaw = model.rotation.y
+	var pitch := 0.0
+	var roll := 0.0
+	if _skidding:
+		pitch = deg_to_rad(skid_lean)
+	elif on_floor and not _wall_sliding:
+		pitch = -deg_to_rad(tilt_max_pitch) * clampf(speed / run_speed, 0.0, 1.0)
+		# Girando a sinistra (yaw che cresce) ci si piega a sinistra (roll > 0).
+		roll = turn_rate * tilt_roll_strength * clampf(speed / run_speed, 0.0, 1.0)
+		roll = clampf(roll, -deg_to_rad(tilt_max_roll), deg_to_rad(tilt_max_roll))
+	var k := 1.0 - exp(-tilt_speed * delta)
+	model.rotation.x = lerp_angle(model.rotation.x, pitch, k)
+	_roll = lerp_angle(_roll, roll, k)
+	model.rotation.z = _roll
 
-	if _climbing:
-		# Abbracciato al tronco; gambe e braccia si alternano mentre si sale.
-		if _climb_moving > 0.1:
-			_walk_cycle += delta * 9.0
-		var s := sin(_walk_cycle)
-		leg_l_x = 0.9 + s * 0.35
-		leg_r_x = 0.9 - s * 0.35
-		arm_l_rot = Vector3(1.9 - s * 0.35, 0.0, -0.35)
-		arm_r_rot = Vector3(1.9 + s * 0.35, 0.0, 0.35)
+
+func _reset_tilt() -> void:
+	model.rotation.x = 0.0
+	model.rotation.z = 0.0
+	_roll = 0.0
+	_prev_yaw = model.rotation.y
+
+
+# --- Modello di Tim e animazioni KayKit ------------------------------------------
+
+## Collega le animazioni al modello, il cappello alla testa.
+func _setup_rig() -> void:
+	_tim_rest = tim.transform
+	_rig = CharacterRig.new()
+	_rig.name = "Rig"
+	add_child(_rig)
+	_rig.setup(tim)
+	_rig.base_speed = animation_speed_scale
+	_rig.head_tilt.arm_scale = arm_scale
+	_rig.head_tilt.hand_scale = hand_scale
+	var tilt := Basis.from_euler(foil_hat_tilt_degrees * (PI / 180.0))
+	_rig.attach(foil_hat, "Head", Transform3D(tilt, foil_hat_offset), model)
+	_rig.play("Idle_A", 0.0)
+
+
+func _animate(delta: float, on_floor: bool, speed: float) -> void:
+	_land_anim = maxf(_land_anim - delta, 0.0)
+	_aim_weapon(delta)
+	# Arrampicata: l'animazione "strisciare", ruotata di 90°, diventa salire
+	# sul tronco (pancia contro la corteccia, testa in su).
+	var k := 1.0 - exp(-15.0 * delta)
+	var climb := 1.0 if _climbing else 0.0
+	_climb_blend = lerpf(_climb_blend, climb, k)
+	tim.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * _climb_blend) * _tim_rest.basis,
+		_tim_rest.origin + RIG_CLIMB_OFFSET * _climb_blend)
+	_rig.head_tilt.pitch = RIG_CLIMB_HEAD_NOD * _climb_blend
+	# Braccia cartoon (alla Mario) solo negli stati di movimento:
+	# [peso, apertura, oscillazione, gomito] in gradi.
+	var arms := Vector4(0.0, arm_idle_side, 0.0, arm_idle_bend)
+	var arms_air := Vector4(1.0, arm_air_side, 0.0, arm_air_bend)
+
+	if _dying:
+		_rig.play("Death_A", 0.1)
+	elif Game.completed:
+		_rig.play("Cheering", 0.25)
+	elif _hurt_lock > 0.0:
+		_rig.play("Hit_A", 0.05)
+	elif _attack_t >= 0.0:
+		var restart := _rig_attack_count != _attack_count
+		_rig_attack_count = _attack_count
+		# Il colpo non segue animation_speed_scale: è sincronizzato con la
+		# finestra in cui fa danno.
+		_rig.play(RIG_ATTACK_ANIM, 0.04, RIG_ATTACK_SPEED / animation_speed_scale, restart, RIG_ATTACK_FROM)
+	elif _climbing:
+		_rig.play(RIG_CLIMB_ANIM, 0.15, 1.6 if _climb_moving > 0.1 else 0.0)
 	elif _wall_sliding:
-		# Mani contro la parete, gambe leggermente in avanti.
-		leg_l_x = 0.45
-		leg_r_x = 0.1
-		arm_l_rot = Vector3(2.4, 0.0, -0.45)
-		arm_r_rot = Vector3(2.4, 0.0, 0.45)
+		_rig.play(RIG_WALL_ANIM, 0.1)
+		arms = arms_air
 	elif _skidding:
-		# Gambe puntate in avanti, braccia all'indietro per bilanciarsi.
-		leg_l_x = 0.7
-		leg_r_x = 0.5
-		arm_l_rot = Vector3(-0.9, 0.0, -1.0)
-		arm_r_rot = Vector3(-0.9, 0.0, 1.0)
-	elif on_floor and speed > 0.5:
-		var run_amount := clampf((speed - walk_speed) / (run_speed - walk_speed), 0.0, 1.0)
-		_walk_cycle += delta * (6.0 + speed * 1.2)
-		var s := sin(_walk_cycle)
-		var stride := lerpf(0.6, 0.95, run_amount)
-		leg_l_x = s * stride
-		leg_r_x = -s * stride
-		arm_l_rot = Vector3(-s * stride * 0.9, 0.0, -lerpf(0.25, 0.5, run_amount))
-		arm_r_rot = Vector3(s * stride * 0.9, 0.0, lerpf(0.25, 0.5, run_amount))
-		bob = absf(cos(_walk_cycle)) * lerpf(0.03, 0.06, run_amount)
-		sway = s * 0.06
+		_rig.play(RIG_SKID_ANIM, 0.08)
+		arms = arms_air
+	elif _crouching:
+		# Fermo: passo accucciato lentissimo (con velocità 0 la transizione
+		# verso la posa non finirebbe mai); muovendosi, a tempo col passo.
+		_rig.play("Crouching", 0.12, clampf(speed / crouch_speed, 0.2, 1.5))
+		arms = Vector4(1.0, arm_idle_side, 0.0, arm_idle_bend)
 	elif not on_floor:
-		if velocity.y > 0.0:
-			# In salita: braccio alzato a pugno chiuso, una gamba piegata.
-			leg_l_x = 0.8
-			leg_r_x = -0.3
-			arm_l_rot = Vector3(0.2, 0.0, -2.7)
-			arm_r_rot = Vector3(0.0, 0.0, 0.7)
+		_rig.play("Jump_Idle", 0.15)
+		arms = arms_air
+	elif _land_anim > 0.0 and speed < walk_speed:
+		_rig.play("Jump_Land", 0.05, 1.5, false, 0.15)
+		arms.x = 1.0
+	elif speed > 0.5:
+		if speed > walk_speed + 0.5:
+			_rig.play("Running_A", 0.15, clampf(speed / run_anim_speed, 0.8, 2.2))
+			arms = Vector4(1.0, arm_move_side, arm_run_swing, arm_run_bend)
 		else:
-			# In caduta: braccia aperte.
-			leg_l_x = 0.3
-			leg_r_x = -0.2
-			arm_l_rot = Vector3(0.0, 0.0, -1.3)
-			arm_r_rot = Vector3(0.0, 0.0, 1.3)
+			_rig.play("Walking_A", 0.15, clampf(speed / walk_anim_speed, 0.7, 2.2))
+			arms = Vector4(1.0, arm_move_side, arm_walk_swing, arm_walk_bend)
 	else:
-		# Fermo: leggero respiro.
-		_idle_time += delta
-		head_y += sin(_idle_time * 2.5) * 0.008
-		arm_l_rot.z -= sin(_idle_time * 2.5) * 0.04
-		arm_r_rot.z += sin(_idle_time * 2.5) * 0.04
+		_rig.play("Idle_A", 0.2)
+		arms.x = 1.0
 
-	var t := 1.0 - exp(-18.0 * delta)
-	leg_l.rotation.x = lerp_angle(leg_l.rotation.x, leg_l_x, t)
-	leg_r.rotation.x = lerp_angle(leg_r.rotation.x, leg_r_x, t)
-	arm_l.rotation = arm_l.rotation.lerp(arm_l_rot, t)
-
-	# Livella: a riposo è tenuta in avanti come un bastone; nel colpo
-	# diventa il prolungamento del braccio.
-	var holder_x := 1.25
-	if _attack_t >= 0.0:
-		holder_x = 0.0
-		if _attack_spin:
-			# Giravolta: braccio teso di lato, il giro lo fa tutto il corpo.
-			arm_r_rot = Vector3(1.5, -1.45, 0.0)
-		else:
-			# Fendente orizzontale: carica breve, poi spazzata veloce.
-			var k := clampf((_attack_t - ATTACK_ACTIVE_START) / (ATTACK_ACTIVE_END - ATTACK_ACTIVE_START), 0.0, 1.0)
-			k = 1.0 - pow(1.0 - k, 3.0)  # parte veloce e rallenta
-			var yaw := lerpf(-1.7, 1.3, k) * _attack_side
-			if _attack_t < ATTACK_ACTIVE_START:
-				yaw = -1.9 * _attack_side
-			arm_r.rotation = Vector3(1.45, yaw, 0.0)
-			arm_l_rot = Vector3(-0.6, 0.0, -1.0)
-			arm_l.rotation = arm_l.rotation.lerp(arm_l_rot, t)
-	elif has_weapon and not _climbing and not _wall_sliding:
-		arm_r_rot.x = arm_r_rot.x * 0.5 + 0.35  # braccio un po' in avanti, oscilla meno
-	if _attack_t < 0.0 or _attack_spin:
-		arm_r.rotation = arm_r.rotation.lerp(arm_r_rot, 1.0 - exp(-(40.0 if _attack_t >= 0.0 else 18.0) * delta))
-	if _weapon_holder:
-		_weapon_holder.rotation.x = lerpf(_weapon_holder.rotation.x, holder_x, 1.0 - exp(-30.0 * delta))
-	flip.position.y = lerpf(flip.position.y, _flip_rest_y + bob, t)
-	flip.rotation.z = lerpf(flip.rotation.z, sway, t)
-	head.position.y = lerpf(head.position.y, head_y, t)
+	var tweak := _rig.head_tilt
+	var ka := 1.0 - exp(-14.0 * delta)
+	tweak.arm_weight = lerpf(tweak.arm_weight, arms.x if cartoon_arms else 0.0, ka)
+	tweak.arm_side_angle = lerpf(tweak.arm_side_angle, deg_to_rad(arms.y), ka)
+	tweak.arm_swing = lerpf(tweak.arm_swing, deg_to_rad(arms.z), ka)
+	tweak.elbow_bend = lerpf(tweak.elbow_bend, deg_to_rad(arms.w), ka)
 
 
 ## Ombra circolare sempre esattamente sotto i piedi: fondamentale nei platform 3D
@@ -1192,6 +1517,7 @@ func _update_blob_shadow() -> void:
 	shadow_ray.force_raycast_update()
 	if not shadow_ray.is_colliding():
 		blob_shadow.visible = false
+		_landing_marker.visible = false
 		return
 	blob_shadow.visible = true
 	var point := shadow_ray.get_collision_point()
@@ -1199,3 +1525,57 @@ func _update_blob_shadow() -> void:
 	var size := clampf(1.0 - (global_position.y - point.y) / 25.0, 0.4, 1.0)
 	var b := Basis(Quaternion(Vector3.UP, normal)).scaled(Vector3(size, 1.0, size))
 	blob_shadow.global_transform = Transform3D(b, point + normal * 0.03)
+	_update_landing_marker(point, normal)
+
+
+## Cerchio luminoso a terra, sotto Tim, mentre è in aria (come in Crash 4):
+## aiuta a capire dove si atterra. Compare man mano che ci si alza.
+func _build_landing_marker() -> void:
+	_landing_marker_mat = StandardMaterial3D.new()
+	_landing_marker_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_landing_marker_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_landing_marker_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_landing_marker_mat.albedo_color = landing_marker_color
+	_landing_marker_mat.render_priority = 1
+	var ring := TorusMesh.new()
+	ring.inner_radius = landing_marker_radius * 0.8
+	ring.outer_radius = landing_marker_radius
+	ring.rings = 48
+	ring.ring_segments = 6
+	ring.material = _landing_marker_mat
+	var dot := CylinderMesh.new()
+	dot.top_radius = landing_marker_radius * 0.16
+	dot.bottom_radius = dot.top_radius
+	dot.height = 0.02
+	dot.radial_segments = 16
+	dot.material = _landing_marker_mat
+	_landing_marker = Node3D.new()
+	_landing_marker.name = "LandingMarker"
+	_landing_marker.top_level = true
+	for mesh: Mesh in [ring, dot]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.scale = Vector3(1.0, 0.15, 1.0)  # anello piatto
+		_landing_marker.add_child(mi)
+	add_child(_landing_marker)
+	_landing_marker.visible = false
+
+
+func _update_landing_marker(point: Vector3, normal: Vector3) -> void:
+	var height := global_position.y - point.y
+	var wanted := landing_marker and not is_on_floor() and not _climbing and not _dying \
+		and height > landing_marker_min_height
+	_landing_marker.visible = wanted
+	if not wanted:
+		_landing_marker_time = 0.0
+		return
+	_landing_marker_time += get_physics_process_delta_time()
+	# Compare in fretta appena staccati da terra e pulsa leggermente.
+	var fade := clampf((height - landing_marker_min_height) / 0.5, 0.0, 1.0)
+	var c := landing_marker_color
+	c.a *= fade
+	_landing_marker_mat.albedo_color = c
+	var size := (0.6 + 0.4 * fade) * (1.0 + 0.07 * sin(_landing_marker_time * 12.0))
+	var b := Basis(Quaternion(Vector3.UP, normal)).scaled(Vector3(size, 1.0, size))
+	_landing_marker.global_transform = Transform3D(b, point + normal * 0.05)

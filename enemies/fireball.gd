@@ -1,6 +1,11 @@
 extends Area3D
-## Palla di fuoco: vola dritta, colpisce il giocatore, si spegne contro i muri.
-## Colpita con la livella torna indietro verso chi l'ha sparata e lo sconfigge.
+## Proiettile nemico (palla di fuoco o pallottola): vola dritto, colpisce il
+## giocatore, si spegne contro i muri. Colpito con la livella torna indietro
+## verso chi l'ha sparato e lo sconfigge.
+
+## Vero = la palla gira su se stessa; falso = si allinea alla direzione di
+## volo (pallottola).
+@export var spin := true
 
 var velocity := Vector3.ZERO
 var lifetime := 4.0
@@ -27,7 +32,10 @@ func _physics_process(delta: float) -> void:
 	if _done:
 		return
 	global_position += velocity * delta
-	core.rotate_y(delta * 12.0)
+	if spin:
+		core.rotate_y(delta * 12.0)
+	elif velocity.length_squared() > 0.01 and absf(velocity.normalized().y) < 0.99:
+		core.global_basis = Basis.looking_at(velocity).scaled(core.scale)
 	lifetime -= delta
 	if lifetime <= 0.0:
 		_explode()
@@ -55,7 +63,10 @@ func reflect(forward: Vector3, speed: float, return_angle := 35.0) -> bool:
 	var flat_forward := Vector3(forward.x, 0.0, forward.z).normalized()
 	var aim := flat_forward
 	if is_instance_valid(shooter) and not shooter.get("_dead"):
-		var to_shooter := shooter.global_position - global_position
+		# Si mira al corpo (la zona da colpire), non ai piedi.
+		var hurtbox := shooter.get_node_or_null("Hurtbox") as Node3D
+		var aim_point := hurtbox.global_position if hurtbox else shooter.global_position
+		var to_shooter := aim_point - global_position
 		var flat_to_shooter := Vector3(to_shooter.x, 0.0, to_shooter.z).normalized()
 		if flat_forward.angle_to(flat_to_shooter) <= deg_to_rad(return_angle):
 			aim = to_shooter.normalized()

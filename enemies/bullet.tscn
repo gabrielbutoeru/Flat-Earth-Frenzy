@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/fireball.gd" id="1_fireball"]
+
+[sub_resource type="SphereShape3D" id="shape_bullet"]
+radius = 0.2
+
+[sub_resource type="StandardMaterial3D" id="mat_core"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.55, 1)
+
+[sub_resource type="CapsuleMesh" id="mesh_core"]
+material = SubResource("mat_core")
+radius = 0.07
+height = 0.34
+radial_segments = 8
+rings = 2
+
+[sub_resource type="StandardMaterial3D" id="mat_glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.3, 0.45)
+
+[sub_resource type="CapsuleMesh" id="mesh_glow"]
+material = SubResource("mat_glow")
+radius = 0.13
+height = 0.6
+radial_segments = 8
+rings = 2
+
+[sub_resource type="StandardMaterial3D" id="mat_spark"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="mesh_spark"]
+material = SubResource("mat_spark")
+radius = 0.07
+height = 0.14
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="grad_smoke"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 0.95, 0.7, 0.9, 0.85, 0.85, 0.85, 0.6, 0.7, 0.7, 0.72, 0)
+
+[sub_resource type="Gradient" id="grad_sparks"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 0.8, 1, 1, 0.7, 0.2, 0.9, 0.5, 0.3, 0.1, 0)
+
+[sub_resource type="Curve" id="curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Bullet" type="Area3D"]
+script = ExtResource("1_fireball")
+spin = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape_bullet")
+
+[node name="Core" type="Node3D" parent="."]
+
+[node name="Inner" type="MeshInstance3D" parent="Core"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_core")
+
+[node name="Glow" type="MeshInstance3D" parent="Core"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_glow")
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+amount = 24
+lifetime = 0.3
+local_coords = false
+mesh = SubResource("mesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.04
+spread = 180.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+scale_amount_curve = SubResource("curve_shrink")
+color_ramp = SubResource("grad_smoke")
+
+[node name="Burst" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 14
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("mesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.1
+spread = 180.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 5.0
+damping_min = 4.0
+damping_max = 6.0
+scale_amount_curve = SubResource("curve_shrink")
+color_ramp = SubResource("grad_sparks")

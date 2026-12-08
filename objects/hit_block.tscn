@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/hit_block.gd" id="1_hb"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/crate-item.glb" id="2_item"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/brick.glb" id="3_brick"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/crate-strong.glb" id="4_empty"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[node name="HitBlock" type="StaticBody3D"]
+script = ExtResource("1_hb")
+
+[node name="ItemModel" type="Node3D" parent="."]
+
+[node name="Mesh" parent="ItemModel" instance=ExtResource("2_item")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="BrickModel" type="Node3D" parent="."]
+
+[node name="Mesh" parent="BrickModel" instance=ExtResource("3_brick")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="EmptyModel" type="Node3D" parent="."]
+
+[node name="Mesh" parent="EmptyModel" instance=ExtResource("4_empty")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("shape")

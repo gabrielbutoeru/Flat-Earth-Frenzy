@@ -24,10 +24,11 @@
 [ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/sign.glb" id="22_5iq0o"]
 [ext_resource type="PackedScene" path="res://objects/snowman.tscn" id="23_aev32"]
 [ext_resource type="PackedScene" path="res://enemies/globe_walker.tscn" id="24_nvxx5"]
-[ext_resource type="PackedScene" path="res://enemies/sun_shooter.tscn" id="25_cnl6i"]
+[ext_resource type="PackedScene" path="res://enemies/agent_jetpack.tscn" id="25_cnl6i"]
 [ext_resource type="PackedScene" path="res://objects/level_pickup.tscn" id="26_3uk1w"]
 [ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="27_o03lv"]
 [ext_resource type="PackedScene" path="res://objects/coin.tscn" id="28_d0asq"]
+[ext_resource type="PackedScene" path="res://objects/foil_hat_pickup.tscn" id="99_hatpickup"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rcvan"]
 sky_top_color = Color(0.38, 0.55, 0.85, 1)
@@ -88,6 +89,7 @@ height = 0.2
 [node name="Level02" type="Node3D" unique_id=557332602]
 script = ExtResource("1_trlnf")
 level_title = "Livello 2 · Il Muro di Ghiaccio"
+next_level = "res://levels/level_03.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2107384658]
 environment = SubResource("Environment_cgvrk")
@@ -434,19 +436,19 @@ custom_route = Array[Vector3]([Vector3(14, 0, 0)])
 route_ping_pong = true
 action_radius = 5.0
 
-[node name="Sun1" parent="Enemies" unique_id=1160589344 instance=ExtResource("25_cnl6i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -10)
+[node name="Agent1" parent="Enemies" unique_id=1160589344 instance=ExtResource("25_cnl6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -10)
 action_radius = 8.0
 action_height = 7.0
 
-[node name="Sun2" parent="Enemies" unique_id=473290267 instance=ExtResource("25_cnl6i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3, -15)
+[node name="Agent2" parent="Enemies" unique_id=473290267 instance=ExtResource("25_cnl6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.5, -15)
 routine = 2
 routine_distance = 1.5
 action_radius = 9.0
 
-[node name="Sun3" parent="Enemies" unique_id=1697081931 instance=ExtResource("25_cnl6i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 15, -27)
+[node name="Agent3" parent="Enemies" unique_id=1697081931 instance=ExtResource("25_cnl6i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 14.5, -27)
 routine = 3
 custom_route = Array[Vector3]([Vector3(-10, 0, 0)])
 route_ping_pong = true
@@ -457,6 +459,9 @@ action_height = 12.0
 
 [node name="LevelPickup" parent="Powerups" unique_id=1172845011 instance=ExtResource("26_3uk1w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 17)
+
+[node name="FoilHatPickup" parent="Powerups" instance=ExtResource("99_hatpickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 17)
 
 [node name="Hearts" type="Node3D" parent="." unique_id=410801337]
 

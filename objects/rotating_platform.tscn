@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/rotating_platform.gd" id="1_rp"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-moving-large.glb" id="2_block"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-moving-blue.glb" id="3_hub"]
+
+[sub_resource type="BoxShape3D" id="shape_bar"]
+size = Vector3(2, 1, 10)
+
+[node name="RotatingPlatform" type="AnimatableBody3D"]
+script = ExtResource("1_rp")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+
+[node name="Block1" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -4)
+
+[node name="Block2" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -2)
+
+[node name="Hub" parent="Model" instance=ExtResource("3_hub")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="Block3" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 2)
+
+[node name="Block4" parent="Model" instance=ExtResource("2_block")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("shape_bar")

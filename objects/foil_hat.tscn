@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="FastNoiseLite" id="noise_foil"]
+frequency = 0.05
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="tex_foil_normal"]
+width = 256
+height = 256
+noise = SubResource("noise_foil")
+seamless = true
+as_normal_map = true
+bump_strength = 12.0
+
+[sub_resource type="StandardMaterial3D" id="mat_foil"]
+albedo_color = Color(0.86, 0.87, 0.9, 1)
+metallic = 0.85
+roughness = 0.28
+normal_enabled = true
+normal_scale = 1.2
+normal_texture = SubResource("tex_foil_normal")
+
+[sub_resource type="TorusMesh" id="mesh_hat_rim"]
+material = SubResource("mat_foil")
+inner_radius = 0.23
+outer_radius = 0.3
+rings = 24
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="mesh_hat_cone"]
+material = SubResource("mat_foil")
+top_radius = 0.015
+bottom_radius = 0.27
+height = 0.36
+radial_segments = 9
+
+[node name="FoilHat" type="Node3D"]
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("mesh_hat_rim")
+
+[node name="Cone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("mesh_hat_cone")

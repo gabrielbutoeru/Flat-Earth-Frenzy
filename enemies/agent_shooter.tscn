@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/agent_shooter.gd" id="1_agent"]
+[ext_resource type="Script" path="res://enemies/enemy_hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="PackedScene" path="res://assets/mib_agent/mib_agent.fbx" id="3_model"]
+
+[sub_resource type="CapsuleShape3D" id="shape_body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="shape_hurt"]
+radius = 0.5
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="mat_gun"]
+albedo_color = Color(0.09, 0.09, 0.11, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="mat_grip"]
+albedo_color = Color(0.2, 0.13, 0.08, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh_slide"]
+material = SubResource("mat_gun")
+size = Vector3(0.06, 0.07, 0.26)
+
+[sub_resource type="CylinderMesh" id="mesh_barrel"]
+material = SubResource("mat_gun")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.05
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="mesh_grip"]
+material = SubResource("mat_grip")
+size = Vector3(0.05, 0.14, 0.07)
+
+[sub_resource type="BoxMesh" id="mesh_guard"]
+material = SubResource("mat_gun")
+size = Vector3(0.02, 0.02, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="mat_flash"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.35, 0.85)
+
+[sub_resource type="SphereMesh" id="mesh_flash"]
+material = SubResource("mat_flash")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[node name="AgentShooter" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape_body")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Agent" parent="Model" instance=ExtResource("3_model")]
+transform = Transform3D(-1.9, 0, 0, 0, 1.9, 0, 0, 0, -1.9, 0, 0, 0)
+
+[node name="Pistol" type="Node3D" parent="."]
+
+[node name="Slide" type="MeshInstance3D" parent="Pistol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.08)
+mesh = SubResource("mesh_slide")
+
+[node name="Barrel" type="MeshInstance3D" parent="Pistol"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.03, -0.22)
+mesh = SubResource("mesh_barrel")
+
+[node name="Grip" type="MeshInstance3D" parent="Pistol"]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, -0.04, 0.02)
+mesh = SubResource("mesh_grip")
+
+[node name="Guard" type="MeshInstance3D" parent="Pistol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, -0.06)
+mesh = SubResource("mesh_guard")
+
+[node name="Muzzle" type="Node3D" parent="Pistol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.27)
+
+[node name="Flash" type="Node3D" parent="Pistol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.32)
+
+[node name="Ball" type="MeshInstance3D" parent="Pistol/Flash"]
+cast_shadow = 0
+mesh = SubResource("mesh_flash")
+
+[node name="Light" type="OmniLight3D" parent="Pistol/Flash"]
+light_color = Color(1, 0.8, 0.4, 1)
+light_energy = 3.0
+omni_range = 3.0
+
+[node name="EdgeRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.7)
+target_position = Vector3(0, -0.9, 0)
+collision_mask = 1
+
+[node name="Hurtbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+script = ExtResource("2_hurtbox")
+stomp_height = 0.45
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("shape_hurt")

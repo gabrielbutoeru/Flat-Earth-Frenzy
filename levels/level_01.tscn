@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://levels/auto_collision.gd" id="9_autocol"]
 [ext_resource type="PackedScene" path="res://objects/climbable_tree.tscn" id="10_climbtree"]
 [ext_resource type="PackedScene" path="res://enemies/globe_walker.tscn" id="11_walker"]
-[ext_resource type="PackedScene" path="res://enemies/sun_shooter.tscn" id="12_sun"]
+[ext_resource type="PackedScene" path="res://enemies/agent_jetpack.tscn" id="12_sun"]
 [ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="13_heart"]
 [ext_resource type="PackedScene" path="res://objects/level_pickup.tscn" id="14_levelpickup"]
 [ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-grass-large.glb" id="k_large"]
@@ -29,6 +29,14 @@
 [ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/fence-straight.glb" id="k_fence"]
 [ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/flag.glb" id="k_flag"]
 [ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/chest.glb" id="k_chest"]
+[ext_resource type="PackedScene" path="res://objects/foil_hat_pickup.tscn" id="99_hatpickup"]
+[ext_resource type="PackedScene" path="res://objects/spike_trap.tscn" id="b_spikes"]
+[ext_resource type="PackedScene" path="res://objects/rotating_platform.tscn" id="b_rotplat"]
+[ext_resource type="PackedScene" path="res://objects/flip_platform.tscn" id="b_flip"]
+[ext_resource type="PackedScene" path="res://objects/sweeper.tscn" id="b_sweeper"]
+[ext_resource type="PackedScene" path="res://objects/saw.tscn" id="b_saw"]
+[ext_resource type="PackedScene" path="res://objects/checkpoint.tscn" id="b_checkpoint"]
+[ext_resource type="PackedScene" path="res://objects/warp_pipe.tscn" id="b_pipe"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.22, 0.48, 0.95, 1)
@@ -102,6 +110,11 @@ operation = 2
 radius = 29.0
 height = 2.0
 sides = 64
+
+[node name="Gate" type="CSGBox3D" parent="IceWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 29.5)
+operation = 2
+size = Vector3(4.4, 3, 3)
 
 [node name="Terrain" type="Node3D" parent="."]
 script = ExtResource("9_autocol")
@@ -379,19 +392,19 @@ routine_distance = 3.0
 action_radius = 8.0
 chase_speed = 5.5
 
-[node name="Sun1" parent="Enemies" instance=ExtResource("12_sun")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.6, -15)
+[node name="Agent1" parent="Enemies" instance=ExtResource("12_sun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.1, -15)
 routine = 1
 routine_distance = 4.0
 action_radius = 9.0
 
-[node name="Sun2" parent="Enemies" instance=ExtResource("12_sun")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 9.4, -9.2)
+[node name="Agent2" parent="Enemies" instance=ExtResource("12_sun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 8.9, -9.2)
 action_radius = 13.0
 action_height = 10.0
 
-[node name="Sun3" parent="Enemies" instance=ExtResource("12_sun")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.6, 0)
+[node name="Agent3" parent="Enemies" instance=ExtResource("12_sun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.1, 0)
 routine = 3
 custom_route = Array[Vector3]([Vector3(0, 2.5, 0)])
 route_ping_pong = true
@@ -409,3 +422,328 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 1, -3)
 
 [node name="LevelPickup" parent="Powerups" instance=ExtResource("14_levelpickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 3)
+
+[node name="FoilHatPickup" parent="Powerups" instance=ExtResource("99_hatpickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+
+[node name="BordoDelMondo" type="Node3D" parent="."]
+
+[node name="Islands" type="Node3D" parent="BordoDelMondo"]
+script = ExtResource("9_autocol")
+
+[node name="Block1" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 31.6)
+
+[node name="Block2" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 35.76)
+
+[node name="Block3" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 39.92)
+
+[node name="Block4" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 44.08)
+
+[node name="Block5" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 60.28)
+
+[node name="Block6" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 60.28)
+
+[node name="Block7" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 64.45)
+
+[node name="Block8" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 64.45)
+
+[node name="Block9" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 81.58)
+
+[node name="Block10" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 81.58)
+
+[node name="Block11" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 85.75)
+
+[node name="Block12" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 85.75)
+
+[node name="Block13" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 89.91)
+
+[node name="Block14" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 94.07)
+
+[node name="Block15" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 98.24)
+
+[node name="Block16" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 102.4)
+
+[node name="Block17" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 102.4)
+
+[node name="Block18" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 106.57)
+
+[node name="Block19" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 106.57)
+
+[node name="TunnelRoof1" parent="BordoDelMondo/Islands" instance=ExtResource("k_slab")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1.42, 91.99)
+
+[node name="TunnelRoof2" parent="BordoDelMondo/Islands" instance=ExtResource("k_slab")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1.42, 96.16)
+
+[node name="Pillar" parent="BordoDelMondo/Islands" instance=ExtResource("k_tall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, 0, 106.57)
+
+[node name="PillarTop" parent="BordoDelMondo/Islands" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, 4, 106.57)
+
+[node name="TimedSpikes11" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 38.6)
+cycle_time = 3.0
+out_time = 1.2
+phase = 0
+
+[node name="TimedSpikes12" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 38.6)
+cycle_time = 3.0
+out_time = 1.2
+phase = 0
+
+[node name="TimedSpikes13" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 38.6)
+cycle_time = 3.0
+out_time = 1.2
+phase = 0
+
+[node name="TimedSpikes21" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 41.4)
+cycle_time = 3.0
+out_time = 1.2
+phase = 2.2
+
+[node name="TimedSpikes22" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 41.4)
+cycle_time = 3.0
+out_time = 1.2
+phase = 2.2
+
+[node name="TimedSpikes23" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 41.4)
+cycle_time = 3.0
+out_time = 1.2
+phase = 2.2
+
+[node name="TimedSpikes31" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 44.2)
+cycle_time = 3.0
+out_time = 1.2
+phase = 1.4
+
+[node name="TimedSpikes32" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 44.2)
+cycle_time = 3.0
+out_time = 1.2
+phase = 1.4
+
+[node name="TimedSpikes33" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 44.2)
+cycle_time = 3.0
+out_time = 1.2
+phase = 1.4
+
+[node name="RoofSpikes1" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 2.42, 90.9)
+
+[node name="RoofSpikes2" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 2.42, 90.9)
+
+[node name="RoofSpikes3" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 2.42, 93)
+
+[node name="RoofSpikes4" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 2.42, 93)
+
+[node name="RoofSpikes5" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 2.42, 95.1)
+
+[node name="RoofSpikes6" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 2.42, 95.1)
+
+[node name="RoofSpikes7" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 2.42, 97.2)
+
+[node name="RoofSpikes8" parent="BordoDelMondo" instance=ExtResource("b_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 2.42, 97.2)
+
+[node name="RotatingBar" parent="BordoDelMondo" instance=ExtResource("b_rotplat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 52.2)
+degrees_per_second = 40.0
+
+[node name="Sweeper" parent="BordoDelMondo" instance=ExtResource("b_sweeper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 62.37)
+degrees_per_second = 75.0
+
+[node name="FlipPlatform1" parent="BordoDelMondo" instance=ExtResource("b_flip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.375, 69)
+phase = 0
+
+[node name="FlipPlatform2" parent="BordoDelMondo" instance=ExtResource("b_flip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.375, 73)
+phase = 1.4
+
+[node name="FlipPlatform3" parent="BordoDelMondo" instance=ExtResource("b_flip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.375, 77)
+phase = 2.8
+
+[node name="Saw1" parent="BordoDelMondo" instance=ExtResource("b_saw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0, 83)
+offset = Vector3(6.6, 0, 0)
+duration = 1.6
+
+[node name="Saw2" parent="BordoDelMondo" instance=ExtResource("b_saw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0, 86.4)
+offset = Vector3(6.6, 0, 0)
+duration = 1.6
+phase = 1.6
+
+[node name="Checkpoint1" parent="BordoDelMondo" instance=ExtResource("b_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 33.6)
+
+[node name="Checkpoint2" parent="BordoDelMondo" instance=ExtResource("b_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 80.4)
+
+[node name="PipeHome" parent="BordoDelMondo" instance=ExtResource("b_pipe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 24.5)
+
+[node name="PipeBack" parent="BordoDelMondo" instance=ExtResource("b_pipe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, 102.6)
+exit_pipe = NodePath("../PipeHome")
+
+[node name="GateLabel" type="Label3D" parent="BordoDelMondo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 28.8)
+billboard = 1
+text = "IL BORDO DEL MONDO"
+font_size = 72
+outline_size = 12
+modulate = Color(1, 0.95, 0.7, 1)
+pixel_size = 0.01
+
+[node name="CrouchHint" type="Label3D" parent="BordoDelMondo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.082, 2.8, 103.9)
+billboard = 1
+text = "Accucciati e salta:\nsalto mortale!"
+font_size = 48
+outline_size = 12
+modulate = Color(1, 0.95, 0.7, 1)
+pixel_size = 0.01
+
+[node name="PipeHint" type="Label3D" parent="BordoDelMondo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.2, 102.6)
+billboard = 1
+text = "Accucciati sul tubo\nper tornare"
+font_size = 40
+outline_size = 12
+modulate = Color(1, 0.95, 0.7, 1)
+pixel_size = 0.01
+
+[node name="TunnelHint" type="Label3D" parent="BordoDelMondo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 88.6)
+billboard = 1
+text = "Ctrl / C per passare"
+font_size = 40
+outline_size = 12
+modulate = Color(1, 0.95, 0.7, 1)
+pixel_size = 0.01
+
+[node name="Chest" parent="BordoDelMondo" instance=ExtResource("k_chest")]
+transform = Transform3D(1.6507, 0, -1.1293, 0, 2, 0, 1.1293, 0, 1.6507, 3.2, 6, 107.6)
+
+[node name="Coin1" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.8, 32)
+
+[node name="Coin2" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.8, 34.5)
+
+[node name="Coin3" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.8, 36.6)
+
+[node name="Coin4" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 40)
+
+[node name="Coin5" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 42.8)
+
+[node name="Coin6" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 45.6)
+
+[node name="Coin7" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 49.4)
+
+[node name="Coin8" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 52.2)
+
+[node name="Coin9" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 55)
+
+[node name="Coin10" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.6, 62.37)
+
+[node name="Coin11" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.6, 64.3619)
+
+[node name="Coin12" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.6, 64.3619)
+
+[node name="Coin13" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0.6, 62.37)
+
+[node name="Coin14" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.6, 60.3781)
+
+[node name="Coin15" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.6, 60.3781)
+
+[node name="Coin16" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 69)
+
+[node name="Coin17" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 73)
+
+[node name="Coin18" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 77)
+
+[node name="Coin19" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.8, 84.7)
+
+[node name="Coin20" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 84.7)
+
+[node name="Coin21" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.8, 84.7)
+
+[node name="Coin22" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 91)
+
+[node name="Coin23" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 93.6)
+
+[node name="Coin24" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 96.2)
+
+[node name="Coin25" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.982, 6.8, 105.47)
+
+[node name="Coin26" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.182, 6.8, 105.47)
+
+[node name="Coin27" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.982, 6.8, 107.67)
+
+[node name="Coin28" parent="BordoDelMondo" instance=ExtResource("5_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.182, 6.8, 107.67)
+
+[node name="PillarHeart" parent="BordoDelMondo" instance=ExtResource("13_heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.082, 7, 106.57)

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/saw.gd" id="1_saw"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/saw.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="shape_saw"]
+height = 0.5
+radius = 0.75
+
+[node name="Saw" type="Area3D"]
+script = ExtResource("1_saw")
+
+[node name="Blade" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[node name="Model" parent="Blade" instance=ExtResource("2_model")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.45, 0)
+shape = SubResource("shape_saw")

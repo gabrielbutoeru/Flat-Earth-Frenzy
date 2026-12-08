@@ -10,6 +10,10 @@ extends Node3D
 
 func _ready() -> void:
 	Game.next_level = next_level
-	Game.start_level(get_tree().get_nodes_in_group("coins").size())
+	# Monete sparse più quelle nascoste nei blocchi da colpire.
+	var coin_count := get_tree().get_nodes_in_group("coins").size()
+	for block in get_tree().get_nodes_in_group("coin_blocks"):
+		coin_count += block.coin_count()
+	Game.start_level(coin_count, get_tree().get_nodes_in_group("stars").size())
 	if level_title != "":
 		Game.show_message(level_title, 2.5)
