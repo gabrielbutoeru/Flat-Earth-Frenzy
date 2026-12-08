@@ -7,9 +7,18 @@ extends Node3D
 ## Scena del livello successivo (vuoto = ultimo livello).
 @export_file("*.tscn") var next_level := ""
 
+@export_group("Renderer Compatibility (web)")
+## Il renderer Compatibility (l'unico sul web) illumina più forte del renderer
+## Mobile usato sul PC: il sole e l'esposizione vengono ridotti per avere lo
+## stesso aspetto (valori misurati confrontando i due renderer).
+@export var compat_sun_scale := 0.8
+@export var compat_exposure_scale := 0.6
+
 
 func _ready() -> void:
 	Game.next_level = next_level
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		_match_compat_lighting()
 	# Monete sparse più quelle nascoste nei blocchi da colpire.
 	var coin_count := get_tree().get_nodes_in_group("coins").size()
 	for block in get_tree().get_nodes_in_group("coin_blocks"):
@@ -19,6 +28,14 @@ func _ready() -> void:
 		Game.show_message(level_title, 2.5)
 	Game.touch_mode_changed.connect(_update_signs)
 	_update_signs(Game.touch_mode)
+	# Shader pronti prima di giocare (niente scatti la prima volta che
+	# compare qualcosa), coperti dalla schermata di caricamento.
+	Game.show_loading()
+	var warmup := Node.new()
+	warmup.set_script(preload("res://levels/shader_warmup.gd"))
+	add_child(warmup)
+	warmup.finished.connect(Game.hide_loading)
+	warmup.run(self)
 
 
 ## Cartelli che nominano i tasti: col touch nominano i pulsanti a schermo.
@@ -38,3 +55,13 @@ func _update_signs(touch: bool) -> void:
 			label.set_meta("keyboard_text", label.text)
 		var original: String = label.get_meta("keyboard_text")
 		label.text = TOUCH_SIGNS.get(original, original) if touch else original
+
+
+func _match_compat_lighting() -> void:
+	for light: DirectionalLight3D in find_children("*", "DirectionalLight3D", true, false):
+		light.light_energy *= compat_sun_scale
+	for we: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
+		if we.environment:
+			# Copia: l'ambiente è condiviso tra un caricamento e l'altro della scena.
+			we.environment = we.environment.duplicate()
+			we.environment.tonemap_exposure *= compat_exposure_scale

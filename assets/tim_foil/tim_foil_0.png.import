@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c54gn4psxvlu4"
 path.s3tc="res://.godot/imported/tim_foil_0.png-42368da24ce82f628d6f76213d294647.s3tc.ctex"
+path.etc2="res://.godot/imported/tim_foil_0.png-42368da24ce82f628d6f76213d294647.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/tim_foil/tim_foil_0.png"
-dest_files=["res://.godot/imported/tim_foil_0.png-42368da24ce82f628d6f76213d294647.s3tc.ctex"]
+dest_files=["res://.godot/imported/tim_foil_0.png-42368da24ce82f628d6f76213d294647.s3tc.ctex", "res://.godot/imported/tim_foil_0.png-42368da24ce82f628d6f76213d294647.etc2.ctex"]
 
 [params]
 

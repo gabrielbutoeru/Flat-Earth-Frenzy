@@ -38,6 +38,7 @@ const LEVELS: Array[Dictionary] = [
 	{"path": "res://levels/level_02.tscn", "title": "Il Muro di Ghiaccio"},
 	{"path": "res://levels/level_03.tscn", "title": "Le Isole del Cielo"},
 	{"path": "res://levels/level_04.tscn", "title": "La Calotta Polare"},
+	{"path": "res://levels/level_05.tscn", "title": "La Dimensione Piatta"},
 ]
 ## Mondi: gruppi di livelli (indici in LEVELS). Un mondo si apre quando il
 ## mondo precedente è finito E si hanno abbastanza stelle in tutto il gioco.
@@ -47,7 +48,7 @@ const WORLDS: Array[Dictionary] = [
 		"land": Color(0.36, 0.7, 0.32), "sea": Color(0.25, 0.55, 0.85)},
 	{"title": "Oltre il Muro di Ghiaccio", "stars_needed": 4, "levels": [2, 3],
 		"land": Color(0.92, 0.96, 1.0), "sea": Color(0.45, 0.7, 0.95)},
-	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [],
+	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4],
 		"land": Color(0.85, 0.62, 0.35), "sea": Color(0.2, 0.25, 0.5)},
 ]
 const SAVE_PATH := "user://progress.cfg"
@@ -71,7 +72,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	_load_progress()
-	if OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args():
+	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") \
+			or "--touch" in OS.get_cmdline_user_args():
 		set_touch_mode(true)
 	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args()
 
@@ -122,7 +124,7 @@ func heal(amount := 1) -> void:
 ## Il giocatore ha finito i cuori: breve pausa e il livello ricomincia.
 func player_died() -> void:
 	await get_tree().create_timer(1.5).timeout
-	get_tree().reload_current_scene()
+	reload_level()
 
 
 func collect_coin() -> void:
@@ -149,7 +151,62 @@ func complete_level() -> void:
 	var scene := get_tree().current_scene
 	await get_tree().create_timer(3.0).timeout
 	if completed and get_tree().current_scene == scene:  # nel frattempo nessun riavvio
-		get_tree().change_scene_to_file(target)
+		change_scene(target)
+
+
+# --- Cambio scena con schermata di caricamento ------------------------------------
+
+var _loading: CanvasLayer
+
+
+## Cambia scena mostrando prima la schermata di caricamento (che resta finché
+## il livello non ha preparato gli shader, vedi levels/shader_warmup.gd).
+func change_scene(path: String) -> void:
+	show_loading()
+	# Due frame: la schermata compare davvero prima del caricamento.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().change_scene_to_file(path)
+
+
+func reload_level() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path != "":
+		change_scene(scene.scene_file_path)
+	else:
+		get_tree().reload_current_scene()
+
+
+func show_loading() -> void:
+	if _loading == null:
+		_loading = CanvasLayer.new()
+		_loading.layer = 100
+		var bg := ColorRect.new()
+		bg.color = Color(0.22, 0.45, 0.85)
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_STOP
+		_loading.add_child(bg)
+		var label := Label.new()
+		label.text = "Caricamento..."
+		label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		label.grow_vertical = Control.GROW_DIRECTION_BOTH
+		label.add_theme_font_size_override("font_size", 44)
+		label.add_theme_color_override("font_outline_color", Color(0.1, 0.15, 0.3))
+		label.add_theme_constant_override("outline_size", 12)
+		bg.add_child(label)
+		add_child(_loading)
+	_loading.show()
+	(_loading.get_child(0) as ColorRect).modulate.a = 1.0
+
+
+func hide_loading() -> void:
+	if _loading == null or not _loading.visible:
+		return
+	var bg := _loading.get_child(0) as ColorRect
+	var tw := create_tween()
+	tw.tween_property(bg, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(_loading.hide)
 
 
 func go_to_menu() -> void:
@@ -158,7 +215,7 @@ func go_to_menu() -> void:
 	if scene and scene.scene_file_path != MENU_SCENE:
 		last_level = scene.scene_file_path
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MENU_SCENE)
+	change_scene(MENU_SCENE)
 
 
 func level_progress(path: String) -> Dictionary:
@@ -275,7 +332,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu"):
 		go_to_menu()
 	elif event.is_action_pressed("restart"):
-		get_tree().reload_current_scene()
+		reload_level()
 	elif event.is_action_pressed("magnet"):
 		var i := MAGNET_STEPS.find(magnet_scale)
 		set_magnet_scale(MAGNET_STEPS[(i + 1) % MAGNET_STEPS.size()])

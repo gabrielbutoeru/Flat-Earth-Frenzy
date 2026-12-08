@@ -6,6 +6,9 @@ extends Node3D
 ## po', torna da sola a guardare nella direzione del percorso (come nei platform
 ## 3D a percorso). La direzione è quella iniziale del giocatore, oppure quella
 ## delle zone camera (CameraZone) in cui si trova; sui binari segue il binario.
+##
+## Nelle sezioni a scorrimento laterale (SideScrollZone) la camera è fissa di
+## lato, sempre (anche con mouse e tastiera), finché non si esce dalla zona.
 
 @export var mouse_sensitivity := 0.0025
 @export var stick_sensitivity := 2.8
@@ -19,7 +22,7 @@ extends Node3D
 @export_group("Camera guidata")
 @export_enum("Solo touch", "Sempre", "Mai") var guided := 0
 ## Inclinazione preferita (gradi, negativa = dall'alto).
-@export var guided_pitch_deg := -20.0
+@export var guided_pitch_deg := -26.0
 ## Secondi senza toccare la camera prima che torni da sola in posizione.
 @export var return_delay := 1.5
 ## Velocità con cui torna in posizione.
@@ -27,6 +30,7 @@ extends Node3D
 
 @onready var target: Node3D = get_parent()
 @onready var _arm: SpringArm3D = $SpringArm3D
+@onready var _camera: Camera3D = $SpringArm3D/Camera3D
 
 var _yaw := 0.0
 var _pitch := deg_to_rad(-18.0)
@@ -35,6 +39,11 @@ var _base_yaw := 0.0
 var _base_distance := 7.0
 var _manual_t := 100.0
 var _zones: Array[Node] = []
+## Sezione 2D in corso (null = 3D normale).
+var _side: SideScrollZone = null
+var _side_y := 0.0
+var _base_fov := 65.0
+var _base_arm_mask := 1
 
 
 func _ready() -> void:
@@ -45,6 +54,8 @@ func _ready() -> void:
 	_yaw = target.global_rotation.y
 	_base_yaw = _yaw
 	_base_distance = _arm.spring_length
+	_base_fov = _camera.fov
+	_base_arm_mask = _arm.collision_mask
 	global_position = target.global_position + Vector3.UP * height_offset
 	rotation = Vector3(_pitch, _yaw, 0.0)
 	if not Game.touch_mode:
@@ -61,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Game.touch_mode:
 		return  # col touch la camera si gira trascinando (vedi touch_look)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if _side:
+			return  # in 2D la camera è fissa
 		_yaw -= event.relative.x * mouse_sensitivity
 		_pitch -= event.relative.y * mouse_sensitivity
 		_manual_t = 0.0
@@ -73,6 +86,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Trascinamento col dito sullo schermo (lo chiamano i comandi touch).
 func touch_look(relative: Vector2) -> void:
+	if _side:
+		return
 	_yaw -= relative.x * touch_sensitivity
 	_pitch -= relative.y * touch_sensitivity
 	_manual_t = 0.0
@@ -88,11 +103,30 @@ func exit_zone(zone: Node) -> void:
 	_zones.erase(zone)
 
 
+func enter_side_zone(zone: SideScrollZone) -> void:
+	_side = zone
+	_side_y = target.global_position.y
+	# Niente oggetti tra Tim e la camera da evitare: l'inquadratura è fissa.
+	_arm.collision_mask = 0
+
+
+func exit_side_zone(zone: SideScrollZone) -> void:
+	if _side != zone:
+		return
+	_side = null
+	_arm.collision_mask = _base_arm_mask
+	_manual_t = 0.0  # la camera guidata riparte con calma
+
+
 func is_guided() -> bool:
 	return guided == 1 or (guided == 0 and Game.touch_mode)
 
 
 func _process(delta: float) -> void:
+	if _side:
+		_side_process(delta)
+		return
+	_camera.fov = lerpf(_camera.fov, _base_fov, 1.0 - exp(-4.0 * delta))
 	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	if look != Vector2.ZERO:
 		_manual_t = 0.0
@@ -132,3 +166,26 @@ func _rail_direction() -> Vector3:
 	var v: Vector3 = target.velocity
 	v.y = 0.0
 	return v.normalized() if v.length() > 1.0 else Vector3.ZERO
+
+
+## Sezione 2D: camera di lato, fissa; segue Tim in orizzontale e in altezza
+## solo quando esce dalla fascia centrale.
+func _side_process(delta: float) -> void:
+	var k := 1.0 - exp(-5.0 * delta)
+	_yaw = lerp_angle(_yaw, _side.camera_yaw(), k)
+	_pitch = lerpf(_pitch, deg_to_rad(_side.camera_pitch_degrees), k)
+	_arm.spring_length = lerpf(_arm.spring_length, _side.camera_distance, k)
+	_camera.fov = lerpf(_camera.fov, _side.camera_fov, k)
+
+	var feet := target.get_global_transform_interpolated().origin
+	var band := _side.vertical_deadzone
+	_side_y = clampf(_side_y, feet.y - band, feet.y + band * 0.5)
+	# Atterrando si ricentra piano piano.
+	if target.is_on_floor():
+		_side_y = lerpf(_side_y, feet.y, 1.0 - exp(-2.0 * delta))
+	var goal := feet
+	goal.y = _side_y + _side.camera_height
+	# Il centro sta sempre sul piano di gioco, anche mentre Tim ci rientra.
+	goal -= _side.normal() * _side.depth_of(goal)
+	global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
+	rotation = Vector3(_pitch, _yaw, 0.0)

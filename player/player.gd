@@ -59,6 +59,15 @@ extends CharacterBody3D
 ## Finestra dopo l'atterraggio per concatenare il salto successivo.
 @export var chain_window := 0.2
 @export var chain_min_speed := 3.0
+## In cima al salto, tenendo premuto, la gravità cala per un attimo: una
+## breve "sospensione" che dà tempo per mirare l'atterraggio.
+@export var apex_threshold := 3.5
+@export_range(0.1, 1.0, 0.05) var apex_gravity_multiplier := 0.45
+## Più si va veloci, più si salta in alto (bonus a piena corsa, m/s).
+@export var jump_speed_bonus := 1.5
+## Bordo mancato di poco (piedi fino a tanto sotto il piano, in m): Tim ci
+## si issa sopra da solo invece di sbatterci contro.
+@export var ledge_assist_height := 0.6
 
 @export_group("Accovacciamento")
 ## Velocità massima camminando accucciati.
@@ -80,6 +89,10 @@ extends CharacterBody3D
 @export var high_jump_hold_time := 0.25
 ## Sopra questa velocità il salto parte subito (niente carica).
 @export var charge_max_speed := 2.5
+## Lasciando il joystick in aria si frena così (m/s²): atterraggi precisi.
+@export var touch_air_brake := 16.0
+## Con i comandi touch il magnetismo è più forte di questo fattore.
+@export var touch_magnet_boost := 1.5
 
 @export_group("Binari")
 ## Accelerazione in discesa (e frenata in salita) scivolando sui binari.
@@ -148,8 +161,13 @@ extends CharacterBody3D
 @export_range(0.0, 3.0, 0.05) var magnet_strength := 1.0
 ## Fin dove cerca piattaforme attorno al punto in cui atterreresti (m).
 @export var magnet_radius := 2.0
-## Spinta orizzontale massima (m/s²) con forza 1.
-@export var magnet_acceleration := 22.0
+## Correzione massima della velocità orizzontale (m/s) con forza 1: oltre,
+## la piattaforma è considerata "mancata di molto" e non si aiuta.
+@export var magnet_max_correction := 2.5
+## Rapidità con cui si applica la correzione (m/s²) con forza 1.
+@export var magnet_acceleration := 30.0
+## Il magnetismo si attiva quando la velocità verticale scende sotto questa.
+@export var magnet_start_vy := 7.0
 ## Quanto all'interno del bordo cerca di farti atterrare (m).
 @export var magnet_edge_margin := 0.5
 ## Una superficie conta come "piattaforma" se è almeno così più alta
@@ -308,6 +326,8 @@ var _wall_sliding := false
 var _wall_normal := Vector3.ZERO
 var _wall_coyote := 0.0
 var _wall_lock := 0.0
+## Dopo un salto a muro il freno in aria del touch resta spento per un po'.
+var _no_air_brake := 0.0
 # Arrampicata
 var _climb_candidates: Array[ClimbableTree] = []
 var _climbing: ClimbableTree = null
@@ -401,6 +421,7 @@ func _physics_process(delta: float) -> void:
 
 	_climb_cooldown = maxf(_climb_cooldown - delta, 0.0)
 	_wall_lock = maxf(_wall_lock - delta, 0.0)
+	_no_air_brake = maxf(_no_air_brake - delta, 0.0)
 	_wall_coyote = maxf(_wall_coyote - delta, 0.0)
 	_update_tree_pass()
 
@@ -433,6 +454,10 @@ func _physics_process(delta: float) -> void:
 	# --- Gravità -------------------------------------------------------------
 	if not on_floor:
 		var g := gravity * (fall_gravity_multiplier if velocity.y < 0.0 else 1.0)
+		# Sospensione in cima al salto (solo tenendo premuto).
+		if absf(velocity.y) < apex_threshold and Input.is_action_pressed("jump") \
+				and not _wall_sliding:
+			g = gravity * apex_gravity_multiplier
 		velocity.y = maxf(velocity.y - g * delta, -max_fall_speed)
 		# Scivolando lungo una parete si scende lentamente.
 		if _wall_sliding:
@@ -498,9 +523,23 @@ func _physics_process(delta: float) -> void:
 
 	var fall_speed := -velocity.y
 	var rise_speed := velocity.y
+	# Sezione 2D: niente movimento in profondità; chi entra un po' fuori dal
+	# piano ci viene riportato dolcemente.
+	var plane_fix := Vector3.ZERO
+	if _side_zone:
+		var n := _side_zone.normal()
+		velocity -= n * velocity.dot(n)
+		plane_fix = -n * clampf(_side_zone.depth_of(global_position) * 10.0, -9.0, 9.0)
+		velocity += plane_fix
+	var pre_hvel := Vector2(velocity.x - plane_fix.x, velocity.z - plane_fix.z)
 	move_and_slide()
+	if _side_zone:
+		var n := _side_zone.normal()
+		velocity -= n * velocity.dot(n)
 	if rise_speed > 0.0 and is_on_ceiling():
 		_bump_head()
+	if not is_on_floor() and has_control:
+		_try_ledge_assist(dir, pre_hvel)
 
 	var now_on_floor := is_on_floor()
 	_on_ice = now_on_floor and _floor_is_slippery()
@@ -546,6 +585,9 @@ func _floor_is_slippery() -> bool:
 
 
 func _camera_relative(input: Vector2) -> Vector3:
+	if _side_zone:
+		# Sezione 2D: conta solo destra/sinistra.
+		return _side_zone.axis() * input.x
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or input == Vector2.ZERO:
 		return Vector3(input.x, 0.0, input.y)
@@ -560,7 +602,10 @@ func _camera_relative(input: Vector2) -> Vector3:
 func _top_speed() -> float:
 	if _crouching:
 		return crouch_speed
-	return run_speed if Input.is_action_pressed("run") else walk_speed
+	var run := run_speed
+	if _side_zone:
+		run = minf(run, _side_zone.max_run_speed)
+	return run if Input.is_action_pressed("run") else walk_speed
 
 
 ## A terra la velocità è gestita come "direzione + modulo": così si può
@@ -626,7 +671,9 @@ func _air_move(dir: Vector3, delta: float) -> void:
 		var accel := air_acceleration * (0.15 if _wall_lock > 0.0 else 1.0) * (0.35 if _rail_momentum else 1.0)
 		hvel = hvel.move_toward(input_dir * top, accel * delta)
 	elif not _rail_momentum:
-		hvel = hvel.move_toward(Vector2.ZERO, air_deceleration * delta)
+		# Col touch staccare il pollice vuol dire "fermati qui".
+		var brake := touch_air_brake if Game.touch_mode and _no_air_brake <= 0.0 else air_deceleration
+		hvel = hvel.move_toward(Vector2.ZERO, brake * delta)
 	_set_hvel(hvel)
 
 
@@ -649,6 +696,27 @@ var _magnet_frame := 0
 ## Punto verso cui il magnetismo sta attirando, o NAN se nessuno.
 var magnet_target := Vector3(NAN, NAN, NAN)
 
+# --- Sezioni a scorrimento laterale (2D) --------------------------------------
+
+## Zona 2D in cui si trova il giocatore (vedi objects/side_scroll_zone.gd).
+var _side_zone: SideScrollZone = null
+
+
+func enter_side_zone(zone: SideScrollZone) -> void:
+	_side_zone = zone
+
+
+func exit_side_zone(zone: SideScrollZone) -> void:
+	if _side_zone == zone:
+		_side_zone = null
+
+
+## Riporta un punto (x, z) sul piano della sezione 2D.
+func _onto_side_plane(p: Vector2) -> Vector2:
+	var n := _side_zone.normal()
+	var d := _side_zone.depth_of(Vector3(p.x, _side_zone.global_position.y, p.y))
+	return p - Vector2(n.x, n.z) * d
+
 
 ## Mentre cade, cerca le piattaforme vicine alla traiettoria. Se ce n'è una
 ## che sta per mancare di poco, corregge un po' la velocità orizzontale per
@@ -656,8 +724,13 @@ var magnet_target := Vector3(NAN, NAN, NAN)
 ## così saltare giù di proposito da un bordo resta possibile.
 func _landing_assist(dir: Vector3, delta: float) -> void:
 	var strength := magnet_strength * Game.magnet_scale
-	# Si attiva poco prima del punto più alto del salto e per tutta la caduta.
-	if not magnet_enabled or strength <= 0.0 or velocity.y > 3.0:
+	if Game.touch_mode:
+		strength *= touch_magnet_boost
+	if _side_zone:
+		strength *= _side_zone.magnet_boost
+	# Si attiva già nella seconda metà della salita (prima si corregge, meno
+	# serve correggere) e per tutta la caduta.
+	if not magnet_enabled or strength <= 0.0 or velocity.y > magnet_start_vy:
 		magnet_target = Vector3(NAN, NAN, NAN)
 		_magnet_frame = 0
 		return
@@ -667,7 +740,7 @@ func _landing_assist(dir: Vector3, delta: float) -> void:
 	if is_nan(magnet_target.x):
 		return
 	var t := _fall_time(global_position.y - magnet_target.y)
-	if t <= 0.0:
+	if is_nan(t) or t <= 0.0:
 		magnet_target = Vector3(NAN, NAN, NAN)
 		return
 	var here := Vector2(global_position.x, global_position.z)
@@ -692,10 +765,11 @@ func _find_magnet_target(dir: Vector3, strength: float) -> Vector3:
 	if intent.length() < 0.5:
 		return none  # salto sul posto: nessun aiuto
 	intent = intent.normalized()
-	var max_speed := maxf(run_speed, hvel.length()) * 1.5
+	var max_dv := magnet_max_correction * strength
 
 	var best := none
 	var best_cost := INF
+	var landing_cache := {}
 	for look in MAGNET_LOOKAHEAD:
 		var center := here + hvel * look
 		for i in MAGNET_DIRECTIONS * MAGNET_RINGS + 1:
@@ -705,41 +779,62 @@ func _find_magnet_target(dir: Vector3, strength: float) -> Vector3:
 				# Anelli sfalsati di mezzo passo, per coprire meglio lo spazio.
 				var a := TAU * (float(i % MAGNET_DIRECTIONS) + 0.5 * (ring % 2)) / MAGNET_DIRECTIONS
 				p += Vector2(cos(a), sin(a)) * magnet_radius * ring / MAGNET_RINGS
+			if _side_zone:
+				p = _onto_side_plane(p)  # in 2D solo piattaforme sul piano
 			var h := _surface_height(p, feet)
-			if is_nan(h) or h < min_h:
+			if is_nan(h):
 				continue
-			# Dove sarei quando arrivo a quell'altezza, senza aiuto?
+			# Quando arrivo a quell'altezza? (NAN: è più in alto del salto)
 			var t := _fall_time(feet - h)
-			var off := p - (here + hvel * t)
-
-			if off.length() > 0.3 and off.normalized().dot(intent) < -0.5:
-				continue  # niente aiuti all'indietro
-			# Spostamento che la spinta riesce a dare nel tempo rimasto:
-			# più è lontano, più serve una caduta lunga (niente "teletrasporti").
-			var reach := 0.5 * magnet_acceleration * strength * t * t * 1.3 + 0.1
-			if off.length() > reach:
+			if is_nan(t) or t < 0.08:
 				continue
-			# Un po' più dentro il bordo, se lì la superficie continua e ci si arriva.
+			if h < min_h:
+				# La superficie che ho sotto (o una alla sua altezza) conta solo
+				# se senza aiuto la mancherei: ci sto passando sopra troppo veloce.
+				if is_nan(below) or absf(h - below) > 0.1 \
+						or _lands_on(here + hvel * t, feet, h, landing_cache):
+					continue
+			# Niente aiuti all'indietro: la piattaforma deve stare davanti
+			# (si può però frenare per non superarla).
+			if (p - here).dot(intent) < -0.3:
+				continue
+			var off := p - (here + hvel * t)
+			# Velocità orizzontale necessaria per arrivarci in tempo: se la
+			# correzione è troppo grande la piattaforma è "mancata di molto".
+			var dv := ((p - here) / t - hvel).length()
+			if dv > max_dv:
+				continue
+			# Meglio un po' più dentro il bordo, se lì la superficie continua
+			# e la correzione resta possibile.
 			if off.length() > 0.05:
 				for margin in [magnet_edge_margin, magnet_edge_margin * 0.5]:
 					var inner: Vector2 = p + off.normalized() * margin
-					if (inner - here - hvel * t).length() > reach:
+					var inner_dv := ((inner - here) / t - hvel).length()
+					if inner_dv > max_dv:
 						continue
 					var inner_h := _surface_height(inner, feet)
 					if not is_nan(inner_h) and absf(inner_h - h) < 0.1:
 						p = inner
+						dv = inner_dv
 						break
-			# Velocità orizzontale necessaria per arrivarci in tempo.
-			var need := (p - here) / maxf(t, 0.1)
-			if need.length() > max_speed:
-				continue
 			# Preferisce la correzione più piccola; a parità, la superficie più alta
 			# (è quella che si incontra prima cadendo).
-			var cost := (need - hvel).length() - h * 0.01
+			var cost := dv - h * 0.01
 			if cost < best_cost:
 				best_cost = cost
 				best = Vector3(p.x, h, p.y)
 	return best
+
+## Vero se nel punto previsto d'atterraggio c'è una superficie all'altezza h
+## (risultato memorizzato per altezza: tutti i campioni alla stessa quota
+## danno lo stesso punto).
+func _lands_on(landing: Vector2, feet: float, h: float, cache: Dictionary) -> bool:
+	var key := snappedf(h, 0.05)
+	if not cache.has(key):
+		var lh := _surface_height(landing, feet)
+		cache[key] = not is_nan(lh) and absf(lh - h) < 0.1
+	return cache[key]
+
 
 ## Altezza della superficie calpestabile sotto il punto (x, z), cercando
 ## dall'altezza dei piedi in giù. NAN se non c'è niente.
@@ -750,16 +845,87 @@ func _surface_height(p: Vector2, from_y: float) -> float:
 	var hit := get_world_3d().direct_space_state.intersect_ray(_magnet_query)
 	if hit.is_empty() or hit.normal.y < 0.7:
 		return NAN
+	# I blocchi da colpire dal basso non sono piattaforme a cui "attirare".
+	if hit.collider and hit.collider.has_method("hit_from_below"):
+		return NAN
 	return hit.position.y
 
 
-## Tempo per scendere di "drop" metri con la velocità verticale attuale.
+## Tempo per arrivare "drop" metri più in basso (negativo: più in alto) con la
+## velocità verticale attuale, salita compresa. NAN se non ci si arriva.
 func _fall_time(drop: float) -> float:
-	if drop <= 0.0:
-		return 0.0
-	var g := gravity * fall_gravity_multiplier
 	var v := velocity.y
-	return (v + sqrt(v * v + 2.0 * g * drop)) / g
+	# Stesse fasi della gravità vera: salita, sospensione in cima (se si tiene
+	# premuto il salto), caduta.
+	var hold := Input.is_action_pressed("jump") and not _wall_sliding
+	var a := apex_threshold if hold else 0.0
+	var gh := gravity * apex_gravity_multiplier
+	var t := 0.0
+	if v > 0.0:
+		if v > a:
+			t += (v - a) / gravity
+			drop += (v * v - a * a) / (2.0 * gravity)
+			v = a
+		if v > 0.0:
+			t += v / gh
+			drop += v * v / (2.0 * gh)
+			v = 0.0
+	if drop < 0.0:
+		return NAN  # più in alto del punto massimo del salto
+	var vd := -v  # velocità di discesa
+	if vd < a:
+		var d_hang := (a * a - vd * vd) / (2.0 * gh)
+		if drop <= d_hang:
+			return t + (-vd + sqrt(vd * vd + 2.0 * gh * drop)) / gh
+		t += (a - vd) / gh
+		drop -= d_hang
+		vd = a
+	var g := gravity * fall_gravity_multiplier
+	return t + (-vd + sqrt(vd * vd + 2.0 * g * drop)) / g
+
+
+## Bordo mancato di poco: andando contro una sporgenza con i piedi appena
+## sotto il piano, Tim ci sale sopra invece di sbatterci e cadere.
+func _try_ledge_assist(dir: Vector3, pre_hvel: Vector2) -> void:
+	if ledge_assist_height <= 0.0 or velocity.y > 4.0:
+		return
+	var push := Vector3(dir.x, 0.0, dir.z)
+	if push.length() < 0.1:
+		push = Vector3(pre_hvel.x, 0.0, pre_hvel.y)
+	if push.length() < 0.5:
+		return
+	push = push.normalized()
+	var feet := global_position.y
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var n := col.get_normal()
+		if absf(n.y) > 0.3 or col.get_collider() is CharacterBody3D \
+				or col.get_collider() is RigidBody3D:
+			continue
+		var flat := Vector3(n.x, 0.0, n.z).normalized()
+		if push.dot(-flat) < 0.4:
+			continue
+		# C'è un piano calpestabile appena sopra i piedi, oltre la parete?
+		var probe := col.get_position() - flat * 0.25
+		_magnet_query.from = Vector3(probe.x, feet + ledge_assist_height + 0.05, probe.z)
+		_magnet_query.to = Vector3(probe.x, feet, probe.z)
+		_magnet_query.collision_mask = 1
+		var hit := get_world_3d().direct_space_state.intersect_ray(_magnet_query)
+		if hit.is_empty() or hit.normal.y < 0.7 				or (hit.collider and hit.collider.has_method("hit_from_below")):
+			continue
+		var rise: float = hit.position.y + 0.05 - feet
+		# Serve spazio per salire e poi per avanzare sopra il bordo.
+		if test_move(global_transform, Vector3.UP * rise):
+			continue
+		var up := global_transform.translated(Vector3.UP * rise)
+		if test_move(up, -flat * 0.3):
+			continue
+		global_position.y += rise
+		global_position -= flat * 0.1
+		velocity.y = maxf(velocity.y, 0.0)
+		_set_hvel(pre_hvel)
+		_squash(Vector3(1.1, 0.9, 1.1))
+		return
 
 
 # --- Salti -------------------------------------------------------------------
@@ -978,7 +1144,8 @@ func _jump() -> void:
 		_chain += 1
 	else:
 		_chain = 0
-	velocity.y = jump_velocities[_chain]
+	velocity.y = jump_velocities[_chain] + jump_speed_bonus * clampf(
+		(hspeed - walk_speed) / (run_speed - walk_speed), 0.0, 1.0)
 	_after_jump()
 	# Il terzo salto della catena si allunga di più.
 	_stretch(1.0 if _chain < 2 else 1.6)
@@ -1079,6 +1246,7 @@ func _wall_jump() -> void:
 	_can_cut_jump = false
 	_chain = 0
 	_wall_lock = wall_jump_lock_time
+	_no_air_brake = 0.7
 	# Il salto dalla parete ricarica il doppio salto.
 	_air_jumps_left = air_jumps
 	_stretch(1.0)
@@ -1263,6 +1431,7 @@ func take_damage(from: Vector3) -> void:
 	_coyote = 0.0
 	_can_cut_jump = false
 	_hurt_lock = hurt_lock_time
+	_no_air_brake = hurt_lock_time + 0.2
 	_invincible = invincibility_time
 	_squash(land_squash, 0.0)
 	_puff()
@@ -1473,7 +1642,9 @@ func equip_weapon() -> void:
 func _attack_pressed() -> bool:
 	if not Input.is_action_just_pressed("attack"):
 		return false
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+	# Col touch ogni tocco è anche un finto click (emulazione del mouse): lì il
+	# click non è legato all'attacco, quindi il controllo non serve.
+	if not Game.touch_mode and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return false
 	return true

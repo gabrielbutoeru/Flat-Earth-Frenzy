@@ -10,6 +10,11 @@ extends CanvasLayer
 
 const JOY_RADIUS := 80.0
 const RUN_THRESHOLD := 0.85
+## Sotto questa frazione del raggio il joystick non muove (tremolio del pollice).
+const DEAD_ZONE := 0.15
+## Entro questi gradi dalle 8 direzioni principali ci si aggancia a quella:
+## andare dritti verso una piattaforma diventa facile.
+const SNAP_DEGREES := 12.0
 const BUTTON_COLOR := Color(0.08, 0.12, 0.28, 0.38)
 const BUTTON_PRESSED := Color(1, 0.75, 0.15, 0.65)
 const OUTLINE := Color(1, 1, 1, 0.75)
@@ -131,7 +136,15 @@ func _update_joy(pos: Vector2) -> void:
 		_joy_center = pos - off.normalized() * JOY_RADIUS
 		off = pos - _joy_center
 	_joy_knob = off
-	_joy_vec = off / JOY_RADIUS
+	var amount := off.length() / JOY_RADIUS
+	if amount < DEAD_ZONE:
+		_joy_vec = Vector2.ZERO
+	else:
+		var a := off.angle()
+		var snapped := snappedf(a, PI / 4.0)
+		if absf(angle_difference(a, snapped)) < deg_to_rad(SNAP_DEGREES):
+			a = snapped
+		_joy_vec = Vector2.from_angle(a) * (amount - DEAD_ZONE) / (1.0 - DEAD_ZONE)
 	_apply_joy()
 
 
@@ -241,7 +254,7 @@ func _close_pause() -> void:
 
 func _restart() -> void:
 	_close_pause()
-	get_tree().reload_current_scene()
+	Game.reload_level()
 
 
 func _to_menu() -> void:

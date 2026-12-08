@@ -31,6 +31,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Game.hide_loading()
 	_build_ui()
 	_pick_start()
 	if Game.just_unlocked_world >= 0:
@@ -249,7 +250,7 @@ func _change_world(step: int) -> void:
 func _play_selected() -> void:
 	if _play.disabled or Game.WORLDS[_world].levels.is_empty():
 		return
-	get_tree().change_scene_to_file(Game.LEVELS[_level_index()].path)
+	Game.change_scene(Game.LEVELS[_level_index()].path)
 
 
 # --- Disegno --------------------------------------------------------------------------
