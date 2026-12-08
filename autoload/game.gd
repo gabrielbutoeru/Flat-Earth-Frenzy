@@ -64,8 +64,10 @@ var touch_mode := false
 var last_level := ""
 ## Mondo appena sbloccato finendo un livello (-1 = nessuno): lo festeggia la mappa.
 var just_unlocked_world := -1
-## Tutto sbloccato (per provare il gioco): avvia con "-- --sblocca-tutto".
+## Tutto sbloccato (per provare il gioco): pulsante nella mappa dei mondi,
+## oppure avvia con "-- --sblocca-tutto". Il pulsante se lo ricorda.
 var unlock_all := false
+const SETTINGS_PATH := "user://settings.cfg"
 
 
 func _ready() -> void:
@@ -75,7 +77,18 @@ func _ready() -> void:
 	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") \
 			or "--touch" in OS.get_cmdline_user_args():
 		set_touch_mode(true)
-	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args()
+	var settings := ConfigFile.new()
+	settings.load(SETTINGS_PATH)
+	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args() 		or bool(settings.get_value("prove", "sblocca_tutto", false))
+
+
+## Sblocca (o riblocca) tutti i livelli. Non tocca i progressi salvati.
+func set_unlock_all(value: bool) -> void:
+	unlock_all = value
+	var settings := ConfigFile.new()
+	settings.load(SETTINGS_PATH)
+	settings.set_value("prove", "sblocca_tutto", value)
+	settings.save(SETTINGS_PATH)
 
 
 func set_touch_mode(enabled: bool) -> void:

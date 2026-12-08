@@ -19,6 +19,7 @@ var _pop := 0.0  # piccolo salto di Tim quando cambia selezione
 
 var _title: Label
 var _stars_label: Label
+var _unlock: Button
 var _info_title: Label
 var _info_stats: Label
 var _play: Button
@@ -101,6 +102,16 @@ func _build_ui() -> void:
 	quit.pressed.connect(func(): get_tree().quit())
 	add_child(quit)
 
+	# Sblocco temporaneo di tutti i livelli, per provare il gioco.
+	_unlock = _round_button("")
+	_unlock.custom_minimum_size = Vector2(0, 54)
+	_unlock.add_theme_font_size_override("font_size", 20)
+	for state in ["normal", "hover", "pressed"]:
+		(_unlock.get_theme_stylebox(state) as StyleBoxFlat).set_content_margin_all(14)
+	_unlock.position = Vector2(84, 18)
+	_unlock.pressed.connect(_toggle_unlock_all)
+	add_child(_unlock)
+
 	# Riquadro in basso: livello scelto e pulsante GIOCA.
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -154,8 +165,16 @@ func _build_ui() -> void:
 	add_child(_toast)
 
 
+func _toggle_unlock_all() -> void:
+	Game.set_unlock_all(not Game.unlock_all)
+	_show_toast("Tutti i livelli sbloccati!" if Game.unlock_all else "Livelli di nuovo bloccati")
+	_refresh()
+
+
 func _refresh() -> void:
 	var w: Dictionary = Game.WORLDS[_world]
+	_unlock.text = "Riblocca i livelli" if Game.unlock_all else "Sblocca tutto"
+	_unlock.reset_size()
 	_title.text = "Mondo %d · %s" % [_world + 1, w.title]
 	_stars_label.text = "★ %d" % Game.total_stars_collected()
 	_prev.disabled = _world == 0
