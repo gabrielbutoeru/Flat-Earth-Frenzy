@@ -33,6 +33,17 @@ func _ready() -> void:
 	_toast.add_theme_constant_override("outline_size", 10)
 	_toast.modulate.a = 0.0
 	add_child(_toast)
+	# Comandi touch (si mostrano da soli in modalità touch) e, al loro posto,
+	# niente riga dei tasti.
+	var touch := CanvasLayer.new()
+	touch.set_script(preload("res://ui/touch_controls.gd"))
+	add_child(touch)
+	Game.touch_mode_changed.connect(_on_touch_mode_changed)
+	_on_touch_mode_changed(Game.touch_mode)
+
+
+func _on_touch_mode_changed(enabled: bool) -> void:
+	$HintLabel.visible = not enabled
 
 
 func _on_coins_changed(collected: int, total: int) -> void:
@@ -73,8 +84,7 @@ func _show_toast(text: String, duration: float) -> void:
 
 
 func _on_level_completed() -> void:
-	var next := "Prossimo livello in arrivo..." if Game.next_level != "" \
-		else "Hai finito tutti i livelli!\nPremi R per rigiocare"
+	var next := "Torno alla mappa..."
 	var stars := "\nStelle: %d / %d" % [Game.stars, Game.total_stars] if Game.total_stars > 0 else ""
 	win_label.text = "LIVELLO COMPLETATO!\nMonete: %d / %d%s\n\n%s" % [Game.coins, Game.total_coins, stars, next]
 	win_label.show()

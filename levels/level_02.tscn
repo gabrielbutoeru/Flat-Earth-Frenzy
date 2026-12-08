@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="27_o03lv"]
 [ext_resource type="PackedScene" path="res://objects/coin.tscn" id="28_d0asq"]
 [ext_resource type="PackedScene" path="res://objects/foil_hat_pickup.tscn" id="99_hatpickup"]
+[ext_resource type="PackedScene" path="res://objects/star.tscn" id="s_star"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_rcvan"]
 sky_top_color = Color(0.38, 0.55, 0.85, 1)
@@ -568,3 +569,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -24.5)
 
 [node name="Coin32" parent="Coins" unique_id=1300806963 instance=ExtResource("28_d0asq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 13.4, -20)
+
+[node name="Stars" type="Node3D" parent="."]
+
+[node name="Star1" parent="Stars" instance=ExtResource("s_star")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.6, 4.0)
+
+[node name="Star2" parent="Stars" instance=ExtResource("s_star")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 4.0, -15.0)
+
+[node name="Star3" parent="Stars" instance=ExtResource("s_star")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 12.0, -24.2)

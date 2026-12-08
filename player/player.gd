@@ -71,6 +71,24 @@ extends CharacterBody3D
 ## si passa sotto gli ostacoli più bassi di così.
 @export var crouch_height := 0.95
 
+@export_group("Comandi semplificati")
+## Comandi pensati per il touch: tenendo premuto il salto da fermi si fa il
+## salto alto (senza tasto per accucciarsi) e per il salto a muro basta
+## toccare la parete e premere salto, senza spingerci contro.
+@export_enum("Solo touch", "Sempre", "Mai") var simple_controls := 0
+## Quanto tenere premuto il salto (da fermi) per il salto alto (s).
+@export var high_jump_hold_time := 0.25
+## Sopra questa velocità il salto parte subito (niente carica).
+@export var charge_max_speed := 2.5
+
+@export_group("Binari")
+## Accelerazione in discesa (e frenata in salita) scivolando sui binari.
+@export var grind_slope_accel := 16.0
+## Spinta laterale del salto da un binario (per passare a quello accanto).
+@export var grind_side_jump := 4.0
+## Quanto Tim si gira di lato sul binario, come su uno skate (gradi).
+@export var grind_stance_degrees := 70.0
+
 @export_group("Indicatore di atterraggio")
 ## In aria, un cerchio a terra mostra dove si trova (e dove cadrà) Tim.
 @export var landing_marker := true
@@ -279,6 +297,9 @@ var _air_jumps_left := 0
 var _skidding := false
 var _crouching := false
 var _crouch_jumping := false  # in aria dopo un salto da accucciato
+var _charging := false  # salto tenuto premuto da fermi (comandi semplificati)
+var _charge_t := 0.0
+var _charged := false
 var _body_shape: CapsuleShape3D
 var _stand_height := 1.5
 var _on_ice := false
@@ -331,6 +352,14 @@ const RIG_CLIMB_OFFSET := Vector3(0.0, 0.25, -0.2)
 const RIG_CLIMB_HEAD_NOD := 1.1
 const RIG_WALL_ANIM := "Jump_Idle"
 const RIG_SKID_ANIM := "Dodge_Backward"
+var _rail: GrindRail = null
+var _rail_offset := 0.0
+var _rail_speed := 0.0
+var _rail_cooldown := 0.0
+var _grind_blend := 0.0
+## In aria dopo aver lasciato un binario: lo slancio non si perde.
+var _rail_momentum := false
+var _grind_sparks: CPUParticles3D
 var _rig: CharacterRig
 var _rig_attack_count := 0
 var _land_anim := 0.0  # tempo rimasto all'animazione di atterraggio
@@ -354,6 +383,7 @@ func _ready() -> void:
 	_setup_rig()
 	_build_weapon()
 	_build_landing_marker()
+	_build_grind_sparks()
 	foil_hat.visible = has_foil_hat
 	_prev_yaw = model.rotation.y
 
@@ -384,9 +414,16 @@ func _physics_process(delta: float) -> void:
 		_update_blob_shadow()
 		return
 
+	_rail_cooldown = maxf(_rail_cooldown - delta, 0.0)
+	if _rail:
+		_grind_process(delta, dir, has_control)
+		_update_blob_shadow()
+		return
+
 	# --- Timer -------------------------------------------------------------
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	if on_floor:
+		_rail_momentum = false
 		_coyote = coyote_time
 		_chain_timer = maxf(_chain_timer - delta, 0.0)
 	else:
@@ -418,7 +455,15 @@ func _physics_process(delta: float) -> void:
 			_landing_assist(dir, delta)
 
 	# --- Salto -------------------------------------------------------------
-	if has_control and Input.is_action_just_pressed("jump"):
+	if _charging:
+		_charge_process(delta, on_floor, has_control)
+	elif _simple_controls() and has_control and on_floor and Input.is_action_just_pressed("jump") 			and not _skidding and not _crouching 			and Vector2(velocity.x, velocity.z).length() < charge_max_speed:
+		# Da fermi il salto parte al rilascio: se lo si tiene premuto, carica
+		# il salto alto.
+		_charging = true
+		_charge_t = 0.0
+		_charged = false
+	elif has_control and Input.is_action_just_pressed("jump"):
 		_jump_buffer = jump_buffer_time
 		# Priorità: salto dalla parete, poi doppio salto.
 		# Vicino al suolo invece il tasto resta in memoria per il salto a tempo.
@@ -465,6 +510,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_wall_slide(dir, now_on_floor)
 	_try_grab_tree()
+	_try_grab_rail()
 
 	_update_visuals(delta, dir, now_on_floor)
 	_update_blob_shadow()
@@ -577,9 +623,9 @@ func _air_move(dir: Vector3, delta: float) -> void:
 	var input_dir := Vector2(dir.x, dir.z)
 	if input_dir.length() > 0.05:
 		var top := maxf(_top_speed(), hvel.length())
-		var accel := air_acceleration * (0.15 if _wall_lock > 0.0 else 1.0)
+		var accel := air_acceleration * (0.15 if _wall_lock > 0.0 else 1.0) * (0.35 if _rail_momentum else 1.0)
 		hvel = hvel.move_toward(input_dir * top, accel * delta)
-	else:
+	elif not _rail_momentum:
 		hvel = hvel.move_toward(Vector2.ZERO, air_deceleration * delta)
 	_set_hvel(hvel)
 
@@ -733,11 +779,120 @@ func _about_to_land() -> bool:
 ## per un tratto (la velocità cala piano). Ci si rialza solo se sopra la
 ## testa c'è spazio.
 func _update_crouch(on_floor: bool, has_control: bool) -> void:
-	var want := on_floor and has_control and Input.is_action_pressed("crouch") 		and _attack_t < 0.0 and not _skidding
+	var charging := _charging and _charge_t > 0.08
+	var want := on_floor and has_control and (Input.is_action_pressed("crouch") or charging) 		and _attack_t < 0.0 and not _skidding
 	if want and not _crouching:
 		_set_crouch(true)
 	elif not want and _crouching and (not on_floor or _can_stand_up()):
 		_set_crouch(false)
+
+
+# --- Binari -----------------------------------------------------------------
+
+## Cadendo vicino a un binario ci si sale sopra e si comincia a scivolare.
+func _try_grab_rail() -> void:
+	if _rail_cooldown > 0.0 or _dying or is_on_floor() or velocity.y > 1.0:
+		return
+	for node in get_tree().get_nodes_in_group("grind_rails"):
+		var rail := node as GrindRail
+		var off := rail.closest_offset(global_position)
+		var rel := global_position - rail.point_at(off)
+		if Vector2(rel.x, rel.z).length() < 0.75 and rel.y > -1.0 and rel.y < 0.9:
+			_start_grind(rail, off)
+			return
+
+
+func _start_grind(rail: GrindRail, offset: float) -> void:
+	_rail = rail
+	_rail_offset = offset
+	var t := rail.tangent_at(offset)
+	# Si continua nel verso in cui si stava andando (o in cui si guarda).
+	var along := velocity.dot(t)
+	var forward := -model.global_basis.z
+	var sign := signf(along) if absf(along) > 0.5 else (1.0 if forward.dot(t) >= 0.0 else -1.0)
+	_rail_speed = sign * clampf(absf(along), rail.min_speed, rail.max_speed)
+	if _attack_t >= 0.0:
+		_end_attack()
+	if _crouching:
+		_set_crouch(false)
+	_skidding = false
+	_wall_sliding = false
+	_chain = 0
+	_air_jumps_left = air_jumps
+	_squash(Vector3(1.15, 0.85, 1.15))
+	_grind_sparks.emitting = true
+
+
+func _grind_process(delta: float, dir: Vector3, has_control: bool) -> void:
+	var rail := _rail
+	var t := rail.tangent_at(_rail_offset)
+	# In discesa si accelera, in salita si rallenta (ma non ci si ferma).
+	_rail_speed += -t.y * grind_slope_accel * delta
+	var sign := signf(_rail_speed) if _rail_speed != 0.0 else 1.0
+	_rail_speed = sign * clampf(absf(_rail_speed), rail.min_speed, rail.max_speed)
+	_rail_offset += _rail_speed * delta
+	var move := t * _rail_speed
+
+	if _rail_offset <= 0.0 or _rail_offset >= rail.length():
+		# Fine del binario: lanciati in avanti (e un po' in su).
+		_leave_rail(move + Vector3.UP * rail.end_launch)
+		return
+	global_position = rail.point_at(_rail_offset) + Vector3.UP * rail.radius
+	velocity = move
+	if Vector2(move.x, move.z).length() > 0.1:
+		model.rotation.y = atan2(-move.x, -move.z)
+	_reset_tilt()
+
+	if has_control and Input.is_action_just_pressed("jump"):
+		# Salto: si mantiene lo slancio; il comando laterale porta verso un
+		# binario vicino.
+		var side := dir - t * dir.dot(t)
+		_leave_rail(move + Vector3.UP * jump_velocities[0] + side * grind_side_jump)
+		_after_jump()
+		_stretch(1.0)
+		_puff()
+		return
+	dust.emitting = false
+	_animate(delta, false, 0.0)
+
+
+func _leave_rail(new_velocity: Vector3) -> void:
+	_rail = null
+	velocity = new_velocity
+	_rail_momentum = new_velocity.length() > 0.1
+	_rail_cooldown = 0.3
+	_coyote = 0.0
+	_was_on_floor = false
+	_grind_sparks.emitting = false
+
+
+## Scintille sotto i piedi mentre si scivola sul binario.
+func _build_grind_sparks() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.03, 0.03, 0.12)
+	mesh.material = mat
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 1.0, 0.75, 1.0))
+	ramp.set_color(1, Color(1.0, 0.45, 0.1, 0.0))
+	_grind_sparks = CPUParticles3D.new()
+	_grind_sparks.name = "GrindSparks"
+	_grind_sparks.mesh = mesh
+	_grind_sparks.amount = 40
+	_grind_sparks.lifetime = 0.35
+	_grind_sparks.local_coords = false
+	_grind_sparks.emitting = false
+	_grind_sparks.direction = Vector3.UP
+	_grind_sparks.spread = 70.0
+	_grind_sparks.gravity = Vector3(0.0, -14.0, 0.0)
+	_grind_sparks.initial_velocity_min = 2.0
+	_grind_sparks.initial_velocity_max = 4.5
+	_grind_sparks.particle_flag_align_y = true
+	_grind_sparks.color_ramp = ramp
+	add_child(_grind_sparks)
 
 
 ## Testata contro un soffitto: se è un blocco da colpire (monete, mattoni...)
@@ -768,6 +923,34 @@ func _set_crouch(value: bool) -> void:
 func _can_stand_up() -> bool:
 	# Si prova a spostare la capsula (ancora bassa) verso l'alto.
 	return not test_move(global_transform, Vector3.UP * (_stand_height - crouch_height))
+
+
+func _simple_controls() -> bool:
+	return simple_controls == 1 or (simple_controls == 0 and Game.touch_mode)
+
+
+## Salto tenuto premuto da fermi: rilasciato presto è un salto normale,
+## tenuto abbastanza (Tim si accuccia e "si carica") è il salto alto.
+func _charge_process(delta: float, on_floor: bool, has_control: bool) -> void:
+	_jump_buffer = 0.0
+	if not on_floor or not has_control:
+		_charging = false
+		return
+	if Input.is_action_pressed("jump"):
+		_charge_t += delta
+		if not _charged and _charge_t >= high_jump_hold_time:
+			_charged = true
+			_squash(Vector3(1.25, 0.7, 1.25), 0.0)
+			_puff()
+		return
+	_charging = false
+	if _charged:
+		_crouch_jump()
+	else:
+		if _crouching:
+			_set_crouch(false)
+		_jump()
+		_can_cut_jump = false  # il tasto è già stato rilasciato: salto pieno
 
 
 ## Salto da accucciato: molto alto, con una capriola all'indietro.
@@ -841,6 +1024,21 @@ func _side_flip(dir: Vector3) -> void:
 func _update_wall_slide(dir: Vector3, on_floor: bool) -> void:
 	var was_sliding := _wall_sliding
 	_wall_sliding = false
+	if _simple_controls():
+		# Comandi semplificati: basta essere accanto a una parete (anche
+		# salendo, anche senza spingerci contro) per il salto a muro; cadendo
+		# ci si scivola da soli, finché non si spinge per staccarsi.
+		if on_floor:
+			return
+		var wn := _nearby_wall()
+		if wn == Vector3.ZERO:
+			return
+		_wall_normal = wn
+		_wall_coyote = wall_coyote_time
+		if velocity.y <= 0.0 and dir.dot(-wn) >= -0.3:
+			_wall_sliding = true
+			_chain = 0
+		return
 	if on_floor or velocity.y > 0.0 or not is_on_wall():
 		return
 	var n := get_wall_normal()
@@ -854,6 +1052,20 @@ func _update_wall_slide(dir: Vector3, on_floor: bool) -> void:
 	_wall_normal = n
 	_wall_coyote = wall_coyote_time
 	_chain = 0
+
+
+## Normale (orizzontale) di una parete a pochi centimetri, o ZERO.
+func _nearby_wall() -> Vector3:
+	for i in 8:
+		var a := TAU * i / 8.0
+		var col := move_and_collide(Vector3(cos(a), 0.0, sin(a)) * 0.12, true)
+		if col == null or col.get_collider() is CharacterBody3D:
+			continue
+		var n := col.get_normal()
+		if absf(n.y) <= 0.3:
+			n.y = 0.0
+			return n.normalized()
+	return Vector3.ZERO
 
 
 func _wall_jump() -> void:
@@ -1037,6 +1249,16 @@ func take_damage(from: Vector3) -> void:
 	_wall_sliding = false
 	_skidding = false
 	_chain = 0
+	if _rail and Game.health > 0:
+		# Sul binario (come Sonic) non si viene sbalzati nel vuoto: si
+		# rallenta e basta.
+		_rail_speed = signf(_rail_speed) * _rail.min_speed
+		_hurt_lock = hurt_lock_time
+		_invincible = invincibility_time
+		_puff()
+		return
+	if _rail:
+		_leave_rail(Vector3.ZERO)
 	velocity = away * knockback_speed + Vector3.UP * knockback_up
 	_coyote = 0.0
 	_can_cut_jump = false
@@ -1070,6 +1292,8 @@ func _die() -> void:
 
 
 func respawn() -> void:
+	if _rail:
+		_leave_rail(Vector3.ZERO)
 	global_position = spawn_point
 	velocity = Vector3.ZERO
 	_chain = 0
@@ -1453,7 +1677,10 @@ func _animate(delta: float, on_floor: bool, speed: float) -> void:
 	var k := 1.0 - exp(-15.0 * delta)
 	var climb := 1.0 if _climbing else 0.0
 	_climb_blend = lerpf(_climb_blend, climb, k)
-	tim.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * _climb_blend) * _tim_rest.basis,
+	# Sul binario: girato di lato, come su uno skate.
+	_grind_blend = lerpf(_grind_blend, 1.0 if _rail else 0.0, 1.0 - exp(-12.0 * delta))
+	tim.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(grind_stance_degrees) * _grind_blend)
+		* Basis(Vector3.RIGHT, PI * 0.5 * _climb_blend) * _tim_rest.basis,
 		_tim_rest.origin + RIG_CLIMB_OFFSET * _climb_blend)
 	_rig.head_tilt.pitch = RIG_CLIMB_HEAD_NOD * _climb_blend
 	# Braccia cartoon (alla Mario) solo negli stati di movimento:
@@ -1475,6 +1702,10 @@ func _animate(delta: float, on_floor: bool, speed: float) -> void:
 		_rig.play(RIG_ATTACK_ANIM, 0.04, RIG_ATTACK_SPEED / animation_speed_scale, restart, RIG_ATTACK_FROM)
 	elif _climbing:
 		_rig.play(RIG_CLIMB_ANIM, 0.15, 1.6 if _climb_moving > 0.1 else 0.0)
+	elif _rail:
+		# In equilibrio: ginocchia piegate e braccia larghe.
+		_rig.play("Idle_A", 0.15)
+		arms = Vector4(1.0, 80.0, 0.0, 20.0)
 	elif _wall_sliding:
 		_rig.play(RIG_WALL_ANIM, 0.1)
 		arms = arms_air
@@ -1564,7 +1795,7 @@ func _build_landing_marker() -> void:
 
 func _update_landing_marker(point: Vector3, normal: Vector3) -> void:
 	var height := global_position.y - point.y
-	var wanted := landing_marker and not is_on_floor() and not _climbing and not _dying \
+	var wanted := landing_marker and not is_on_floor() and not _climbing and not _dying and not _rail \
 		and height > landing_marker_min_height
 	_landing_marker.visible = wanted
 	if not wanted:

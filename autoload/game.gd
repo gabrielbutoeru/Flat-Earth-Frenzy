@@ -12,6 +12,8 @@ signal message(text: String, duration: float)
 ## Un oggetto del giocatore è andato perso (es. "weapon", "foil_hat"):
 ## il suo power-up ricompare nel livello.
 signal item_lost(kind: String)
+## Si è passati ai comandi touch (o tornati a tastiera/gamepad).
+signal touch_mode_changed(enabled: bool)
 
 var coins := 0
 var total_coins := 0
@@ -28,10 +30,71 @@ var health := 3
 var magnet_scale := 1.0
 const MAGNET_STEPS: Array[float] = [0.0, 0.5, 1.0, 1.5, 2.0]
 
+## Mappa dei mondi (la scena iniziale del gioco).
+const MENU_SCENE := "res://ui/level_select.tscn"
+## Tutti i livelli, in ordine: li mostra il selettore.
+const LEVELS: Array[Dictionary] = [
+	{"path": "res://levels/level_01.tscn", "title": "La Pianura Piatta"},
+	{"path": "res://levels/level_02.tscn", "title": "Il Muro di Ghiaccio"},
+	{"path": "res://levels/level_03.tscn", "title": "Le Isole del Cielo"},
+	{"path": "res://levels/level_04.tscn", "title": "La Calotta Polare"},
+]
+## Mondi: gruppi di livelli (indici in LEVELS). Un mondo si apre quando il
+## mondo precedente è finito E si hanno abbastanza stelle in tutto il gioco.
+## Un mondo senza livelli è "prossimamente".
+const WORLDS: Array[Dictionary] = [
+	{"title": "La Terra Piatta", "stars_needed": 0, "levels": [0, 1],
+		"land": Color(0.36, 0.7, 0.32), "sea": Color(0.25, 0.55, 0.85)},
+	{"title": "Oltre il Muro di Ghiaccio", "stars_needed": 4, "levels": [2, 3],
+		"land": Color(0.92, 0.96, 1.0), "sea": Color(0.45, 0.7, 0.95)},
+	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [],
+		"land": Color(0.85, 0.62, 0.35), "sea": Color(0.2, 0.25, 0.5)},
+]
+const SAVE_PATH := "user://progress.cfg"
+## Progressi salvati, per percorso del livello:
+## {"done": bool, "coins": int, "total_coins": int, "stars": int, "total_stars": int}
+var progress := {}
+
+## Comandi touch: joystick e pulsanti a schermo, camera guidata e salti
+## semplificati. Si attiva da sola al primo tocco sullo schermo (e sui
+## dispositivi mobili); per provarla sul PC: avvia con "-- --touch".
+var touch_mode := false
+## Ultimo livello giocato (la mappa riparte da lì).
+var last_level := ""
+## Mondo appena sbloccato finendo un livello (-1 = nessuno): lo festeggia la mappa.
+var just_unlocked_world := -1
+## Tutto sbloccato (per provare il gioco): avvia con "-- --sblocca-tutto".
+var unlock_all := false
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
+	_load_progress()
+	if OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args():
+		set_touch_mode(true)
+	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args()
+
+
+func set_touch_mode(enabled: bool) -> void:
+	if enabled == touch_mode:
+		return
+	touch_mode = enabled
+	# Col touch il "clic" sinistro emulato non deve far colpire: si usa il
+	# pulsante a schermo.
+	for ev in InputMap.action_get_events("attack"):
+		if ev is InputEventMouseButton:
+			InputMap.action_erase_event("attack", ev)
+	if not enabled:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		InputMap.action_add_event("attack", click)
+	touch_mode_changed.emit(enabled)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and not touch_mode:
+		set_touch_mode(true)
 
 
 func start_level(coin_count: int, star_count := 0) -> void:
@@ -76,16 +139,142 @@ func complete_level() -> void:
 	if completed:
 		return
 	completed = true
+	var worlds_before := _unlocked_world_count()
+	_record_progress()
+	if _unlocked_world_count() > worlds_before:
+		just_unlocked_world = _unlocked_world_count() - 1
 	level_completed.emit()
-	if next_level != "":
-		var target := next_level
-		await get_tree().create_timer(3.0).timeout
-		if completed and next_level == target:  # nel frattempo nessun riavvio
-			get_tree().change_scene_to_file(target)
+	# Finito il livello si torna sulla mappa (che seleziona il prossimo).
+	var target := MENU_SCENE
+	var scene := get_tree().current_scene
+	await get_tree().create_timer(3.0).timeout
+	if completed and get_tree().current_scene == scene:  # nel frattempo nessun riavvio
+		get_tree().change_scene_to_file(target)
+
+
+func go_to_menu() -> void:
+	completed = false
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path != MENU_SCENE:
+		last_level = scene.scene_file_path
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func level_progress(path: String) -> Dictionary:
+	return progress.get(path, {})
+
+
+func is_level_done(index: int) -> bool:
+	return bool(level_progress(LEVELS[index].path).get("done", false))
+
+
+func world_of_level(index: int) -> int:
+	for w in WORLDS.size():
+		if index in WORLDS[w].levels:
+			return w
+	return -1
+
+
+## Perché un mondo è chiuso: "" se è aperto.
+func world_lock_reason(world: int) -> String:
+	if unlock_all:
+		return "" if not WORLDS[world].levels.is_empty() else "Prossimamente!"
+	if WORLDS[world].levels.is_empty():
+		return "Prossimamente!"
+	# Un mondo in cui si è già finito un livello resta aperto (salvataggi
+	# fatti prima che esistessero i mondi).
+	for i: int in WORLDS[world].levels:
+		if is_level_done(i):
+			return ""
+	if world > 0:
+		var prev: Array = WORLDS[world - 1].levels
+		if not prev.is_empty() and not is_level_done(prev.back()):
+			return "Finisci il mondo precedente"
+	var need: int = WORLDS[world].stars_needed
+	if total_stars_collected() < need:
+		return "Servono %d ★ (ne hai %d)" % [need, total_stars_collected()]
+	return ""
+
+
+func is_world_unlocked(world: int) -> bool:
+	return world_lock_reason(world) == ""
+
+
+## Un livello si gioca se il suo mondo è aperto e il livello prima (nello
+## stesso mondo) è finito.
+func is_level_unlocked(index: int) -> bool:
+	var w := world_of_level(index)
+	if w < 0 or not is_world_unlocked(w):
+		return false
+	if unlock_all or is_level_done(index):
+		return true
+	var levels: Array = WORLDS[w].levels
+	var pos := levels.find(index)
+	return pos == 0 or is_level_done(levels[pos - 1])
+
+
+func _unlocked_world_count() -> int:
+	var n := 0
+	for w in WORLDS.size():
+		if is_world_unlocked(w):
+			n = w + 1
+	return n
+
+
+## Somma delle stelle raccolte in tutti i livelli.
+func total_stars_collected() -> int:
+	var n := 0
+	for p: Dictionary in progress.values():
+		n += int(p.get("stars", 0))
+	return n
+
+
+func _record_progress() -> void:
+	var scene := get_tree().current_scene
+	if scene == null or scene.scene_file_path == "":
+		return
+	var path := scene.scene_file_path
+	last_level = path
+	var old: Dictionary = progress.get(path, {})
+	# Si tiene il risultato migliore.
+	progress[path] = {
+		"done": true,
+		"coins": maxi(coins, int(old.get("coins", 0))),
+		"total_coins": total_coins,
+		"stars": maxi(stars, int(old.get("stars", 0))),
+		"total_stars": total_stars,
+	}
+	_save_progress()
+
+
+func _load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	for path in cfg.get_sections():
+		var p := {}
+		for key in cfg.get_section_keys(path):
+			p[key] = cfg.get_value(path, key)
+		progress[path] = p
+
+
+func _save_progress() -> void:
+	var cfg := ConfigFile.new()
+	for path: String in progress:
+		for key: String in progress[path]:
+			cfg.set_value(path, key, progress[path][key])
+	cfg.save(SAVE_PATH)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart"):
+	var in_menu := get_tree().current_scene != null \
+		and get_tree().current_scene.scene_file_path == MENU_SCENE
+	if in_menu:
+		return
+	if event.is_action_pressed("menu"):
+		go_to_menu()
+	elif event.is_action_pressed("restart"):
 		get_tree().reload_current_scene()
 	elif event.is_action_pressed("magnet"):
 		var i := MAGNET_STEPS.find(magnet_scale)
@@ -118,6 +307,7 @@ func _setup_input() -> void:
 	_add_action("camera_down", [], [], [[JOY_AXIS_RIGHT_Y, 1.0]])
 	_add_action("restart", [KEY_R], [JOY_BUTTON_BACK])
 	_add_action("magnet", [KEY_M], [JOY_BUTTON_Y])
+	_add_action("menu", [KEY_TAB], [JOY_BUTTON_START])
 	_add_action("attack", [KEY_F, KEY_J], [JOY_BUTTON_B], [], [MOUSE_BUTTON_LEFT])
 	_add_action("crouch", [KEY_CTRL, KEY_C], [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER],
 		[[JOY_AXIS_TRIGGER_LEFT, 1.0], [JOY_AXIS_TRIGGER_RIGHT, 1.0]])

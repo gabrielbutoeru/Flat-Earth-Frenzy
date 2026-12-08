@@ -47,7 +47,8 @@ func _on_body_entered(body: Node3D) -> void:
 		if player.has_weapon:
 			return
 		player.equip_weapon()
-		Game.show_message("Hai trovato la LIVELLA!\nF / click sinistro / (B) per colpire")
+		Game.show_message("Hai trovato la LIVELLA!\n" + ("Premi COLPO per colpire" if Game.touch_mode
+			else "F / click sinistro / (B) per colpire"))
 	else:
 		if player.has_foil_hat:
 			return
