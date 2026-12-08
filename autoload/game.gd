@@ -39,6 +39,7 @@ const LEVELS: Array[Dictionary] = [
 	{"path": "res://levels/level_03.tscn", "title": "Le Isole del Cielo"},
 	{"path": "res://levels/level_04.tscn", "title": "La Calotta Polare"},
 	{"path": "res://levels/level_05.tscn", "title": "La Dimensione Piatta"},
+	{"path": "res://levels/level_06.tscn", "title": "Appesi al Firmamento"},
 ]
 ## Mondi: gruppi di livelli (indici in LEVELS). Un mondo si apre quando il
 ## mondo precedente è finito E si hanno abbastanza stelle in tutto il gioco.
@@ -48,7 +49,7 @@ const WORLDS: Array[Dictionary] = [
 		"land": Color(0.36, 0.7, 0.32), "sea": Color(0.25, 0.55, 0.85)},
 	{"title": "Oltre il Muro di Ghiaccio", "stars_needed": 4, "levels": [2, 3],
 		"land": Color(0.92, 0.96, 1.0), "sea": Color(0.45, 0.7, 0.95)},
-	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4],
+	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4, 5],
 		"land": Color(0.85, 0.62, 0.35), "sea": Color(0.2, 0.25, 0.5)},
 ]
 const SAVE_PATH := "user://progress.cfg"

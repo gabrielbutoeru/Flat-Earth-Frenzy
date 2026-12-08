@@ -46,6 +46,9 @@ const TOUCH_SIGNS := {
 	"Accucciati: Ctrl / C": "Accucciati: tieni premuto GIÙ",
 	"Accucciati + salto, poi doppio salto ↑": "Tieni premuto SALTO, poi doppio salto ↑",
 	"Salto + ← → per cambiare binario": "SALTO + joystick ← → per cambiare binario",
+	"Sulla corda: W / S sali e scendi, A / D giri": "Sulla corda: joystick ↑ ↓ sali e scendi, ← → giri",
+	"Ctrl / C sulla corda: ti lasci cadere": "GIÙ sulla corda: ti lasci cadere",
+	"Tieni Ctrl / C per fermarti": "Tieni premuto GIÙ per fermarti",
 }
 
 

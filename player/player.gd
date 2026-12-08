@@ -133,6 +133,16 @@ extends CharacterBody3D
 @export var climb_jump_velocity := 12.0
 @export var climb_jump_push := 6.0
 
+@export_group("Corde")
+## Velocità di salita/discesa lungo la corda (m/s).
+@export var rope_climb_speed := 3.5
+## Quanto vicino alla corda bisogna passare per aggrapparsi (m).
+@export var rope_grab_radius := 0.8
+## Salto dalla corda: spinta verso l'alto e in avanti (si somma lo slancio
+## dell'oscillazione).
+@export var rope_jump_velocity := 12.5
+@export var rope_jump_push := 5.0
+
 @export_group("Danni e nemici")
 ## Secondi di invincibilità (lampeggiando) dopo un colpo.
 @export var invincibility_time := 1.5
@@ -331,6 +341,18 @@ var _no_air_brake := 0.0
 # Arrampicata
 var _climb_candidates: Array[ClimbableTree] = []
 var _climbing: ClimbableTree = null
+## Corda a cui si è aggrappati (null = nessuna).
+var _rope: SwingRope = null
+## Distanza delle mani dal gancio della corda.
+var _rope_d := 0.0
+## Angolo (attorno alla corda) da cui la si guarda.
+var _rope_angle := 0.0
+## Corda appena lasciata: per un attimo non ci si riaggrappa.
+var _rope_ignore: SwingRope = null
+var _rope_ignore_t := 0.0
+## Lanciati da una LaunchPad: l'arco è calcolato, niente aiuti né controllo
+## in aria finché non si atterra (o si fa il doppio salto).
+var _launched := false
 var _climb_angle := 0.0
 var _climb_cooldown := 0.0
 var _climb_moving := 0.0
@@ -435,6 +457,12 @@ func _physics_process(delta: float) -> void:
 		_update_blob_shadow()
 		return
 
+	_rope_ignore_t = maxf(_rope_ignore_t - delta, 0.0)
+	if _rope:
+		_rope_process(delta, input, has_control)
+		_update_blob_shadow()
+		return
+
 	_rail_cooldown = maxf(_rail_cooldown - delta, 0.0)
 	if _rail:
 		_grind_process(delta, dir, has_control)
@@ -456,7 +484,7 @@ func _physics_process(delta: float) -> void:
 		var g := gravity * (fall_gravity_multiplier if velocity.y < 0.0 else 1.0)
 		# Sospensione in cima al salto (solo tenendo premuto).
 		if absf(velocity.y) < apex_threshold and Input.is_action_pressed("jump") \
-				and not _wall_sliding:
+				and not _wall_sliding and not _launched:
 			g = gravity * apex_gravity_multiplier
 		velocity.y = maxf(velocity.y - g * delta, -max_fall_speed)
 		# Scivolando lungo una parete si scende lentamente.
@@ -475,8 +503,9 @@ func _physics_process(delta: float) -> void:
 	if on_floor:
 		_ground_move(dir, delta)
 	else:
-		_air_move(dir, delta)
-		if has_control and not _wall_sliding and _wall_lock <= 0.0:
+		if not _launched:
+			_air_move(dir, delta)
+		if has_control and not _wall_sliding and _wall_lock <= 0.0 and not _launched:
 			_landing_assist(dir, delta)
 
 	# --- Salto -------------------------------------------------------------
@@ -550,6 +579,7 @@ func _physics_process(delta: float) -> void:
 	_update_wall_slide(dir, now_on_floor)
 	_try_grab_tree()
 	_try_grab_rail()
+	_try_grab_rope()
 
 	_update_visuals(delta, dir, now_on_floor)
 	_update_blob_shadow()
@@ -899,8 +929,9 @@ func _try_ledge_assist(dir: Vector3, pre_hvel: Vector2) -> void:
 	for i in get_slide_collision_count():
 		var col := get_slide_collision(i)
 		var n := col.get_normal()
-		if absf(n.y) > 0.3 or col.get_collider() is CharacterBody3D \
-				or col.get_collider() is RigidBody3D:
+		# Pareti e spigoli smussati (non abbastanza piatti da essere pavimento).
+		if n.y > 0.7 or n.y < -0.3 or Vector2(n.x, n.z).length() < 0.1 \
+				or col.get_collider() is CharacterBody3D or col.get_collider() is RigidBody3D:
 			continue
 		var flat := Vector3(n.x, 0.0, n.z).normalized()
 		if push.dot(-flat) < 0.4:
@@ -926,6 +957,103 @@ func _try_ledge_assist(dir: Vector3, pre_hvel: Vector2) -> void:
 		_set_hvel(pre_hvel)
 		_squash(Vector3(1.1, 0.9, 1.1))
 		return
+
+
+# --- Corde ---------------------------------------------------------------------
+
+## Altezza delle mani sopra i piedi, aggrappati alla corda.
+const ROPE_HANDS := 1.35
+## Distanza orizzontale del corpo dalla corda.
+const ROPE_HOLD := 0.36
+
+
+## In aria, passando abbastanza vicino a una corda, ci si aggrappa.
+func _try_grab_rope() -> void:
+	if _dying or _rope or _climbing or _rail or is_on_floor():
+		return
+	for node in get_tree().get_nodes_in_group("ropes"):
+		var rope := node as SwingRope
+		if rope == null or (rope == _rope_ignore and _rope_ignore_t > 0.0):
+			continue
+		# Si prova all'altezza delle mani, del petto e delle ginocchia.
+		for h: float in [ROPE_HANDS, 0.9, 0.4]:
+			var body := global_position + Vector3.UP * h
+			var d := rope.closest_d(body)
+			var off := body - rope.point_at(d)
+			if Vector2(off.x, off.z).length() < rope_grab_radius and absf(off.y) < 0.9:
+				_start_rope(rope, d - (ROPE_HANDS - h))
+				return
+
+
+func _start_rope(rope: SwingRope, d: float) -> void:
+	_rope = rope
+	_rope_d = clampf(d, SwingRope.MIN_HOLD, rope.length - 0.1)
+	# Si guarda la corda dal lato da cui si arriva.
+	var to := rope.point_at(_rope_d) - global_position
+	to.y = 0.0
+	if to.length() < 0.05:
+		to = -model.global_basis.z
+	_rope_angle = atan2(-to.x, -to.z)
+	_launched = false
+	if _attack_t >= 0.0:
+		_end_attack()
+	if _crouching:
+		_set_crouch(false)
+	velocity = Vector3.ZERO
+	_skidding = false
+	_wall_sliding = false
+	_chain = 0
+	_air_jumps_left = air_jumps
+	if _flip_tween:
+		_flip_tween.kill()
+	flip.rotation = Vector3.ZERO
+	_squash(Vector3(1.15, 0.9, 1.15))
+
+
+func _rope_process(delta: float, input: Vector2, has_control: bool) -> void:
+	var rope := _rope
+	if not has_control:
+		input = Vector2.ZERO
+	var up := -input.y
+	_rope_d = clampf(_rope_d - up * rope_climb_speed * delta, SwingRope.MIN_HOLD, rope.length - 0.1)
+	_rope_angle -= input.x * climb_turn_speed * delta
+	_climb_moving = absf(up) + absf(input.x)
+	var facing := Vector3(-sin(_rope_angle), 0.0, -cos(_rope_angle))
+	global_position = rope.point_at(_rope_d) - facing * ROPE_HOLD - Vector3.UP * ROPE_HANDS
+	velocity = rope.velocity_at(_rope_d)
+	model.rotation.y = _rope_angle
+	_reset_tilt()
+
+	if has_control and Input.is_action_just_pressed("jump"):
+		_rope_jump(facing)
+	elif has_control and Input.is_action_just_pressed("crouch"):
+		_release_rope()  # ci si lascia cadere
+	dust.emitting = false
+	_animate(delta, false, 0.0)
+
+
+## Salto via dalla corda, nella direzione in cui si guarda, più lo slancio.
+func _rope_jump(facing: Vector3) -> void:
+	var swing := _rope.velocity_at(_rope_d)
+	_release_rope()
+	velocity = Vector3(swing.x, 0.0, swing.z) + facing * rope_jump_push
+	velocity.y = rope_jump_velocity + maxf(swing.y, 0.0)
+	# Col touch, senza joystick il freno in aria fermerebbe il volo: si
+	# mantiene lo slancio fino all'atterraggio.
+	_no_air_brake = 1.5
+	_after_jump()
+	_can_cut_jump = false
+	_stretch(1.0)
+	_spin("rotation:x", -TAU, 0.5)
+	_puff()
+
+
+func _release_rope() -> void:
+	_rope_ignore = _rope
+	_rope_ignore_t = 0.4
+	_rope = null
+	_coyote = 0.0
+	_was_on_floor = false
 
 
 # --- Salti -------------------------------------------------------------------
@@ -1154,6 +1282,7 @@ func _jump() -> void:
 
 
 func _air_jump(dir: Vector3) -> void:
+	_launched = false
 	_air_jumps_left -= 1
 	velocity.y = air_jump_velocity
 	# Il doppio salto permette di cambiare direzione mantenendo la velocità.
@@ -1363,6 +1492,11 @@ func _after_jump() -> void:
 
 
 func _on_landed(fall_speed: float) -> void:
+	if _launched:
+		# Fine di un lancio: si "pianta" l'atterraggio invece di scivolare via.
+		_set_hvel(Vector2(velocity.x, velocity.z) * 0.25)
+	_launched = false
+	_no_air_brake = 0.0
 	_chain_timer = chain_window
 	_air_jumps_left = air_jumps
 	_air_hop_used = false
@@ -1373,6 +1507,26 @@ func _on_landed(fall_speed: float) -> void:
 	_land_anim = 0.22
 	if fall_speed > 8.0:
 		_puff()
+
+
+## Chiamata dalle LaunchPad: lancio con una velocità già calcolata.
+func launch(v: Vector3) -> void:
+	velocity = v
+	_launched = true
+	_can_cut_jump = false
+	_coyote = 0.0
+	_jump_buffer = 0.0
+	_chain = 0
+	_skidding = false
+	_wall_sliding = false
+	_charging = false
+	_air_jumps_left = air_jumps
+	if _crouching:
+		_set_crouch(false)
+	if Vector2(v.x, v.z).length() > 0.5:
+		model.rotation.y = atan2(-v.x, -v.z)
+	_stretch(1.4)
+	_spin("rotation:x", -TAU, 0.6)
 
 
 ## Chiamata da trampolini e simili.
@@ -1414,6 +1568,9 @@ func take_damage(from: Vector3) -> void:
 		Game.item_lost.emit("weapon")
 	if _climbing:
 		_release_tree()
+	if _rope:
+		_release_rope()
+	_launched = false
 	_wall_sliding = false
 	_skidding = false
 	_chain = 0
@@ -1470,6 +1627,9 @@ func respawn() -> void:
 	_wall_sliding = false
 	if _climbing:
 		_release_tree()
+	if _rope:
+		_release_rope()
+	_launched = false
 	reset_physics_interpolation()
 
 
@@ -1606,7 +1766,7 @@ func _aim_weapon(delta: float) -> void:
 	var tip_dir: Vector3
 	if _attack_t >= 0.0 and hand.distance_to(elbow) > 0.001:
 		tip_dir = (hand - elbow).normalized()
-	elif _climbing:
+	elif _climbing or _rope:
 		tip_dir = Vector3.DOWN
 	else:
 		var a := deg_to_rad(weapon_rest_angle)
@@ -1846,7 +2006,7 @@ func _animate(delta: float, on_floor: bool, speed: float) -> void:
 	# Arrampicata: l'animazione "strisciare", ruotata di 90°, diventa salire
 	# sul tronco (pancia contro la corteccia, testa in su).
 	var k := 1.0 - exp(-15.0 * delta)
-	var climb := 1.0 if _climbing else 0.0
+	var climb := 1.0 if _climbing or _rope else 0.0
 	_climb_blend = lerpf(_climb_blend, climb, k)
 	# Sul binario: girato di lato, come su uno skate.
 	_grind_blend = lerpf(_grind_blend, 1.0 if _rail else 0.0, 1.0 - exp(-12.0 * delta))
@@ -1871,7 +2031,7 @@ func _animate(delta: float, on_floor: bool, speed: float) -> void:
 		# Il colpo non segue animation_speed_scale: è sincronizzato con la
 		# finestra in cui fa danno.
 		_rig.play(RIG_ATTACK_ANIM, 0.04, RIG_ATTACK_SPEED / animation_speed_scale, restart, RIG_ATTACK_FROM)
-	elif _climbing:
+	elif _climbing or _rope:
 		_rig.play(RIG_CLIMB_ANIM, 0.15, 1.6 if _climb_moving > 0.1 else 0.0)
 	elif _rail:
 		# In equilibrio: ginocchia piegate e braccia larghe.
@@ -1966,7 +2126,7 @@ func _build_landing_marker() -> void:
 
 func _update_landing_marker(point: Vector3, normal: Vector3) -> void:
 	var height := global_position.y - point.y
-	var wanted := landing_marker and not is_on_floor() and not _climbing and not _dying and not _rail \
+	var wanted := landing_marker and not is_on_floor() and not _climbing and not _rope and not _dying and not _rail \
 		and height > landing_marker_min_height
 	_landing_marker.visible = wanted
 	if not wanted:
