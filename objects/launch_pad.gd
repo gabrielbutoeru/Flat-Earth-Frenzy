@@ -1,7 +1,9 @@
 @tool
 class_name LaunchPad
 extends StaticBody3D
-## Piattaforma-trampolino: atterrandoci sopra si viene lanciati con un arco
+## Trampolino Parabolico: un'antenna satellitare concava bianca, con
+## l'illuminatore rosso al centro e frecce dipinte sul bordo che indicano dove
+## si va. Appena Tim tocca il disco l'antenna vibra e lo catapulta con un arco
 ## preciso fino a "target" (di solito un'altra LaunchPad: così si rimbalza
 ## dall'una all'altra). Senza target lancia dritto in alto.
 ## Tenendo premuto GIÙ (accucciati) ci si ferma sopra: per ripartire basta
@@ -21,7 +23,8 @@ extends StaticBody3D
 	set(v):
 		radius = v
 		_rebuild()
-@export var color := Color(0.98, 0.45, 0.7):
+## Colore delle frecce sul bordo.
+@export var color := Color(0.95, 0.22, 0.2):
 	set(v):
 		color = v
 		_rebuild()
@@ -29,7 +32,7 @@ extends StaticBody3D
 const THICKNESS := 0.6
 
 var _top: Node3D
-var _arrow: MeshInstance3D
+var _arrow: Node3D
 var _trigger: Area3D
 
 
@@ -55,45 +58,87 @@ func _rebuild() -> void:
 	col.position.y = -THICKNESS * 0.5
 	add_child(col)
 
-	_top = Node3D.new()  # ciò che si schiaccia nel rimbalzo
+	_top = Node3D.new()  # ciò che si schiaccia (e vibra) nel lancio
 	add_child(_top)
-	var base_mat := StandardMaterial3D.new()
-	base_mat.albedo_color = Color(0.97, 0.95, 1.0)
-	base_mat.roughness = 0.6
-	var base := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = radius
-	bm.bottom_radius = radius * 0.8
-	bm.height = THICKNESS
-	bm.material = base_mat
-	base.mesh = bm
-	base.position.y = -THICKNESS * 0.5
-	_top.add_child(base)
-	var pad_mat := StandardMaterial3D.new()
-	pad_mat.albedo_color = color
-	pad_mat.roughness = 0.35
-	pad_mat.emission_enabled = true
-	pad_mat.emission = color
-	pad_mat.emission_energy_multiplier = 0.25
-	var pad := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = radius * 0.86
-	pm.bottom_radius = radius * 0.9
-	pm.height = 0.08
-	pm.material = pad_mat
-	pad.mesh = pm
-	pad.position.y = 0.02
-	_top.add_child(pad)
-	# Freccia che indica dove si viene lanciati.
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.97, 0.97, 0.98)
+	white.roughness = 0.35
+	var inner := StandardMaterial3D.new()
+	inner.albedo_color = Color(0.86, 0.87, 0.9)
+	inner.roughness = 0.5
+	# Parabola: scodella svasata, bordo arrotondato e fondo più scuro.
+	var dish := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = radius
+	dm.bottom_radius = radius * 0.45
+	dm.height = THICKNESS
+	dm.radial_segments = 32
+	dm.material = white
+	dish.mesh = dm
+	dish.position.y = -THICKNESS * 0.5
+	_top.add_child(dish)
+	var rim := MeshInstance3D.new()
+	var rm := TorusMesh.new()
+	rm.inner_radius = radius * 0.84
+	rm.outer_radius = radius * 1.02
+	rm.rings = 40
+	rm.ring_segments = 10
+	rm.material = white
+	rim.mesh = rm
+	rim.position.y = 0.02
+	_top.add_child(rim)
+	var bowl := MeshInstance3D.new()
+	var bwm := CylinderMesh.new()
+	bwm.top_radius = radius * 0.86
+	bwm.bottom_radius = radius * 0.86
+	bwm.height = 0.02
+	bwm.radial_segments = 32
+	bwm.material = inner
+	bowl.mesh = bwm
+	bowl.position.y = 0.005
+	_top.add_child(bowl)
+	for k in 3:  # cerchi concentrici: danno l'idea della concavità
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = radius * (0.22 + k * 0.2)
+		tm.outer_radius = radius * (0.22 + k * 0.2) + 0.025
+		tm.rings = 32
+		tm.ring_segments = 4
+		tm.material = white
+		ring.mesh = tm
+		ring.position.y = 0.012
+		ring.scale.y = 0.4
+		_top.add_child(ring)
+	# Illuminatore rosso al centro.
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(1.0, 0.15, 0.1)
+	red.emission_enabled = true
+	red.emission = Color(1.0, 0.15, 0.1)
+	red.emission_energy_multiplier = 1.5
+	var horn := MeshInstance3D.new()
+	var hm := CylinderMesh.new()
+	hm.top_radius = radius * 0.11
+	hm.bottom_radius = radius * 0.15
+	hm.height = 0.1
+	hm.material = red
+	horn.mesh = hm
+	horn.position.y = 0.05
+	_top.add_child(horn)
+	# Frecce dipinte sul bordo (puntano verso il target).
 	var arrow_mat := StandardMaterial3D.new()
-	arrow_mat.albedo_color = Color(1, 1, 1, 0.95)
+	arrow_mat.albedo_color = color
 	arrow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var am := PrismMesh.new()
-	am.size = Vector3(radius * 0.7, radius * 0.6, 0.04)
-	am.material = arrow_mat
-	_arrow = MeshInstance3D.new()
-	_arrow.mesh = am
+	_arrow = Node3D.new()
 	_top.add_child(_arrow)
+	for k in 2:
+		var chevron := MeshInstance3D.new()
+		var am := PrismMesh.new()
+		am.size = Vector3(radius * 0.42, radius * 0.24, 0.03)
+		am.material = arrow_mat
+		chevron.mesh = am
+		chevron.rotation.x = -PI / 2
+		chevron.position = Vector3(0, 0.035, -radius * (0.42 + k * 0.28))
+		_arrow.add_child(chevron)
 	_aim_arrow()
 
 	_trigger = Area3D.new()
@@ -130,10 +175,9 @@ func _aim_arrow() -> void:
 	to.y = 0.0
 	if to.length() < 0.01:
 		to = Vector3.FORWARD
-	# Prisma: punta verso +Y locale. Lo si sdraia (punta verso -Z) e lo si gira.
+	# Le frecce sono già sdraiate e puntano verso -Z: basta girarle.
 	var yaw := atan2(-to.x, -to.z)
-	_arrow.basis = Basis(Vector3.UP, yaw - global_rotation.y) * Basis(Vector3.RIGHT, -PI / 2)
-	_arrow.position = Vector3(0, 0.08, 0)
+	_arrow.basis = Basis(Vector3.UP, yaw - global_rotation.y)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -147,7 +191,11 @@ func _on_body_entered(body: Node3D) -> void:
 		v = launch_velocity(body.global_position, t.global_position,
 			body.gravity, body.gravity * body.fall_gravity_multiplier)
 	body.launch(v)
+	Sfx.play_at(self, Sfx.tone(220.0, 0.25, 520.0, 0.28))
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for k in 4:  # l'antenna vibra
+		tw.tween_property(_top, "position:x", 0.06 * (1 if k % 2 == 0 else -1), 0.025)
+	tw.tween_property(_top, "position:x", 0.0, 0.025)
 	tw.tween_property(_top, "scale", Vector3(1.12, 0.55, 1.12), 0.06)
 	tw.tween_property(_top, "scale", Vector3.ONE, 0.5) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)

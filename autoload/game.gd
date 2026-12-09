@@ -40,6 +40,8 @@ const LEVELS: Array[Dictionary] = [
 	{"path": "res://levels/level_04.tscn", "title": "La Calotta Polare"},
 	{"path": "res://levels/level_05.tscn", "title": "La Dimensione Piatta"},
 	{"path": "res://levels/level_06.tscn", "title": "Appesi al Firmamento"},
+	{"path": "res://levels/level_07.tscn", "title": "Il Cantiere della Verità"},
+	{"path": "res://levels/level_08.tscn", "title": "Il Grande Complotto"},
 ]
 ## Mondi: gruppi di livelli (indici in LEVELS). Un mondo si apre quando il
 ## mondo precedente è finito E si hanno abbastanza stelle in tutto il gioco.
@@ -49,7 +51,7 @@ const WORLDS: Array[Dictionary] = [
 		"land": Color(0.36, 0.7, 0.32), "sea": Color(0.25, 0.55, 0.85)},
 	{"title": "Oltre il Muro di Ghiaccio", "stars_needed": 4, "levels": [2, 3],
 		"land": Color(0.92, 0.96, 1.0), "sea": Color(0.45, 0.7, 0.95)},
-	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4, 5],
+	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4, 5, 6, 7],
 		"land": Color(0.85, 0.62, 0.35), "sea": Color(0.2, 0.25, 0.5)},
 ]
 const SAVE_PATH := "user://progress.cfg"
@@ -80,7 +82,8 @@ func _ready() -> void:
 		set_touch_mode(true)
 	var settings := ConfigFile.new()
 	settings.load(SETTINGS_PATH)
-	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args() 		or bool(settings.get_value("prove", "sblocca_tutto", false))
+	unlock_all = "--sblocca-tutto" in OS.get_cmdline_user_args() \
+			or bool(settings.get_value("prove", "sblocca_tutto", false))
 	# Sul web il browser permette lo schermo intero solo dopo un clic o un tasto:
 	# all'avvio si parte sempre nella pagina.
 	if not OS.has_feature("web") and bool(settings.get_value("video", "schermo_intero", false)):
@@ -94,7 +97,8 @@ func _ready() -> void:
 
 func is_fullscreen() -> bool:
 	var mode := DisplayServer.window_get_mode()
-	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN 		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN \
+			or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 
 func set_fullscreen(enabled: bool) -> void:

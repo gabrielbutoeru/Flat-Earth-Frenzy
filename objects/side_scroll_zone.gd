@@ -40,6 +40,7 @@ var _shape: CollisionShape3D
 
 
 func _ready() -> void:
+	add_to_group("side_scroll_zones")
 	collision_layer = 0
 	collision_mask = 2
 	monitorable = false
@@ -97,3 +98,18 @@ func _on_body_exited(body: Node3D) -> void:
 	var rig := body.get_node_or_null("CameraRig")
 	if rig and rig.has_method("exit_side_zone"):
 		rig.exit_side_zone(self)
+
+
+## Vero se il punto è dentro la zona (nemici e piattaforme si allineano al piano).
+func contains(point: Vector3) -> bool:
+	var local := global_transform.affine_inverse() * point
+	var h := size * 0.5
+	return absf(local.x) <= h.x and absf(local.y) <= h.y and absf(local.z) <= h.z
+
+
+## Zona 2D che contiene il punto (o null).
+static func at(tree: SceneTree, point: Vector3) -> SideScrollZone:
+	for z: SideScrollZone in tree.get_nodes_in_group("side_scroll_zones"):
+		if z.contains(point):
+			return z
+	return null

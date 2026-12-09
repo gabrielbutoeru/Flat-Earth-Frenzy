@@ -120,12 +120,13 @@ func _build_ui() -> void:
 	for state in ["normal", "hover", "pressed"]:
 		(_fullscreen.get_theme_stylebox(state) as StyleBoxFlat).set_content_margin_all(14)
 	_fullscreen.pressed.connect(func(): Game.toggle_fullscreen())
-	var top_row := HBoxContainer.new()
-	top_row.position = Vector2(84, 18)
-	top_row.add_theme_constant_override("separation", 12)
-	top_row.add_child(_unlock)
-	top_row.add_child(_fullscreen)
-	add_child(top_row)
+	# In colonna: affiancati coprirebbero il titolo del mondo sugli schermi stretti.
+	var top_col := VBoxContainer.new()
+	top_col.position = Vector2(84, 18)
+	top_col.add_theme_constant_override("separation", 10)
+	top_col.add_child(_unlock)
+	top_col.add_child(_fullscreen)
+	add_child(top_col)
 
 	# Riquadro in basso: livello scelto e pulsante GIOCA.
 	var panel := PanelContainer.new()

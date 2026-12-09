@@ -58,9 +58,10 @@ func run(level: Node) -> void:
 	for f in FRAMES:
 		await get_tree().process_frame
 	# Si rimette tutto com'era.
-	for gi: GeometryInstance3D in _margins:
+	# (Senza tipo nel ciclo: qualche nodo può essere stato liberato nel frattempo.)
+	for gi in _margins:
 		if is_instance_valid(gi):
-			gi.extra_cull_margin = _margins[gi]
+			(gi as GeometryInstance3D).extra_cull_margin = _margins[gi]
 	if _holder:
 		_holder.queue_free()
 	for n in temp:

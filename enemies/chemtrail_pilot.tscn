@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/chemtrail_pilot.gd" id="1_script"]
+
+[node name="ChemtrailPilot" type="CharacterBody3D"]
+script = ExtResource("1_script")

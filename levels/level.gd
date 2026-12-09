@@ -49,6 +49,7 @@ const TOUCH_SIGNS := {
 	"Sulla corda: W / S sali e scendi, A / D giri": "Sulla corda: joystick ↑ ↓ sali e scendi, ← → giri",
 	"Ctrl / C sulla corda: ti lasci cadere": "GIÙ sulla corda: ti lasci cadere",
 	"Tieni Ctrl / C per fermarti": "Tieni premuto GIÙ per fermarti",
+	"Schianto a terra: salta e premi Ctrl / C": "Schianto a terra: salta e premi GIÙ",
 }
 
 

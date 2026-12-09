@@ -154,6 +154,16 @@ extends CharacterBody3D
 @export var stomp_bounce_velocity := 11.0
 @export var stomp_bounce_velocity_held := 16.0
 
+@export_group("Schianto a terra")
+## GIÙ in aria: Tim si ferma un istante, poi piomba giù dritto. Atterrando
+## attiva ciò che c'è sotto (cartongesso, piattaforme "in bolla", ripetitori).
+@export var ground_pound_enabled := true
+## Pausa a mezz'aria prima della picchiata (s).
+@export var ground_pound_stall := 0.22
+@export var ground_pound_speed := 26.0
+## Secondi fermi dopo l'impatto.
+@export var ground_pound_land_lock := 0.2
+
 @export_group("Ghiaccio")
 ## Sulle superfici scivolose (gruppo "slippery") si accelera di meno...
 @export_range(0.05, 1.0, 0.05) var ice_acceleration := 0.3
@@ -225,6 +235,24 @@ extends CharacterBody3D
 ## Posizione del cappello rispetto all'osso della testa (m, assi del modello).
 @export var foil_hat_offset := Vector3(0.0, 0.8, 0.0)
 @export var foil_hat_tilt_degrees := Vector3(-5.0, 0.0, 4.0)
+
+@export_group("Tuta Astro e Scarponi Magnetici")
+## Power-up: con la Tuta Astro le scie chimiche non fanno male.
+## Come la livella, si perde quando si viene colpiti (e ricompare al suo posto).
+@export var has_astro_suit := false:
+	set(value):
+		has_astro_suit = value
+		if _astro_pack:
+			_astro_pack.visible = value
+## Power-up: con gli Scarponi Magnetici non si scivola sul ghiaccio e lo
+## schianto a terra diventa "sismico" (frantuma lo scudo delle guardie vicine).
+@export var has_magnet_boots := false:
+	set(value):
+		has_magnet_boots = value
+		for b in _boots:
+			b.visible = value
+## Raggio dell'onda dello schianto sismico (m).
+@export var quake_radius := 3.6
 
 @export_group("Animazioni")
 ## Velocità a cui l'animazione di camminata / corsa va a velocità normale:
@@ -411,6 +439,13 @@ var _landing_marker: Node3D
 var _landing_marker_mat: StandardMaterial3D
 var _landing_marker_time := 0.0
 var _weapon_size := 1.0  # dimensione della livella (animata quando la si raccoglie)
+var _pound := 0  # schianto a terra: 0 = no, 1 = sospeso, 2 = in picchiata
+var _pound_t := 0.0
+## Corrente d'aria verso l'alto (camini di scarico): velocità verticale cercata.
+var _updraft := 0.0
+var _updraft_t := 0.0
+var _astro_pack: Node3D
+var _boots: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -479,8 +514,21 @@ func _physics_process(delta: float) -> void:
 		_coyote = maxf(_coyote - delta, 0.0)
 		_skidding = false
 
+	# --- Corrente d'aria (camini) ----------------------------------------------
+	_updraft_t = maxf(_updraft_t - delta, 0.0)
+	var in_updraft := _updraft_t > 0.0 and _pound == 0 and not _dying
+	if in_updraft:
+		# Si sale verso la velocità della corrente; in cima si galleggia.
+		if on_floor and _updraft > 2.0:
+			velocity.y = maxf(velocity.y, 4.0)
+			on_floor = false
+		elif not on_floor:
+			velocity.y = move_toward(velocity.y, _updraft, gravity * 1.6 * delta)
+		_launched = false
+		_air_jumps_left = air_jumps
+
 	# --- Gravità -------------------------------------------------------------
-	if not on_floor:
+	if not on_floor and not in_updraft:
 		var g := gravity * (fall_gravity_multiplier if velocity.y < 0.0 else 1.0)
 		# Sospensione in cima al salto (solo tenendo premuto).
 		if absf(velocity.y) < apex_threshold and Input.is_action_pressed("jump") \
@@ -499,19 +547,38 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch(on_floor, has_control)
 
+	# --- Schianto a terra ----------------------------------------------------
+	if _pound == 0 and ground_pound_enabled and not on_floor and has_control \
+			and Input.is_action_just_pressed("crouch") and not _launched \
+			and not _wall_sliding and _attack_t < 0.0:
+		_start_ground_pound()
+	if _pound > 0:
+		_pound_t += delta
+		_set_hvel(Vector2.ZERO)
+		if _pound == 1 and _pound_t < ground_pound_stall:
+			velocity.y = 0.0
+		else:
+			_pound = 2
+			velocity.y = -ground_pound_speed
+
 	# --- Movimento orizzontale ---------------------------------------------
 	if on_floor:
 		_ground_move(dir, delta)
-	else:
+	elif _pound == 0:
 		if not _launched:
 			_air_move(dir, delta)
-		if has_control and not _wall_sliding and _wall_lock <= 0.0 and not _launched:
+		# (Nella corrente d'aria niente aiuto: tirerebbe verso la griglia sotto.)
+		if has_control and not _wall_sliding and _wall_lock <= 0.0 and not _launched and not in_updraft:
 			_landing_assist(dir, delta)
 
 	# --- Salto -------------------------------------------------------------
-	if _charging:
+	if _pound > 0:
+		_jump_buffer = 0.0
+	elif _charging:
 		_charge_process(delta, on_floor, has_control)
-	elif _simple_controls() and has_control and on_floor and Input.is_action_just_pressed("jump") 			and not _skidding and not _crouching 			and Vector2(velocity.x, velocity.z).length() < charge_max_speed:
+	elif _simple_controls() and has_control and on_floor and Input.is_action_just_pressed("jump") \
+			and not _skidding and not _crouching \
+			and Vector2(velocity.x, velocity.z).length() < charge_max_speed:
 		# Da fermi il salto parte al rilascio: se lo si tiene premuto, carica
 		# il salto alto.
 		_charging = true
@@ -540,7 +607,8 @@ func _physics_process(delta: float) -> void:
 	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
 	if has_weapon and has_control and _attack_pressed():
 		_attack_buffer = 0.2
-	if _attack_buffer > 0.0 and _attack_t < 0.0 and _attack_cd <= 0.0 and not _wall_sliding:
+	if _attack_buffer > 0.0 and _attack_t < 0.0 and _attack_cd <= 0.0 and not _wall_sliding \
+			and _pound == 0:
 		_attack_buffer = 0.0
 		_start_attack(on_floor, dir)
 	if _attack_t >= 0.0:
@@ -598,6 +666,8 @@ func _physics_process(delta: float) -> void:
 
 ## Vero se il pavimento appena toccato è scivoloso (nodo nel gruppo "slippery").
 func _floor_is_slippery() -> bool:
+	if has_magnet_boots:
+		return false  # gli scarponi magnetici fanno presa anche sul ghiaccio
 	# Camminando in piano move_and_slide spesso non segnala il contatto col
 	# pavimento: usiamo il raggio verso il basso dell'ombra.
 	shadow_ray.force_raycast_update()
@@ -942,7 +1012,8 @@ func _try_ledge_assist(dir: Vector3, pre_hvel: Vector2) -> void:
 		_magnet_query.to = Vector3(probe.x, feet, probe.z)
 		_magnet_query.collision_mask = 1
 		var hit := get_world_3d().direct_space_state.intersect_ray(_magnet_query)
-		if hit.is_empty() or hit.normal.y < 0.7 				or (hit.collider and hit.collider.has_method("hit_from_below")):
+		if hit.is_empty() or hit.normal.y < 0.7 \
+				or (hit.collider and hit.collider.has_method("hit_from_below")):
 			continue
 		var rise: float = hit.position.y + 0.05 - feet
 		# Serve spazio per salire e poi per avanzare sopra il bordo.
@@ -986,6 +1057,7 @@ func _try_grab_rope() -> void:
 
 
 func _start_rope(rope: SwingRope, d: float) -> void:
+	_pound = 0
 	_rope = rope
 	_rope_d = clampf(d, SwingRope.MIN_HOLD, rope.length - 0.1)
 	# Si guarda la corda dal lato da cui si arriva.
@@ -1074,7 +1146,8 @@ func _about_to_land() -> bool:
 ## testa c'è spazio.
 func _update_crouch(on_floor: bool, has_control: bool) -> void:
 	var charging := _charging and _charge_t > 0.08
-	var want := on_floor and has_control and (Input.is_action_pressed("crouch") or charging) 		and _attack_t < 0.0 and not _skidding
+	var want := on_floor and has_control and (Input.is_action_pressed("crouch") or charging) \
+			and _attack_t < 0.0 and not _skidding
 	if want and not _crouching:
 		_set_crouch(true)
 	elif not want and _crouching and (not on_floor or _can_stand_up()):
@@ -1097,6 +1170,7 @@ func _try_grab_rail() -> void:
 
 
 func _start_grind(rail: GrindRail, offset: float) -> void:
+	_pound = 0
 	_rail = rail
 	_rail_offset = offset
 	var t := rail.tangent_at(offset)
@@ -1320,6 +1394,8 @@ func _side_flip(dir: Vector3) -> void:
 func _update_wall_slide(dir: Vector3, on_floor: bool) -> void:
 	var was_sliding := _wall_sliding
 	_wall_sliding = false
+	if _pound > 0:
+		return
 	if _simple_controls():
 		# Comandi semplificati: basta essere accanto a una parete (anche
 		# salendo, anche senza spingerci contro) per il salto a muro; cadendo
@@ -1492,6 +1568,8 @@ func _after_jump() -> void:
 
 
 func _on_landed(fall_speed: float) -> void:
+	if _pound > 0:
+		_pound_impact()
 	if _launched:
 		# Fine di un lancio: si "pianta" l'atterraggio invece di scivolare via.
 		_set_hvel(Vector2(velocity.x, velocity.z) * 0.25)
@@ -1509,8 +1587,118 @@ func _on_landed(fall_speed: float) -> void:
 		_puff()
 
 
+func _start_ground_pound() -> void:
+	_pound = 1
+	_pound_t = 0.0
+	velocity = Vector3.ZERO
+	_can_cut_jump = false
+	_charging = false
+	_chain = 0
+	_spin("rotation:x", -TAU, ground_pound_stall)
+	_squash(Vector3(0.8, 1.2, 0.8), ground_pound_stall)
+
+
+## Vero durante lo schianto a terra (i nemici e gli oggetti lo controllano).
+func is_ground_pounding() -> bool:
+	return _pound > 0
+
+
+## Impatto dello schianto: avvisa ciò su cui si è atterrati.
+func _pound_impact() -> void:
+	_pound = 0
+	_hurt_lock = maxf(_hurt_lock, ground_pound_land_lock)
+	_set_hvel(Vector2.ZERO)
+	_squash(Vector3(1.45, 0.55, 1.45), 0.08)
+	_puff()
+	var done := []
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i).get_collider() as Node
+		while c and not c.has_method("ground_pounded") and c != get_tree().current_scene:
+			c = c.get_parent()
+		if c and c.has_method("ground_pounded") and not c in done:
+			done.append(c)
+			c.ground_pounded(self)
+	# Con gli Scarponi Magnetici lo schianto è sismico: chi è nel gruppo
+	# "seismic" ed è vicino la sente.
+	if has_magnet_boots:
+		_quake_ring()
+		for n in get_tree().get_nodes_in_group("seismic"):
+			var n3 := n as Node3D
+			if n3 and not n3 in done and n3.has_method("seismic_hit"):
+				var d := n3.global_position - global_position
+				if absf(d.y) < 2.0 and Vector2(d.x, d.z).length() < quake_radius:
+					n3.seismic_hit(self)
+	# Onda d'urto: un anello che si allarga a terra.
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.75
+	torus.outer_radius = 0.95
+	torus.rings = 24
+	torus.ring_segments = 6
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1, 1, 1, 0.7)
+	torus.material = mat
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().current_scene.add_child(ring)
+	ring.global_position = global_position + Vector3.UP * 0.08
+	ring.scale = Vector3(0.5, 0.3, 0.5)
+	var tw := ring.create_tween().set_parallel()
+	tw.tween_property(ring, "scale", Vector3(2.2, 0.3, 2.2), 0.3).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.3)
+	tw.chain().tween_callback(ring.queue_free)
+
+
+## Onda sismica (con gli scarponi): un anello rosso più grande.
+func _quake_ring() -> void:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.85
+	torus.outer_radius = 1.0
+	torus.rings = 32
+	torus.ring_segments = 6
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.35, 0.3, 0.8)
+	torus.material = mat
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().current_scene.add_child(ring)
+	ring.global_position = global_position + Vector3.UP * 0.1
+	ring.scale = Vector3(0.5, 0.4, 0.5)
+	var tw := ring.create_tween().set_parallel()
+	tw.tween_property(ring, "scale", Vector3(quake_radius, 0.4, quake_radius), 0.35).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.4)
+	tw.chain().tween_callback(ring.queue_free)
+	Sfx.play_at(self, Sfx.noise(0.35, 4.0, 0.45, 31), 20.0)
+
+
+## Raccolta dei power-up Tuta Astro e Scarponi Magnetici.
+func equip_astro_suit() -> void:
+	has_astro_suit = true
+	_pop_in(_astro_pack)
+
+
+func equip_magnet_boots() -> void:
+	has_magnet_boots = true
+	for b in _boots:
+		_pop_in(b)
+
+
+func _pop_in(piece: Node3D) -> void:
+	if piece == null:
+		return
+	var s := piece.scale
+	piece.scale = s * 0.01
+	create_tween().tween_property(piece, "scale", s, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 ## Chiamata dalle LaunchPad: lancio con una velocità già calcolata.
 func launch(v: Vector3) -> void:
+	_pound = 0
 	velocity = v
 	_launched = true
 	_can_cut_jump = false
@@ -1531,6 +1719,7 @@ func launch(v: Vector3) -> void:
 
 ## Chiamata da trampolini e simili.
 func bounce(strength: float) -> void:
+	_pound = 0
 	velocity.y = strength
 	_can_cut_jump = false
 	_coyote = 0.0
@@ -1542,11 +1731,45 @@ func bounce(strength: float) -> void:
 	_spin("rotation:x", -TAU, 0.55)
 
 
+## Chiamata ogni frame da una corrente d'aria (camini di scarico): Tim sale
+## fino a "target_vy" (0 = galleggia).
+func apply_updraft(target_vy: float) -> void:
+	_updraft = target_vy
+	_updraft_t = 0.06
+
+
+## Spinta senza danno (es. lo scudo della Guardia del Muro di Ghiaccio).
+func shove(from: Vector3, speed := 10.0, up := 5.5) -> void:
+	if _dying or _climbing or _rope or _rail:
+		return
+	_pound = 0
+	var away := global_position - from
+	away.y = 0.0
+	if away.length() < 0.01:
+		away = model.global_basis.z
+	away = away.normalized()
+	if _side_zone:
+		var n := _side_zone.normal()
+		away = (away - n * away.dot(n))
+		away = away.normalized() if away.length() > 0.01 else Vector3.ZERO
+	velocity = away * speed + Vector3.UP * up
+	_hurt_lock = maxf(_hurt_lock, 0.3)
+	_launched = false
+	_wall_sliding = false
+	_skidding = false
+	_chain = 0
+	_can_cut_jump = false
+	if _attack_t >= 0.0:
+		_end_attack()
+	_puff()
+
+
 ## Chiamata dai nemici e dai loro proiettili. "from" è il punto da cui arriva
 ## il colpo: il giocatore viene spinto nella direzione opposta.
 func take_damage(from: Vector3) -> void:
 	if _invincible > 0.0 or _dying or Game.completed:
 		return
+	_pound = 0
 	var away := global_position - from
 	away.y = 0.0
 	if away.length() < 0.01:
@@ -1566,6 +1789,15 @@ func take_damage(from: Vector3) -> void:
 		has_weapon = false
 		_fling(_weapon, -away)
 		Game.item_lost.emit("weapon")
+	if has_astro_suit:
+		has_astro_suit = false
+		_fling(_astro_pack, away.rotated(Vector3.UP, 1.2))
+		Game.item_lost.emit("astro_suit")
+	if has_magnet_boots:
+		has_magnet_boots = false
+		for b in _boots:
+			_fling(b, away.rotated(Vector3.UP, -1.2))
+		Game.item_lost.emit("magnet_boots")
 	if _climbing:
 		_release_tree()
 	if _rope:
@@ -1598,6 +1830,7 @@ func take_damage(from: Vector3) -> void:
 
 ## Chiamata quando si salta in testa a un nemico.
 func stomp_bounce() -> void:
+	_pound = 0
 	velocity.y = stomp_bounce_velocity_held if Input.is_action_pressed("jump") else stomp_bounce_velocity
 	_air_hop_used = false
 	_can_cut_jump = false
@@ -1618,6 +1851,7 @@ func _die() -> void:
 
 
 func respawn() -> void:
+	_pound = 0
 	if _rail:
 		_leave_rail(Vector3.ZERO)
 	global_position = spawn_point
@@ -1881,6 +2115,16 @@ func _check_attack_hits() -> void:
 			_attack_hits.append(enemy)
 			enemy.hit_by_weapon(global_position)
 			_hit_effect(point)
+	# Altri bersagli (cartongesso, palloni...): il punto colpito lo decidono loro.
+	for target in get_tree().get_nodes_in_group("weapon_targets"):
+		if target in _attack_hits or not target.has_method("hit_by_weapon"):
+			continue
+		var tp: Vector3 = target.weapon_point(global_position + Vector3.UP * 0.8) \
+			if target.has_method("weapon_point") else target.global_position
+		if _in_swing(tp):
+			_attack_hits.append(target)
+			target.hit_by_weapon(global_position)
+			_hit_effect(tp)
 	for fireball in get_tree().get_nodes_in_group("fireballs"):
 		if fireball in _attack_hits or not _in_swing(fireball.global_position):
 			continue
@@ -1997,6 +2241,15 @@ func _setup_rig() -> void:
 	_rig.head_tilt.hand_scale = hand_scale
 	var tilt := Basis.from_euler(foil_hat_tilt_degrees * (PI / 180.0))
 	_rig.attach(foil_hat, "Head", Transform3D(tilt, foil_hat_offset), model)
+	# Tuta Astro (zaino sulla schiena) e Scarponi Magnetici (sui piedi).
+	_astro_pack = PowerUpModels.astro_pack()
+	_rig.attach(_astro_pack, "UpperChest", Transform3D(Basis(), Vector3(0.0, 0.14, 0.2)), model)
+	_astro_pack.visible = has_astro_suit
+	for bone in ["LeftFoot", "RightFoot"]:
+		var boot := PowerUpModels.magnet_boot()
+		_rig.attach(boot, bone, Transform3D(Basis().scaled(Vector3.ONE * 0.75), Vector3(0.0, -0.03, -0.02)), model)
+		boot.visible = has_magnet_boots
+		_boots.append(boot)
 	_rig.play("Idle_A", 0.0)
 
 

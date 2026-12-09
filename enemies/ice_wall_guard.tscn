@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/ice_wall_guard.gd" id="1_script"]
+
+[node name="IceWallGuard" type="CharacterBody3D"]
+script = ExtResource("1_script")
