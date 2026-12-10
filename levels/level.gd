@@ -6,6 +6,19 @@ extends Node3D
 @export var level_title := ""
 ## Scena del livello successivo (vuoto = ultimo livello).
 @export_file("*.tscn") var next_level := ""
+## Secondi a disposizione (gli orologi nel livello ne aggiungono 30).
+## 0 = senza tempo.
+@export var time_limit := 180.0
+
+@export_group("Musica")
+## Musica del livello (vuoto = quella comune dei livelli).
+@export var music: AudioStream
+## Battiti al minuto e istante del primo battere della musica (s): servono
+## agli oggetti a tempo.
+@export var music_bpm := 120.0
+@export var music_offset := 0.0
+## Se vero la musica non parte subito: la fa partire un ciak (CueMark).
+@export var music_on_cue := false
 
 @export_group("Renderer Compatibility (web)")
 ## Il renderer Compatibility (l'unico sul web) illumina più forte del renderer
@@ -17,13 +30,20 @@ extends Node3D
 
 func _ready() -> void:
 	Game.next_level = next_level
+	var track: AudioStream = music if music else Game.MUSIC_LEVEL
+	Game.set_rhythm(track, music_bpm, music_offset)
+	if music_on_cue:
+		Game.stop_music()
+	else:
+		Game.play_music(track)
+	VisualPolish.apply(self)
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		_match_compat_lighting()
 	# Monete sparse più quelle nascoste nei blocchi da colpire.
 	var coin_count := get_tree().get_nodes_in_group("coins").size()
 	for block in get_tree().get_nodes_in_group("coin_blocks"):
 		coin_count += block.coin_count()
-	Game.start_level(coin_count, get_tree().get_nodes_in_group("stars").size())
+	Game.start_level(coin_count, get_tree().get_nodes_in_group("stars").size(), time_limit)
 	if level_title != "":
 		Game.show_message(level_title, 2.5)
 	Game.touch_mode_changed.connect(_update_signs)

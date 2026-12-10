@@ -80,6 +80,16 @@ extends CharacterBody3D
 ## si passa sotto gli ostacoli più bassi di così.
 @export var crouch_height := 0.95
 
+@export_group("Rotolata")
+## Tenendo premuto GIÙ a terra Tim si arrotola a palla e rotola (passa sotto
+## gli ostacoli bassi); al rilascio salta. Velocità minima della palla.
+@export var roll_speed := 8.0
+@export var roll_max_speed := 12.5
+## Quanto si può sterzare rotolando (radianti al secondo).
+@export var roll_turn_rate := 3.5
+## Salto al rilascio della rotolata (lo slancio in avanti si conserva).
+@export var roll_jump_velocity := 14.0
+
 @export_group("Comandi semplificati")
 ## Comandi pensati per il touch: tenendo premuto il salto da fermi si fa il
 ## salto alto (senza tasto per accucciarsi) e per il salto a muro basta
@@ -235,6 +245,8 @@ extends CharacterBody3D
 ## Posizione del cappello rispetto all'osso della testa (m, assi del modello).
 @export var foil_hat_offset := Vector3(0.0, 0.8, 0.0)
 @export var foil_hat_tilt_degrees := Vector3(-5.0, 0.0, 4.0)
+## Posizione del cappello da esploratore rispetto all'osso della testa.
+@export var whip_hat_offset := Vector3(0.0, 0.7, 0.0)
 
 @export_group("Tuta Astro e Scarponi Magnetici")
 ## Power-up: con la Tuta Astro le scie chimiche non fanno male.
@@ -253,6 +265,28 @@ extends CharacterBody3D
 			b.visible = value
 ## Raggio dell'onda dello schianto sismico (m).
 @export var quake_radius := 3.6
+
+@export_group("Cappello e Frusta")
+## Power-up: con Cappello e Frusta, premendo COLPO vicino a un anello d'oro
+## (WhipAnchor) Tim ci lancia la frusta e oscilla appeso; lontano dagli anelli
+## la frusta schiocca e colpisce i nemici davanti. Si perde se colpiti.
+@export var has_whip := false:
+	set(value):
+		has_whip = value
+		if _whip_hat:
+			_whip_hat.visible = value
+		if _whip_coil:
+			_whip_coil.visible = value
+## Distanza massima a cui si aggancia un anello (m).
+@export var whip_range := 10.0
+## Lunghezza massima della frusta mentre si oscilla (si riavvolge fin qui).
+@export var whip_max_length := 7.5
+## Spinta della levetta durante l'oscillazione (m/s²).
+@export var whip_pump := 10.0
+## Salto lasciando la frusta.
+@export var whip_jump_velocity := 9.0
+## Portata dello schiocco contro i nemici (m).
+@export var whip_crack_reach := 4.5
 
 @export_group("Animazioni")
 ## Velocità a cui l'animazione di camminata / corsa va a velocità normale:
@@ -329,6 +363,27 @@ extends CharacterBody3D
 ## Inclinazione all'indietro durante la scivolata (gradi).
 @export var skid_lean := 25.0
 
+@export_group("Nuoto")
+## Velocità di nuoto (orizzontale; nelle sezioni 2D anche in verticale).
+@export var swim_speed := 6.0
+@export var swim_acceleration := 12.0
+## Rallentamento in acqua senza comandi.
+@export var swim_drag := 5.0
+## In acqua si affonda piano fino a questa velocità.
+@export var swim_sink_speed := 2.2
+@export var swim_gravity := 7.0
+## Bracciata (tasto salto sott'acqua): spinta verso l'alto.
+@export var swim_stroke_velocity := 6.0
+## Tenendo premuto il salto si risale con calma.
+@export var swim_rise_speed := 3.0
+## Tenendo premuto GIÙ ci si tuffa verso il fondo.
+@export var swim_dive_speed := 6.0
+## Salto fuori dall'acqua (dal pelo dell'acqua).
+@export var swim_exit_velocity := 13.5
+## Tim in muta da sub (livelli di mare): maschera alzata sulla fronte fuori
+## dall'acqua, abbassata sugli occhi quando nuota.
+@export var diver_outfit := false
+
 @export_group("Varie")
 @export var kill_height := -20.0
 
@@ -391,6 +446,8 @@ var _hurt_lock := 0.0
 var _dying := false
 # Animazione
 var _flip_rest_y := 0.0
+## In palla (vedi la rotolata).
+var _rolling := false
 var _flip_tween: Tween
 var _squash_tween: Tween
 var _prev_yaw := 0.0
@@ -422,6 +479,12 @@ const RIG_CLIMB_OFFSET := Vector3(0.0, 0.25, -0.2)
 const RIG_CLIMB_HEAD_NOD := 1.1
 const RIG_WALL_ANIM := "Jump_Idle"
 const RIG_SKID_ANIM := "Dodge_Backward"
+## Nuoto: posa distesa alzata al centro della capsula; il petto è il punto
+## che decide se si è in acqua.
+const SWIM_OFFSET := Vector3(0.0, 0.45, 0.25)
+const SWIM_CHEST := 1.0
+const DIVER_MASK_UP := "res://assets/tim_diver/mask_up/tim_diver_mask_up.fbx"
+const DIVER_MASK_DOWN := "res://assets/tim_diver/mask_down/tim_diver_mask_down.fbx"
 var _rail: GrindRail = null
 var _rail_offset := 0.0
 var _rail_speed := 0.0
@@ -434,6 +497,15 @@ var _rig: CharacterRig
 var _rig_attack_count := 0
 var _land_anim := 0.0  # tempo rimasto all'animazione di atterraggio
 var _tim_rest: Transform3D
+## Nuoto: volume d'acqua in cui si è (null = fuori dall'acqua).
+var _water: WaterVolume = null
+var _water_ignore_t := 0.0  # dopo il salto fuori dall'acqua
+var _swim_blend := 0.0  # 0 = in piedi, 1 = disteso a nuotare
+var _swim_kick := 0.0  # bracciata in corso (per l'animazione)
+var _bubbles: CPUParticles3D
+## Muta da sub: le mesh con la maschera alzata e quella abbassata (stesso scheletro).
+var _mask_up: Array[MeshInstance3D] = []
+var _mask_down: Array[MeshInstance3D] = []
 var _climb_blend := 0.0
 var _landing_marker: Node3D
 var _landing_marker_mat: StandardMaterial3D
@@ -446,6 +518,27 @@ var _updraft := 0.0
 var _updraft_t := 0.0
 var _astro_pack: Node3D
 var _boots: Array[Node3D] = []
+var _whip_hat: Node3D
+## Cappelli che si sollevano in caduta: ognuno sta dentro un "supporto"
+## agganciato alla testa e si muove solo rispetto a quello (la sua scala resta
+## libera per l'animazione di quando lo si raccoglie).
+var _hat_holders: Array[Node3D] = []  # i galleggianti
+## Quanto il cappello è sollevato dalla testa (m).
+var _hat_lift := 0.0
+var _hat_time := 0.0
+## Fase dell'oscillazione a foglia morta mentre ridiscende.
+var _hat_phase := 0.0
+var _whip_coil: Node3D
+## Frusta: anello a cui si è appesi (null = nessuno), lunghezza attuale e voluta.
+var _whip_anchor: WhipAnchor = null
+var _whip_len := 0.0
+var _whip_goal := 0.0
+var _whip_target: WhipAnchor = null
+var _whip_line: MeshInstance3D
+var _whip_crack_t := -1.0
+var _whip_crack_dir := Vector3.FORWARD
+## Corsa sui binari in corso (RunnerTrack) o null.
+var _runner: Node = null
 
 
 func _ready() -> void:
@@ -457,12 +550,16 @@ func _ready() -> void:
 	_body_shape = (col.shape as CapsuleShape3D).duplicate()
 	col.shape = _body_shape
 	_stand_height = _body_shape.height
+	if diver_outfit:
+		_use_diver_models()
 	_setup_rig()
 	_build_weapon()
 	_build_landing_marker()
 	_build_grind_sparks()
+	_build_bubbles()
 	foil_hat.visible = has_foil_hat
 	_prev_yaw = model.rotation.y
+	Game.time_up.connect(_on_time_up)
 
 
 func _physics_process(delta: float) -> void:
@@ -498,11 +595,24 @@ func _physics_process(delta: float) -> void:
 		_update_blob_shadow()
 		return
 
+	_update_whip_crack(delta)
+	if _whip_anchor:
+		_whip_process(delta, dir, has_control)
+		_update_blob_shadow()
+		return
+
 	_rail_cooldown = maxf(_rail_cooldown - delta, 0.0)
 	if _rail:
 		_grind_process(delta, dir, has_control)
 		_update_blob_shadow()
 		return
+
+	_water_ignore_t = maxf(_water_ignore_t - delta, 0.0)
+	if _check_water():
+		_swim_process(delta, input, dir, has_control, on_floor)
+		_update_blob_shadow()
+		return
+	_bubbles.emitting = false
 
 	# --- Timer -------------------------------------------------------------
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
@@ -568,7 +678,8 @@ func _physics_process(delta: float) -> void:
 		if not _launched:
 			_air_move(dir, delta)
 		# (Nella corrente d'aria niente aiuto: tirerebbe verso la griglia sotto.)
-		if has_control and not _wall_sliding and _wall_lock <= 0.0 and not _launched and not in_updraft:
+		if has_control and not _wall_sliding and _wall_lock <= 0.0 and not _launched and not in_updraft \
+				and _runner == null:
 			_landing_assist(dir, delta)
 
 	# --- Salto -------------------------------------------------------------
@@ -605,6 +716,21 @@ func _physics_process(delta: float) -> void:
 
 	# --- Livella -----------------------------------------------------------
 	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
+	var whip_used := false
+	if has_whip and _runner == null:
+		_update_whip_target()
+		if has_control and _pound == 0 and _attack_pressed():
+			if _whip_target:
+				_start_whip(_whip_target, on_floor)
+				whip_used = true
+			elif not has_weapon:
+				_start_whip_crack(dir)
+	elif _whip_target:
+		_whip_target.set_highlight(false)
+		_whip_target = null
+	if whip_used:
+		_update_blob_shadow()
+		return
 	if has_weapon and has_control and _attack_pressed():
 		_attack_buffer = 0.2
 	if _attack_buffer > 0.0 and _attack_t < 0.0 and _attack_cd <= 0.0 and not _wall_sliding \
@@ -628,6 +754,11 @@ func _physics_process(delta: float) -> void:
 		velocity -= n * velocity.dot(n)
 		plane_fix = -n * clampf(_side_zone.depth_of(global_position) * 10.0, -9.0, 9.0)
 		velocity += plane_fix
+	if _runner:
+		_skidding = false
+		var hv: Vector3 = _runner.drive(self, delta)
+		velocity.x = hv.x
+		velocity.z = hv.z
 	var pre_hvel := Vector2(velocity.x - plane_fix.x, velocity.z - plane_fix.z)
 	move_and_slide()
 	if _side_zone:
@@ -635,7 +766,7 @@ func _physics_process(delta: float) -> void:
 		velocity -= n * velocity.dot(n)
 	if rise_speed > 0.0 and is_on_ceiling():
 		_bump_head()
-	if not is_on_floor() and has_control:
+	if not is_on_floor() and has_control and _runner == null:
 		_try_ledge_assist(dir, pre_hvel)
 
 	var now_on_floor := is_on_floor()
@@ -652,14 +783,236 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta, dir, now_on_floor)
 	_update_blob_shadow()
 
-	if global_position.y < kill_height and not _dying:
-		# Caduto dal bordo del mondo: costa un cuore.
+	if global_position.y < kill_height and not _dying 			and WaterVolume.at(get_tree(), global_position + Vector3.UP * SWIM_CHEST) == null:
+		# Caduto dal bordo del mondo (o nel mare aperto): costa un cuore.
 		Game.damage(1)
 		if Game.health <= 0:
 			_die()
 		else:
+			Sfx.play(Sfx.FALL, -6.0, 1.15)
 			respawn()
 			_invincible = 1.0
+
+
+# --- Nuoto -------------------------------------------------------------------
+
+## Aggiorna il volume d'acqua in cui si trova il petto. Vero se si nuota.
+func _check_water() -> bool:
+	var w: WaterVolume = null
+	if _water_ignore_t <= 0.0 and not _dying:
+		w = WaterVolume.at(get_tree(), global_position + Vector3.UP * SWIM_CHEST)
+	if w != _water:
+		if w:
+			_enter_water(w)
+		else:
+			_exit_water()
+	return _water != null
+
+
+func _enter_water(w: WaterVolume) -> void:
+	var from_air := _water == null
+	_water = w
+	if not from_air:
+		return  # da un volume d'acqua all'altro: si continua a nuotare
+	_set_mask(true)
+	if velocity.y < -3.0:
+		w.splash(global_position, -velocity.y / 10.0)
+		Sfx.play(Sfx.SQUASH, -10.0, 0.55)
+	# Entrando si frena di colpo (l'acqua è densa) e si perdono gli stati da terra.
+	velocity.y *= 0.3
+	_pound = 0
+	_charging = false
+	_launched = false
+	_wall_sliding = false
+	_skidding = false
+	_can_cut_jump = false
+	_no_air_brake = 0.0
+	if _crouching or _rolling:
+		_set_crouch(false)
+	flip.rotation = Vector3.ZERO
+
+
+func _exit_water() -> void:
+	_water = null
+	_set_mask(false)
+	_air_jumps_left = air_jumps
+	_was_on_floor = false
+	_coyote = 0.0
+	_swim_kick = 0.0
+
+
+## Nuoto: si va dove punta la levetta (relativa alla camera), si affonda
+## piano; SALTO = bracciata verso l'alto (tenuto: si risale piano), GIÙ = tuffo.
+## Dal pelo dell'acqua SALTO fa saltare fuori. Nelle sezioni 2D la levetta
+## su/giù fa anche salire e scendere.
+func _swim_process(delta: float, input: Vector2, dir: Vector3, has_control: bool, on_floor: bool) -> void:
+	var w := _water
+	var surf := w.surface_y()
+	var chest := global_position.y + SWIM_CHEST
+	var at_surface := w.has_surface and chest > surf - 0.4
+	_swim_kick = maxf(_swim_kick - delta * 2.5, 0.0)
+	_jump_buffer = 0.0
+	_coyote = 0.0
+
+	# Orizzontale: accelerazione morbida, attrito dell'acqua.
+	var hv := Vector2(velocity.x, velocity.z)
+	var target := Vector2(dir.x, dir.z) * swim_speed
+	hv = hv.move_toward(target, (swim_acceleration if target.length() > 0.1 else swim_drag) * delta)
+	velocity.x = hv.x
+	velocity.z = hv.y
+
+	# Verticale.
+	var vertical := 0.0
+	if _side_zone and has_control:
+		vertical = -input.y
+	var jump_now := has_control and Input.is_action_just_pressed("jump")
+	var leaping := false
+	if jump_now and at_surface:
+		# Salto fuori dall'acqua.
+		leaping = true
+		velocity.y = swim_exit_velocity
+		_water_ignore_t = 0.3
+		w.splash(global_position, 1.0)
+		Sfx.play(Sfx.JUMP, -5.0, 0.9)
+		_stretch(1.0)
+		_exit_water()
+	elif jump_now:
+		velocity.y = maxf(velocity.y, swim_stroke_velocity)
+		_swim_kick = 1.0
+		Sfx.play(Sfx.JUMP, -14.0, 0.55 + randf() * 0.1)
+	elif has_control and (Input.is_action_pressed("crouch") or vertical < -0.3):
+		velocity.y = move_toward(velocity.y, -swim_dive_speed * maxf(absf(vertical), 1.0 if Input.is_action_pressed("crouch") else 0.0),
+			20.0 * delta)
+	elif has_control and (Input.is_action_pressed("jump") or vertical > 0.3):
+		velocity.y = move_toward(velocity.y, swim_rise_speed * maxf(vertical, 1.0 if Input.is_action_pressed("jump") else 0.0),
+			swim_gravity * 1.5 * delta)
+	elif velocity.y > swim_rise_speed:
+		velocity.y = move_toward(velocity.y, swim_rise_speed, swim_gravity * 1.2 * delta)
+	else:
+		velocity.y = move_toward(velocity.y, -swim_sink_speed, swim_gravity * delta)
+	# A galla: si resta col petto al pelo dell'acqua (testa fuori), dondolando.
+	if not leaping and at_surface and not (has_control and Input.is_action_pressed("crouch")) \
+			and vertical > -0.3:
+		var rest := surf - 0.1 + sin(Time.get_ticks_msec() * 0.003) * 0.05
+		var want := clampf((rest - chest) * 5.0, -3.0, 3.0)
+		if velocity.y > want:
+			velocity.y = move_toward(velocity.y, want, 30.0 * delta)
+		elif velocity.y < 0.0 and velocity.y > -4.0:
+			velocity.y = move_toward(velocity.y, want, 6.0 * delta)
+
+	# La livella funziona anche in acqua.
+	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
+	if has_weapon and has_control and _attack_pressed():
+		_attack_buffer = 0.2
+	if _attack_buffer > 0.0 and _attack_t < 0.0 and _attack_cd <= 0.0:
+		_attack_buffer = 0.0
+		_start_attack(false, dir)
+	if _attack_t >= 0.0:
+		_attack_process(delta)
+
+	# Sezione 2D: si resta sul piano di gioco.
+	if _side_zone:
+		var n := _side_zone.normal()
+		velocity -= n * velocity.dot(n)
+		velocity -= n * clampf(_side_zone.depth_of(global_position) * 10.0, -9.0, 9.0)
+	move_and_slide()
+	if _side_zone:
+		var n := _side_zone.normal()
+		velocity -= n * velocity.dot(n)
+	var now_on_floor := is_on_floor()
+	_was_on_floor = now_on_floor
+	_on_ice = false
+	_wall_sliding = false
+
+	# Aspetto: ci si gira verso dove si nuota e ci si inclina su e giù.
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed > 0.4:
+		var yaw := atan2(-velocity.x, -velocity.z)
+		model.rotation.y = lerp_angle(model.rotation.y, yaw, 1.0 - exp(-8.0 * delta))
+	_prev_yaw = model.rotation.y
+	var pitch := 0.0
+	if not now_on_floor and speed > 1.2:
+		pitch = clampf(atan2(velocity.y, speed), -0.8, 0.8)
+	var k := 1.0 - exp(-6.0 * delta)
+	model.rotation.x = lerp_angle(model.rotation.x, pitch, k)
+	_roll = lerp_angle(_roll, 0.0, k)
+	model.rotation.z = _roll
+	dust.emitting = false
+	_bubbles.emitting = _water != null and (global_position.y + 1.6 < surf or not w.has_surface)
+	# Niente kill_height in acqua: nelle lagune si scende sotto il livello del
+	# mare, che nei livelli di mare è anche il limite di caduta.
+	_animate(delta, now_on_floor, speed)
+
+
+## Muta da sub: al posto del modello normale si usa quello con la maschera
+## alzata; la mesh con la maschera abbassata (stesso scheletro Mixamo, stesse
+## animazioni) si aggancia allo stesso scheletro, nascosta finché non si nuota.
+func _use_diver_models() -> void:
+	var up := (load(DIVER_MASK_UP) as PackedScene).instantiate() as Node3D
+	var down := (load(DIVER_MASK_DOWN) as PackedScene).instantiate() as Node3D
+	up.name = "TimDiver"
+	up.transform = tim.transform
+	var parent := tim.get_parent()
+	parent.remove_child(tim)
+	tim.queue_free()
+	parent.add_child(up)
+	tim = up
+	var skeleton := up.get_node("GeneralSkeleton") as Skeleton3D
+	for mi: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
+		_mask_up.append(mi)
+	for mi: MeshInstance3D in down.get_node("GeneralSkeleton").find_children("*", "MeshInstance3D", false, false):
+		var xf := mi.transform
+		mi.get_parent().remove_child(mi)
+		mi.owner = null
+		skeleton.add_child(mi)
+		mi.transform = xf
+		mi.skeleton = NodePath("..")
+		mi.visible = false
+		_mask_down.append(mi)
+	down.free()
+
+
+func _set_mask(down: bool) -> void:
+	if _mask_down.is_empty():
+		return
+	for mi in _mask_up:
+		mi.visible = not down
+	for mi in _mask_down:
+		mi.visible = down
+
+
+## Bollicine che salgono dalla bocca di Tim quando è sott'acqua.
+func _build_bubbles() -> void:
+	_bubbles = CPUParticles3D.new()
+	_bubbles.name = "Bubbles"
+	_bubbles.emitting = false
+	_bubbles.amount = 10
+	_bubbles.lifetime = 1.6
+	_bubbles.direction = Vector3.UP
+	_bubbles.spread = 20.0
+	_bubbles.initial_velocity_min = 0.6
+	_bubbles.initial_velocity_max = 1.2
+	_bubbles.gravity = Vector3(0, 1.8, 0)
+	_bubbles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_bubbles.emission_sphere_radius = 0.15
+	_bubbles.scale_amount_min = 0.5
+	_bubbles.scale_amount_max = 1.3
+	_bubbles.position = Vector3(0.0, 1.45, -0.25)
+	var bubble := SphereMesh.new()
+	bubble.radius = 0.06
+	bubble.height = 0.12
+	bubble.radial_segments = 8
+	bubble.rings = 4
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.8, 0.95, 1.0, 0.55)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.emission_enabled = true
+	m.emission = Color(0.4, 0.7, 0.8)
+	m.rim_enabled = true
+	m.rim = 1.0
+	bubble.material = m
+	_bubbles.mesh = bubble
+	model.add_child(_bubbles)
 
 
 # --- Movimento ---------------------------------------------------------------
@@ -711,6 +1064,9 @@ func _top_speed() -> float:
 ## A terra la velocità è gestita come "direzione + modulo": così si può
 ## limitare la sterzata ad alta velocità e riconoscere le inversioni brusche.
 func _ground_move(dir: Vector3, delta: float) -> void:
+	if _rolling:
+		_roll_move(dir, delta)
+		return
 	var hvel := Vector2(velocity.x, velocity.z)
 	var speed := hvel.length()
 	var input_dir := Vector2(dir.x, dir.z)
@@ -775,6 +1131,66 @@ func _air_move(dir: Vector3, delta: float) -> void:
 		var brake := touch_air_brake if Game.touch_mode and _no_air_brake <= 0.0 else air_deceleration
 		hvel = hvel.move_toward(Vector2.ZERO, brake * delta)
 	_set_hvel(hvel)
+
+
+# --- Rotolata ------------------------------------------------------------------
+
+## Non ci si arrotola in mezzo a un'altra azione (corda, parete, rampino...).
+func _can_roll() -> bool:
+	return _pound == 0 and not _climbing and _rope == null and _rail == null 			and not _wall_sliding and _whip_anchor == null and not _launched
+
+func _start_roll() -> void:
+	_set_crouch(true)
+	_rolling = true
+	_skidding = false
+	# Correndo si parte subito a palla lanciata; da fermi si resta fermi.
+	var hvel := Vector2(velocity.x, velocity.z)
+	if hvel.length() > 1.0:
+		_set_hvel(hvel.normalized() * clampf(hvel.length(), roll_speed, roll_max_speed))
+	if _flip_tween:
+		_flip_tween.kill()
+	flip.position.y = _flip_rest_y * 0.6
+	_squash(Vector3(1.1, 0.8, 1.1), 0.0)
+	_puff()
+	Sfx.play(Sfx.SQUASH, -10.0, 1.6)
+
+
+## Fine della rotolata: si torna in piedi e, se si è a terra, si salta.
+func _end_roll(jump: bool) -> void:
+	_set_crouch(false)  # azzera anche _rolling
+	if jump and _runner == null:
+		velocity.y = roll_jump_velocity
+		_after_jump(1.15)
+		_can_cut_jump = false  # il tasto salto non c'entra: salto pieno
+		_chain = 0
+		_stretch(1.3)
+		_spin("rotation:x", -TAU, 0.45)
+		_puff()
+
+
+func _reset_roll_visual() -> void:
+	flip.rotation.x = 0.0
+	flip.position.y = _flip_rest_y
+	_squash(Vector3.ONE, 0.0)
+
+
+## A palla: spingendo una direzione si rotola (almeno a roll_speed) e si
+## sterza; senza frecce la palla rallenta piano fino a fermarsi.
+func _roll_move(dir: Vector3, delta: float) -> void:
+	var hvel := Vector2(velocity.x, velocity.z)
+	var speed := hvel.length()
+	var want := Vector2(dir.x, dir.z)
+	var heading := hvel / speed if speed > 0.1 else (want.normalized() if want.length() > 0.1 			else Vector2(-model.global_basis.z.x, -model.global_basis.z.z).normalized())
+	if want.length() > 0.1:
+		var angle := clampf(heading.angle_to(want.normalized()), -roll_turn_rate * delta, roll_turn_rate * delta)
+		heading = heading.rotated(angle)
+		if speed < roll_speed:
+			speed = move_toward(speed, roll_speed, 30.0 * delta)
+		else:
+			speed = move_toward(speed, roll_speed, 2.5 * delta)
+	else:
+		speed = move_toward(speed, 0.0, 4.0 * delta)
+	_set_hvel(heading * minf(speed, roll_max_speed))
 
 
 func _set_hvel(hvel: Vector2) -> void:
@@ -1146,6 +1562,19 @@ func _about_to_land() -> bool:
 ## testa c'è spazio.
 func _update_crouch(on_floor: bool, has_control: bool) -> void:
 	var charging := _charging and _charge_t > 0.08
+	var held := has_control and Input.is_action_pressed("crouch")
+	if _rolling:
+		# Rilasciato GIÙ: ci si srotola e si salta (se c'è spazio sopra la
+		# testa; altrimenti si continua a rotolare).
+		if not held and (not on_floor or _can_stand_up()):
+			_end_roll(on_floor or _coyote > 0.0)
+		return
+	# GIÙ a terra: ci si arrotola a palla (anche da fermi: la palla sta ferma
+	# finché non si spinge una direzione). GIÙ + salto resta il salto mortale.
+	# Sul carrello dei binari GIÙ resta il semplice "abbassati".
+	if held and on_floor and not charging and _runner == null and _attack_t < 0.0 			and not _skidding and _can_roll():
+		_start_roll()
+		return
 	var want := on_floor and has_control and (Input.is_action_pressed("crouch") or charging) \
 			and _attack_t < 0.0 and not _skidding
 	if want and not _crouching:
@@ -1283,6 +1712,9 @@ func _bump_head() -> void:
 
 func _set_crouch(value: bool) -> void:
 	_crouching = value
+	if not value and _rolling:
+		_rolling = false
+		_reset_roll_visual()
 	var h := crouch_height if value else _stand_height
 	_body_shape.height = h
 	($CollisionShape3D as CollisionShape3D).position.y = h * 0.5
@@ -1366,7 +1798,7 @@ func _air_jump(dir: Vector3) -> void:
 		var speed := maxf(Vector2(velocity.x, velocity.z).length(), walk_speed * 0.5)
 		_set_hvel(want * speed)
 		model.rotation.y = atan2(-want.x, -want.y)
-	_after_jump()
+	_after_jump(1.3)
 	_chain = 0
 	_stretch(0.8)
 	_spin("rotation:y", TAU, 0.35)
@@ -1447,7 +1879,7 @@ func _wall_jump() -> void:
 	velocity.y = wall_jump_velocity
 	_set_hvel(Vector2(n.x, n.z) * wall_jump_push)
 	model.rotation.y = atan2(-n.x, -n.z)
-	_after_jump()
+	_after_jump(1.15)
 	_can_cut_jump = false
 	_chain = 0
 	_wall_lock = wall_jump_lock_time
@@ -1560,7 +1992,11 @@ func _update_tree_pass() -> void:
 		_passing_tree = null
 
 
-func _after_jump() -> void:
+## "pitch": tono del suono del salto (< 0 = sale con la catena di salti).
+func _after_jump(pitch := -1.0) -> void:
+	if pitch < 0.0:
+		pitch = 1.0 + 0.1 * _chain + randf_range(-0.03, 0.03)
+	Sfx.play(Sfx.JUMP, -5.0, pitch)
 	_jump_buffer = 0.0
 	_coyote = 0.0
 	_chain_timer = 0.0
@@ -1601,6 +2037,10 @@ func _start_ground_pound() -> void:
 ## Vero durante lo schianto a terra (i nemici e gli oggetti lo controllano).
 func is_ground_pounding() -> bool:
 	return _pound > 0
+
+
+func is_swimming() -> bool:
+	return _water != null
 
 
 ## Impatto dello schianto: avvisa ciò su cui si è atterrati.
@@ -1719,6 +2159,7 @@ func launch(v: Vector3) -> void:
 
 ## Chiamata da trampolini e simili.
 func bounce(strength: float) -> void:
+	Sfx.play(Sfx.SQUASH, -4.0, 0.75)
 	_pound = 0
 	velocity.y = strength
 	_can_cut_jump = false
@@ -1793,6 +2234,13 @@ func take_damage(from: Vector3) -> void:
 		has_astro_suit = false
 		_fling(_astro_pack, away.rotated(Vector3.UP, 1.2))
 		Game.item_lost.emit("astro_suit")
+	if _whip_anchor:
+		_release_whip()
+	if has_whip:
+		has_whip = false
+		_fling(_whip_hat, away.rotated(Vector3.UP, 0.6))
+		_fling(_whip_coil, away.rotated(Vector3.UP, -0.6))
+		Game.item_lost.emit("whip")
 	if has_magnet_boots:
 		has_magnet_boots = false
 		for b in _boots:
@@ -1830,6 +2278,7 @@ func take_damage(from: Vector3) -> void:
 
 ## Chiamata quando si salta in testa a un nemico.
 func stomp_bounce() -> void:
+	Sfx.play(Sfx.SQUASH, -3.0, randf_range(0.95, 1.05))
 	_pound = 0
 	velocity.y = stomp_bounce_velocity_held if Input.is_action_pressed("jump") else stomp_bounce_velocity
 	_air_hop_used = false
@@ -1842,7 +2291,208 @@ func stomp_bounce() -> void:
 	_puff()
 
 
+# --- Cappello e Frusta -----------------------------------------------------------
+
+func equip_whip() -> void:
+	has_whip = true
+	_pop_in(_whip_hat)
+	_pop_in(_whip_coil)
+
+
+## Corda della frusta: un cilindro sottile che va dalla mano all'anello.
+func _build_whip_line() -> void:
+	_whip_line = MeshInstance3D.new()
+	var m := CylinderMesh.new()
+	m.top_radius = 0.025
+	m.bottom_radius = 0.035
+	m.height = 1.0
+	m.radial_segments = 6
+	m.rings = 1
+	m.material = BaseEnemy.mat(Color(0.36, 0.22, 0.1), 0.8)
+	_whip_line.mesh = m
+	_whip_line.top_level = true
+	_whip_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_whip_line.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_whip_line.visible = false
+	add_child(_whip_line)
+
+
+func _hand_point() -> Vector3:
+	return global_position + Vector3.UP * 1.35 - model.global_basis.z * 0.15
+
+
+func _draw_whip(to: Vector3) -> void:
+	var from := _hand_point()
+	var d := to - from
+	var l := d.length()
+	if l < 0.05:
+		_whip_line.visible = false
+		return
+	var y := d / l
+	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var z := x.cross(y)
+	_whip_line.global_transform = Transform3D(Basis(x, y * l, z), from + d * 0.5)
+	_whip_line.visible = true
+
+
+## Anello migliore a portata (illuminato): vicino, sopra la testa, davanti.
+func _update_whip_target() -> void:
+	var best: WhipAnchor = null
+	var best_score := INF
+	var facing := -model.global_basis.z
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if hv.length() > 1.0:
+		facing = hv.normalized()
+	for node in get_tree().get_nodes_in_group("whip_anchors"):
+		var a := node as WhipAnchor
+		if a == null or not a.is_visible_in_tree():
+			continue
+		var off := a.global_position - global_position
+		if off.y < 1.6 or off.length() > whip_range:
+			continue
+		if _side_zone and absf(_side_zone.depth_of(a.global_position)) > 1.5:
+			continue
+		var flat := Vector3(off.x, 0.0, off.z)
+		var ahead := flat.normalized().dot(facing) if flat.length() > 0.3 else 1.0
+		var score := off.length() - ahead * 3.0
+		if score < best_score:
+			best_score = score
+			best = a
+	if best != _whip_target:
+		if _whip_target:
+			_whip_target.set_highlight(false)
+		_whip_target = best
+		if best:
+			best.set_highlight(true)
+
+
+func _start_whip(anchor: WhipAnchor, on_floor: bool) -> void:
+	_pound = 0
+	if _attack_t >= 0.0:
+		_end_attack()
+	if _crouching:
+		_set_crouch(false)
+	_whip_anchor = anchor
+	_whip_len = (anchor.global_position - global_position).length()
+	_whip_goal = clampf(_whip_len, 3.0, whip_max_length)
+	if on_floor:
+		velocity.y = maxf(velocity.y, 7.0)
+		global_position.y += 0.05
+	_launched = false
+	_skidding = false
+	_wall_sliding = false
+	_air_jumps_left = air_jumps
+	anchor.grabbed()
+	Sfx.play(Sfx.noise(0.12, 18.0, 0.6, 41), -2.0, 1.4)
+	Sfx.play(Sfx.tone(2600.0, 0.06, -1800.0, 0.25), -6.0)
+	_stretch(1.2)
+	_draw_whip(anchor.global_position)
+
+
+## Oscillazione appesi alla frusta: pendolo con la corda che si riavvolge fino
+## a whip_max_length. SALTO lascia la presa con uno slancio, GIÙ la lascia e basta.
+func _whip_process(delta: float, dir: Vector3, has_control: bool) -> void:
+	var anchor := _whip_anchor
+	if not is_instance_valid(anchor) or not anchor.is_visible_in_tree():
+		_release_whip()
+		return
+	var a := anchor.global_position
+	_whip_len = move_toward(_whip_len, _whip_goal, 9.0 * delta)
+	velocity.y -= gravity * delta
+	if has_control:
+		velocity += dir * whip_pump * delta
+	velocity = velocity.limit_length(22.0)
+	if _side_zone:
+		var n := _side_zone.normal()
+		velocity -= n * velocity.dot(n)
+	# Vincolo della corda: si resta entro _whip_len dall'anello.
+	var p := global_position + velocity * delta
+	var off := p - a
+	if off.length() > _whip_len:
+		p = a + off.normalized() * _whip_len
+		velocity = (p - global_position) / delta
+	move_and_slide()
+	_draw_whip(a)
+	var hv := Vector2(velocity.x, velocity.z)
+	if hv.length() > 0.5:
+		model.rotation.y = lerp_angle(model.rotation.y, atan2(-hv.x, -hv.y), 1.0 - exp(-10.0 * delta))
+	_reset_tilt()
+	dust.emitting = false
+	_animate(delta, false, 0.0)
+	if is_on_floor() and velocity.y <= 0.5:
+		_release_whip()
+		return
+	if has_control and Input.is_action_just_pressed("jump"):
+		_release_whip()
+		velocity.y = maxf(velocity.y, 0.0) + whip_jump_velocity
+		_no_air_brake = 1.2
+		_after_jump(1.1)
+		_can_cut_jump = false
+		_spin("rotation:x", -TAU, 0.5)
+		_puff()
+	elif has_control and Input.is_action_just_pressed("crouch"):
+		_release_whip()
+
+
+func _release_whip() -> void:
+	_whip_anchor = null
+	_whip_line.visible = false
+	_coyote = 0.0
+	_was_on_floor = false
+
+
+## Schiocco della frusta (lontano dagli anelli): colpisce il primo nemico
+## davanti, entro whip_crack_reach.
+func _start_whip_crack(dir: Vector3) -> void:
+	if _whip_crack_t >= 0.0:
+		return
+	if dir.length() > 0.3:
+		model.rotation.y = atan2(-dir.x, -dir.z)
+	_whip_crack_dir = -model.global_basis.z
+	_whip_crack_t = 0.0
+	Sfx.play(Sfx.noise(0.1, 20.0, 0.7, 43), -1.0, 1.6)
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 1.1
+	q.shape = sphere
+	q.collision_mask = 4
+	q.collide_with_areas = false
+	var hit := {}
+	for k in [1.5, 3.0, whip_crack_reach]:
+		q.transform = Transform3D(Basis(), global_position + Vector3.UP * 1.0 + _whip_crack_dir * k)
+		for r in space.intersect_shape(q, 8):
+			var c: Object = r.collider
+			if c and c.has_method("hit_by_weapon") and not hit.has(c):
+				hit[c] = true
+				c.hit_by_weapon(global_position)
+
+
+func _update_whip_crack(delta: float) -> void:
+	if _whip_crack_t < 0.0:
+		return
+	_whip_crack_t += delta
+	var k := _whip_crack_t / 0.25
+	if k >= 1.0:
+		_whip_crack_t = -1.0
+		if _whip_anchor == null:
+			_whip_line.visible = false
+		return
+	var reach := whip_crack_reach * sin(k * PI)
+	_draw_whip(_hand_point() + _whip_crack_dir * reach + Vector3.UP * (0.3 * sin(k * TAU)))
+
+
+## Tempo scaduto: si perdono tutti i cuori e il livello ricomincia.
+func _on_time_up() -> void:
+	if _dying or Game.completed:
+		return
+	Game.show_message("TEMPO SCADUTO!", 2.0)
+	Game.damage(Game.health)
+	_die()
+
+
 func _die() -> void:
+	Sfx.play(Sfx.FALL, -3.0)
 	_dying = true
 	_hurt_lock = 99.0
 	velocity = Vector3(0.0, 10.0, 0.0)
@@ -1863,7 +2513,13 @@ func respawn() -> void:
 		_release_tree()
 	if _rope:
 		_release_rope()
+	if _whip_anchor:
+		_release_whip()
+	if _runner:
+		_runner.leave(self)
 	_launched = false
+	_water = null
+	_set_mask(false)
 	reset_physics_interpolation()
 
 
@@ -2250,11 +2906,24 @@ func _setup_rig() -> void:
 		_rig.attach(boot, bone, Transform3D(Basis().scaled(Vector3.ONE * 0.75), Vector3(0.0, -0.03, -0.02)), model)
 		boot.visible = has_magnet_boots
 		_boots.append(boot)
+	# Cappello da esploratore in testa e frusta arrotolata al fianco destro.
+	_whip_hat = PowerUpModels.explorer_hat()
+	_rig.attach(_whip_hat, "Head", Transform3D(Basis.from_euler(Vector3(-0.08, 0.0, 0.05)),
+		whip_hat_offset), model)
+	_whip_hat.visible = has_whip
+	_whip_coil = PowerUpModels.whip_coil()
+	_rig.attach(_whip_coil, "Hips", Transform3D(Basis.from_euler(Vector3(0.0, PI * 0.5, 0.0)),
+		Vector3(0.3, -0.05, 0.0)), model)
+	_whip_coil.visible = has_whip
+	_build_whip_line()
+	for hat: Node3D in [foil_hat, _whip_hat]:
+		_hat_holders.append(_wrap_hat(hat))
 	_rig.play("Idle_A", 0.0)
 
 
 func _animate(delta: float, on_floor: bool, speed: float) -> void:
 	_land_anim = maxf(_land_anim - delta, 0.0)
+	_float_hats(delta, on_floor)
 	_aim_weapon(delta)
 	# Arrampicata: l'animazione "strisciare", ruotata di 90°, diventa salire
 	# sul tronco (pancia contro la corteccia, testa in su).
@@ -2263,9 +2932,12 @@ func _animate(delta: float, on_floor: bool, speed: float) -> void:
 	_climb_blend = lerpf(_climb_blend, climb, k)
 	# Sul binario: girato di lato, come su uno skate.
 	_grind_blend = lerpf(_grind_blend, 1.0 if _rail else 0.0, 1.0 - exp(-12.0 * delta))
+	# Nuotando: disteso a pancia in giù, alzato al centro della capsula.
+	var swimming := _water != null and not on_floor and Vector2(velocity.x, velocity.z).length() > 1.2
+	_swim_blend = lerpf(_swim_blend, 1.0 if swimming else 0.0, 1.0 - exp(-8.0 * delta))
 	tim.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(grind_stance_degrees) * _grind_blend)
 		* Basis(Vector3.RIGHT, PI * 0.5 * _climb_blend) * _tim_rest.basis,
-		_tim_rest.origin + RIG_CLIMB_OFFSET * _climb_blend)
+		_tim_rest.origin + RIG_CLIMB_OFFSET * _climb_blend + SWIM_OFFSET * _swim_blend)
 	_rig.head_tilt.pitch = RIG_CLIMB_HEAD_NOD * _climb_blend
 	# Braccia cartoon (alla Mario) solo negli stati di movimento:
 	# [peso, apertura, oscillazione, gomito] in gradi.
@@ -2290,12 +2962,36 @@ func _animate(delta: float, on_floor: bool, speed: float) -> void:
 		# In equilibrio: ginocchia piegate e braccia larghe.
 		_rig.play("Idle_A", 0.15)
 		arms = Vector4(1.0, 80.0, 0.0, 20.0)
+	elif _water:
+		if on_floor:
+			# Sul fondo si cammina al rallentatore.
+			if speed > 0.5:
+				_rig.play("Walking_A", 0.2, clampf(speed / walk_anim_speed, 0.4, 1.2) * 0.7)
+				arms = Vector4(1.0, arm_air_side, arm_walk_swing, arm_walk_bend)
+			else:
+				_rig.play("Idle_A", 0.25, 0.6)
+				arms = Vector4(1.0, arm_air_side, 0.0, arm_air_bend)
+		elif _swim_blend > 0.5:
+			# Bracciate: lo "strisciare" a pancia in giù diventa il nuoto a rana.
+			_rig.play(RIG_CLIMB_ANIM, 0.2, clampf(speed / 3.0, 0.7, 2.0) + _swim_kick * 1.5)
+			arms.x = 0.0
+		else:
+			# A galla o fermi: si sta "in piedi" scalciando, braccia larghe.
+			_rig.play("Jump_Idle", 0.2, 0.6)
+			var paddle := sin(Time.get_ticks_msec() * 0.006) * 25.0
+			arms = Vector4(1.0, 70.0 + paddle, 0.0, 30.0 + _swim_kick * 60.0)
 	elif _wall_sliding:
 		_rig.play(RIG_WALL_ANIM, 0.1)
 		arms = arms_air
 	elif _skidding:
 		_rig.play(RIG_SKID_ANIM, 0.08)
 		arms = arms_air
+	elif _rolling:
+		# A palla: posa raccolta e capriole continue in avanti, più veloci
+		# quanto più si corre (raggio della palla ~0,45 m).
+		_rig.play("Crouching", 0.1, 0.2)
+		arms = Vector4(1.0, 10.0, 0.0, 120.0)
+		flip.rotation.x = wrapf(flip.rotation.x - speed / 0.45 * delta, -PI, PI)
 	elif _crouching:
 		# Fermo: passo accucciato lentissimo (con velocità 0 la transizione
 		# verso la posa non finirebbe mai); muovendosi, a tempo col passo.
@@ -2380,7 +3076,7 @@ func _build_landing_marker() -> void:
 func _update_landing_marker(point: Vector3, normal: Vector3) -> void:
 	var height := global_position.y - point.y
 	var wanted := landing_marker and not is_on_floor() and not _climbing and not _rope and not _dying and not _rail \
-		and height > landing_marker_min_height
+		and _water == null and height > landing_marker_min_height
 	_landing_marker.visible = wanted
 	if not wanted:
 		_landing_marker_time = 0.0
@@ -2394,3 +3090,77 @@ func _update_landing_marker(point: Vector3, normal: Vector3) -> void:
 	var size := (0.6 + 0.4 * fade) * (1.0 + 0.07 * sin(_landing_marker_time * 12.0))
 	var b := Basis(Quaternion(Vector3.UP, normal)).scaled(Vector3(size, 1.0, size))
 	_landing_marker.global_transform = Transform3D(b, point + normal * 0.05)
+
+
+## Cadendo da un salto il cappello (stagnola o esploratore) si solleva dalla
+## testa, trattenuto dall'aria; quando Tim smette di cadere ridiscende
+## planando, ondeggiando come una foglia, e si riposa sulla testa.
+@export_group("Cappello in caduta")
+## Sollevamento massimo dalla testa (m).
+@export var hat_lift_max := 1.0
+## Sollevamento per ogni m/s di caduta (oltre 1 m/s).
+@export var hat_lift_per_speed := 0.09
+## Discesa a foglia morta: velocità media (m/s), oscillazioni al secondo e
+## ampiezza laterale (m).
+@export var hat_glide_speed := 0.75
+@export var hat_glide_swings := 1.3
+@export var hat_glide_width := 0.35
+
+
+## Mette il cappello dentro un supporto (la sua posa sulla testa) e un
+## "galleggiante" che si solleva e ondeggia. Il cappello stesso non viene mai
+## toccato: la sua scala resta libera per il "pop" di quando lo si raccoglie.
+## Ritorna il galleggiante.
+func _wrap_hat(hat: Node3D) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = hat.name + "Supporto"
+	var parent := hat.get_parent()
+	parent.add_child(holder)
+	holder.transform = hat.transform
+	var floater := Node3D.new()
+	floater.name = "Galleggiante"
+	holder.add_child(floater)
+	parent.remove_child(hat)
+	floater.add_child(hat)
+	hat.transform = Transform3D.IDENTITY
+	return floater
+
+
+func _float_hats(delta: float, on_floor: bool) -> void:
+	if _hat_holders.is_empty():
+		return
+	_hat_time += delta
+	var target := 0.0
+	var free_fall := not on_floor and not _climbing and _rope == null and _rail == null 		and not _wall_sliding and not _dying
+	if free_fall and velocity.y < -1.0:
+		target = minf((-velocity.y - 1.0) * hat_lift_per_speed, hat_lift_max)
+	var sway := 0.0  # -1..1: da che parte sta oscillando
+	if target >= _hat_lift:
+		# Su: lo prende l'aria, in fretta ma senza scatti.
+		_hat_lift = lerpf(_hat_lift, target, 1.0 - exp(-9.0 * delta))
+		_hat_phase = 0.0
+		sway = sin(_hat_time * 5.0) * 0.25
+	else:
+		# Giù: a foglia morta. Oscilla a destra e a sinistra; scende veloce
+		# al centro di ogni oscillazione e quasi si ferma alle estremità.
+		_hat_phase += delta * TAU * hat_glide_swings
+		var drop := hat_glide_speed * (0.25 + 1.5 * absf(cos(_hat_phase)))
+		_hat_lift = maxf(_hat_lift - drop * delta, target)
+		sway = sin(_hat_phase)
+	var k := clampf(_hat_lift / 0.25, 0.0, 1.0)  # oscilla meno vicino alla testa
+	var up := model.global_basis.y.normalized()
+	var fwd := -model.global_basis.z.normalized()
+	var side := model.global_basis.x.normalized()
+	var drift := side * sway * hat_glide_width * k
+	# Si inclina verso il lato in cui sta scivolando, come una foglia.
+	var spin := Basis(fwd, -cos(_hat_phase) * 0.45 * k if _hat_phase > 0.0 else sway * 0.3 * k) 		* Basis(side, sin(_hat_time * 4.3) * 0.1 * k)
+	for floater in _hat_holders:
+		if _hat_lift < 0.001:
+			floater.transform = Transform3D.IDENTITY
+			continue
+		# Spostamento e rotazione decisi nel mondo, riportati nel supporto
+		# (che ha la scala dello scheletro, anche specchiata o schiacciata):
+		# ricalcolati da zero ogni frame, niente si accumula.
+		var hb := (floater.get_parent() as Node3D).global_basis
+		var inv := hb.inverse()
+		floater.transform = Transform3D(inv * spin * hb, inv * (up * _hat_lift + drift))

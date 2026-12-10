@@ -1,0 +1,3291 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://levels/auto_collision.gd" id="4_autocol"]
+[ext_resource type="Script" path="res://levels/shader_terrain.gd" id="5_shterrain"]
+[ext_resource type="Shader" path="res://levels/moon_regolith.gdshader" id="6_moon"]
+[ext_resource type="Shader" path="res://levels/temple_stone.gdshader" id="7_temple"]
+[ext_resource type="Shader" path="res://levels/painted_backdrop.gdshader" id="8_backdrop"]
+[ext_resource type="Script" path="res://objects/side_scroll_zone.gd" id="9_side"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/circus_chase.mp3" id="a_music"]
+[ext_resource type="PackedScene" path="res://objects/coin.tscn" id="o_coin"]
+[ext_resource type="PackedScene" path="res://objects/goal.tscn" id="o_goal"]
+[ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="o_heart"]
+[ext_resource type="PackedScene" path="res://objects/checkpoint.tscn" id="o_check"]
+[ext_resource type="PackedScene" path="res://objects/star.tscn" id="o_star"]
+[ext_resource type="PackedScene" path="res://objects/whip_pickup.tscn" id="o_whip"]
+[ext_resource type="PackedScene" path="res://objects/hologram_platform.tscn" id="p_holo"]
+[ext_resource type="Script" path="res://objects/whip_anchor.gd" id="s_anchor"]
+[ext_resource type="Script" path="res://objects/time_clock.gd" id="s_clock"]
+[ext_resource type="Script" path="res://objects/rhythm/cue_mark.gd" id="s_cue"]
+[ext_resource type="Script" path="res://objects/rhythm/beat_piston.gd" id="s_piston"]
+[ext_resource type="Script" path="res://objects/rhythm/dart_trap.gd" id="s_dart"]
+[ext_resource type="Script" path="res://objects/rhythm/blade_pendulum.gd" id="s_blade"]
+[ext_resource type="Script" path="res://objects/rhythm/rolling_boulder.gd" id="s_boulder"]
+[ext_resource type="Script" path="res://objects/rhythm/beat_pulse.gd" id="s_pulse"]
+[ext_resource type="Script" path="res://objects/rhythm/runner_track.gd" id="s_runner"]
+[ext_resource type="Script" path="res://objects/rhythm/chase_extra.gd" id="s_extra"]
+[ext_resource type="Script" path="res://objects/rhythm/beat_spring.gd" id="s_spring"]
+[ext_resource type="Script" path="res://objects/rhythm/arrow_volley.gd" id="s_volley"]
+[ext_resource type="Script" path="res://objects/lunar_lander.gd" id="s_lander"]
+[ext_resource type="PackedScene" path="res://enemies/cameraman_nasa.tscn" id="e_camera"]
+[ext_resource type="PackedScene" path="res://enemies/reptilian.tscn" id="e_reptile"]
+[ext_resource type="PackedScene" path="res://enemies/agent_redact.tscn" id="e_redact"]
+[ext_resource type="PackedScene" path="res://enemies/globe_walker.tscn" id="e_walker"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-grass-large.glb" id="k_large"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree.glb" id="k_tree"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-pine.glb" id="k_pine"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/flowers.glb" id="k_flowers"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/flag.glb" id="k_flag"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/plant.glb" id="k_plant"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/rocks.glb" id="k_rocks"]
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/mushrooms.glb" id="k_mush"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.3, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.95, 0.85, 0.65, 1)
+ground_bottom_color = Color(0.07, 0.05, 0.04, 1)
+ground_horizon_color = Color(0.55, 0.5, 0.38, 1)
+ground_curve = 0.06
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.85, 0.85, 0.7, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="moon_mat"]
+shader = ExtResource("6_moon")
+
+[sub_resource type="ShaderMaterial" id="temple_mat"]
+shader = ExtResource("7_temple")
+
+[sub_resource type="ShaderMaterial" id="backdrop_mat"]
+shader = ExtResource("8_backdrop")
+
+[sub_resource type="StandardMaterial3D" id="black_mat"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="metal_mat"]
+albedo_color = Color(0.35, 0.36, 0.4, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="wood_mat"]
+albedo_color = Color(0.45, 0.3, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="plywood_mat"]
+albedo_color = Color(0.92, 0.9, 0.78, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="gold_mat"]
+albedo_color = Color(1, 0.78, 0.25, 1)
+metallic = 0.9
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.6, 0.4, 0.05, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="StandardMaterial3D" id="flame_mat"]
+albedo_color = Color(1, 0.6, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="bark_mat"]
+albedo_color = Color(0.4, 0.28, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="studio_wall"]
+material = SubResource("black_mat")
+size = Vector3(1, 16, 50)
+
+[sub_resource type="BoxMesh" id="backdrop"]
+material = SubResource("backdrop_mat")
+
+[sub_resource type="SphereMesh" id="moon_rock"]
+material = SubResource("moon_mat")
+radial_segments = 10
+rings = 5
+
+[sub_resource type="BoxMesh" id="truss"]
+material = SubResource("metal_mat")
+size = Vector3(0.5, 8, 0.5)
+
+[sub_resource type="BoxMesh" id="truss_tall"]
+material = SubResource("metal_mat")
+size = Vector3(0.6, 5, 0.6)
+
+[sub_resource type="BoxMesh" id="rack"]
+material = SubResource("metal_mat")
+size = Vector3(2.6, 0.12, 0.12)
+
+[sub_resource type="CylinderMesh" id="plywood_moon"]
+material = SubResource("plywood_mat")
+top_radius = 4.0
+bottom_radius = 4.0
+height = 0.2
+
+[sub_resource type="BoxMesh" id="tear"]
+material = SubResource("black_mat")
+size = Vector3(0.3, 8, 3)
+
+[sub_resource type="BoxMesh" id="temple_wall"]
+material = SubResource("temple_mat")
+size = Vector3(2, 10, 25)
+
+[sub_resource type="BoxMesh" id="corridor_back"]
+material = SubResource("temple_mat")
+
+[sub_resource type="BoxMesh" id="canyon"]
+material = SubResource("temple_mat")
+
+[sub_resource type="BoxMesh" id="torch_pole"]
+material = SubResource("wood_mat")
+size = Vector3(0.18, 2.2, 0.18)
+
+[sub_resource type="SphereMesh" id="flame"]
+material = SubResource("flame_mat")
+radius = 0.22
+height = 0.6
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="trunk"]
+material = SubResource("bark_mat")
+top_radius = 0.6
+bottom_radius = 0.9
+height = 4.4
+
+[sub_resource type="CylinderMesh" id="pedestal"]
+material = SubResource("temple_mat")
+top_radius = 0.8
+bottom_radius = 1.0
+height = 1.2
+
+[sub_resource type="CapsuleMesh" id="idol"]
+material = SubResource("gold_mat")
+radius = 0.35
+height = 1.2
+
+[node name="Level10" type="Node3D"]
+script = ExtResource("1_level")
+level_title = "Livello 10 · Ciak! Fuga dal Set"
+time_limit = 165.0
+music = ExtResource("a_music")
+music_bpm = 176
+music_offset = 0.121
+music_on_cue = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 30, 0)
+light_energy = 1.15
+light_color = Color(1, 0.93, 0.8, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
+kill_height = -12.0
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Platforms" type="Node3D" parent="."]
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="Rhythm" type="Node3D" parent="."]
+
+[node name="Jungle" type="Node3D" parent="."]
+script = ExtResource("4_autocol")
+
+[node name="Moon" type="Node3D" parent="."]
+script = ExtResource("5_shterrain")
+shader = ExtResource("6_moon")
+
+[node name="Temple" type="Node3D" parent="."]
+script = ExtResource("5_shterrain")
+shader = ExtResource("7_temple")
+
+[node name="Block1" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -14.574)
+
+[node name="Block2" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -10.41)
+
+[node name="Block3" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -6.246)
+
+[node name="Block4" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -2.082)
+
+[node name="Block5" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, 2.082)
+
+[node name="Block6" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, 6.246)
+
+[node name="Block7" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -14.574)
+
+[node name="Block8" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -10.41)
+
+[node name="Block9" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -6.246)
+
+[node name="Block10" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -2.082)
+
+[node name="Block11" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, 2.082)
+
+[node name="Block12" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, 6.246)
+
+[node name="Block13" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -14.574)
+
+[node name="Block14" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -10.41)
+
+[node name="Block15" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -6.246)
+
+[node name="Block16" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -2.082)
+
+[node name="Block17" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 2.082)
+
+[node name="Block18" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 6.246)
+
+[node name="Block19" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -14.574)
+
+[node name="Block20" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -10.41)
+
+[node name="Block21" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -6.246)
+
+[node name="Block22" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -2.082)
+
+[node name="Block23" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 2.082)
+
+[node name="Block24" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 6.246)
+
+[node name="Block25" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -14.574)
+
+[node name="Block26" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -10.41)
+
+[node name="Block27" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -6.246)
+
+[node name="Block28" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -2.082)
+
+[node name="Block29" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, 2.082)
+
+[node name="Block30" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, 6.246)
+
+[node name="Block31" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -14.574)
+
+[node name="Block32" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -10.41)
+
+[node name="Block33" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -6.246)
+
+[node name="Block34" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -2.082)
+
+[node name="Block35" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, 2.082)
+
+[node name="Block36" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, 6.246)
+
+[node name="Block37" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -39.558)
+
+[node name="Block38" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -35.394)
+
+[node name="Block39" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.41, -2, -31.23)
+
+[node name="Block40" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -39.558)
+
+[node name="Block41" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -35.394)
+
+[node name="Block42" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -31.23)
+
+[node name="Block43" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -39.558)
+
+[node name="Block44" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -35.394)
+
+[node name="Block45" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -31.23)
+
+[node name="Block46" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -39.558)
+
+[node name="Block47" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -35.394)
+
+[node name="Block48" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -31.23)
+
+[node name="Block49" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -39.558)
+
+[node name="Block50" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -35.394)
+
+[node name="Block51" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -31.23)
+
+[node name="Block52" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -39.558)
+
+[node name="Block53" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -35.394)
+
+[node name="Block54" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2, -31.23)
+
+[node name="Sign1" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -2)
+text = "STUDIO 51 · TEATRO DI POSA 9"
+font_size = 70
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign2" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -2)
+text = "La Luna è un set: qui la gravità è normale!"
+font_size = 30
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Prop1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 8, -13)
+mesh = SubResource("studio_wall")
+
+[node name="Prop2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 8, -13)
+mesh = SubResource("studio_wall")
+
+[node name="Prop3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(32, 0, 0, 0, 18, 0, 0, 0, 0.4, 0, 9, 12)
+mesh = SubResource("backdrop")
+
+[node name="Lander" type="Node3D" parent="Decor"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -7.5, -0.25, 3)
+script = ExtResource("s_lander")
+
+[node name="Deco1" parent="Decor" instance=ExtResource("k_flag")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -4, 0, 6)
+
+[node name="Prop4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.4, 0, 0, 0, 0.8, 0, 0, 0, 1.2, 9.5, 0, 6)
+mesh = SubResource("moon_rock")
+
+[node name="Prop5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1.4, 0, 0, 0, 0.8, 0, 0, 0, 1.2, -10.5, 0, -6)
+mesh = SubResource("moon_rock")
+
+[node name="Prop6" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 4, -4)
+mesh = SubResource("truss")
+
+[node name="Spot1" type="SpotLight3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, -11, 8.2, -4)
+light_energy = 3.0
+spot_range = 18.0
+spot_angle = 35.0
+light_color = Color(1, 0.97, 0.88, 1)
+
+[node name="Prop7" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4, -4)
+mesh = SubResource("truss")
+
+[node name="Spot2" type="SpotLight3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 11, 8.2, -4)
+light_energy = 3.0
+spot_range = 18.0
+spot_angle = 35.0
+light_color = Color(1, 0.97, 0.88, 1)
+
+[node name="Prop8" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 4, -36)
+mesh = SubResource("truss")
+
+[node name="Spot3" type="SpotLight3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, -11, 8.2, -36)
+light_energy = 3.0
+spot_range = 18.0
+spot_angle = 35.0
+light_color = Color(1, 0.97, 0.88, 1)
+
+[node name="Prop9" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4, -36)
+mesh = SubResource("truss")
+
+[node name="Spot4" type="SpotLight3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 11, 8.2, -36)
+light_energy = 3.0
+spot_range = 18.0
+spot_angle = 35.0
+light_color = Color(1, 0.97, 0.88, 1)
+
+[node name="Cameraman1" parent="Enemies" instance=ExtResource("e_camera")]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 9, 0, -12)
+
+[node name="Sign3" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4.2, -6.5)
+text = "REPARTO COSTUMI"
+font_size = 40
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Prop10" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -9)
+mesh = SubResource("rack")
+
+[node name="Whip1" parent="Pickups" instance=ExtResource("o_whip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -7)
+
+[node name="Clock1" type="Area3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -12)
+script = ExtResource("s_clock")
+
+[node name="Coin1" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, 4)
+
+[node name="Coin2" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, 0)
+
+[node name="Coin3" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, -4)
+
+[node name="Coin4" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, -8)
+
+[node name="Coin5" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, -12)
+
+[node name="Sign4" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -15.5)
+text = "Fossa di scena: salta e premi F vicino all'anello!"
+font_size = 28
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Anchor1" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -23)
+script = ExtResource("s_anchor")
+style = "trave"
+
+[node name="Coin6" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -17.5)
+
+[node name="Coin7" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.375, -20.25)
+
+[node name="Coin8" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -23)
+
+[node name="Coin9" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.375, -25.75)
+
+[node name="Coin10" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -28.5)
+
+[node name="Block55" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.418, 5, -22.078)
+
+[node name="Prop11" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 2.5, -22.1)
+mesh = SubResource("truss_tall")
+
+[node name="Anchor2" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 10, -19)
+script = ExtResource("s_anchor")
+style = "trave"
+
+[node name="Star1" parent="Pickups" instance=ExtResource("o_star")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 7, -22.1)
+
+[node name="Cue" type="Area3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)
+script = ExtResource("s_cue")
+gate_width = 26.0
+
+[node name="Sign5" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -32)
+text = "Mettiti sulla X: CIAK!"
+font_size = 34
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Check1" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -31.5)
+
+[node name="Side1" type="Area3D" parent="Zones"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 7, -68.8)
+script = ExtResource("9_side")
+size = Vector3(54.4, 26, 10)
+
+[node name="Block56" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -47.888)
+
+[node name="Block57" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -43.724)
+
+[node name="Beat1" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52.6)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0
+color = Color(0.85, 0.92, 1, 1)
+beat_sync = true
+
+[node name="Beat2" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0.5
+color = Color(0.85, 0.92, 1, 1)
+beat_sync = true
+
+[node name="Block58" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -64.518)
+
+[node name="Block59" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -60.354)
+
+[node name="Coin11" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -50.5)
+
+[node name="Coin12" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2444, -53)
+
+[node name="Coin13" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9111, -55.5)
+
+[node name="Coin14" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -58)
+
+[node name="Beat3" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -69.4)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0
+color = Color(0.85, 0.92, 1, 1)
+beat_sync = true
+
+[node name="Beat4" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -72.8)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0.5
+color = Color(0.85, 0.92, 1, 1)
+beat_sync = true
+
+[node name="Beat5" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -76.2)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0
+color = Color(0.85, 0.92, 1, 1)
+beat_sync = true
+
+[node name="Coin15" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -69.4)
+
+[node name="Coin16" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -72.8)
+
+[node name="Coin17" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -76.2)
+
+[node name="Block60" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -85.248)
+
+[node name="Block61" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, -81.084)
+
+[node name="Clock2" type="Area3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -83)
+script = ExtResource("s_clock")
+
+[node name="Block62" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -93.578)
+
+[node name="Block63" parent="Moon" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -89.414)
+
+[node name="Prop12" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -48)
+mesh = SubResource("backdrop")
+
+[node name="Prop13" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -56)
+mesh = SubResource("backdrop")
+
+[node name="Prop14" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -64)
+mesh = SubResource("backdrop")
+
+[node name="Prop15" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -72)
+mesh = SubResource("backdrop")
+
+[node name="Prop16" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -80)
+mesh = SubResource("backdrop")
+
+[node name="Prop17" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -88)
+mesh = SubResource("backdrop")
+
+[node name="Prop18" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.3, 0, 0, 0, 18, 0, 0, 0, 8.05, -5, 9, -96)
+mesh = SubResource("backdrop")
+
+[node name="Prop19" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 11, -64)
+mesh = SubResource("plywood_moon")
+
+[node name="Sign6" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -47)
+text = "Il fondale lunare (di cartone)"
+font_size = 30
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign7" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -47)
+text = "Le proiezioni appaiono a tempo di musica"
+font_size = 24
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Prop20" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 5, -93)
+mesh = SubResource("tear")
+
+[node name="Sign8" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -91)
+text = "STRAPPO NEL FONDALE →"
+font_size = 30
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Block64" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -101.908)
+
+[node name="Block65" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -97.744)
+
+[node name="Block66" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -101.908)
+
+[node name="Block67" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -97.744)
+
+[node name="Block68" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -101.908)
+
+[node name="Block69" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -97.744)
+
+[node name="Block70" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -101.908)
+
+[node name="Block71" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -97.744)
+
+[node name="Check2" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -98)
+
+[node name="Whip2" parent="Pickups" instance=ExtResource("o_whip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -98.5)
+
+[node name="Sign9" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -99)
+text = "LA GIUNGLA"
+font_size = 60
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign10" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -99)
+text = "Di anello in anello: aggancia, oscilla, salta"
+font_size = 28
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Deco2" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.3427, 0, -1.1277, 0, 2.6, 0, 1.1277, 0, -2.3427, -7, 0, -97)
+
+[node name="Deco3" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.3448, 0, 1.1234, 0, 2.6, 0, -1.1234, 0, -2.3448, 7.5, 0, -101)
+
+[node name="Anchor3" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -110)
+script = ExtResource("s_anchor")
+style = "ramo"
+
+[node name="Anchor4" type="Node3D" parent="Anchors"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.5, -119)
+script = ExtResource("s_anchor")
+style = "ramo"
+
+[node name="Block72" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -123.578)
+
+[node name="Anchor5" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -131)
+script = ExtResource("s_anchor")
+style = "ramo"
+
+[node name="Coin18" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -104.5)
+
+[node name="Coin19" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, -107.625)
+
+[node name="Coin20" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -110.75)
+
+[node name="Coin21" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, -113.875)
+
+[node name="Coin22" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -117)
+
+[node name="Coin23" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -125.5)
+
+[node name="Coin24" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, -128)
+
+[node name="Coin25" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130.5)
+
+[node name="Coin26" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, -133)
+
+[node name="Coin27" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -135.5)
+
+[node name="Block73" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -150.578)
+
+[node name="Block74" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -146.414)
+
+[node name="Block75" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -142.25)
+
+[node name="Block76" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -138.086)
+
+[node name="Block77" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -150.578)
+
+[node name="Block78" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -146.414)
+
+[node name="Block79" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -142.25)
+
+[node name="Block80" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -138.086)
+
+[node name="Block81" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -150.578)
+
+[node name="Block82" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -146.414)
+
+[node name="Block83" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -142.25)
+
+[node name="Block84" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -138.086)
+
+[node name="Block85" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -150.578)
+
+[node name="Block86" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -146.414)
+
+[node name="Block87" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -142.25)
+
+[node name="Block88" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -138.086)
+
+[node name="Reptilian1" parent="Enemies" instance=ExtResource("e_reptile")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, -144)
+
+[node name="Deco4" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.2933, 0, -1.2251, 0, 2.6, 0, 1.2251, 0, -2.2933, -7, 0, -139)
+
+[node name="Deco5" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(0.7081, 0, 2.5017, 0, 2.6, 0, -2.5017, 0, 0.7081, 7, 0, -150)
+
+[node name="Deco6" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(1.0074, 0, -2.3969, 0, 2.6, 0, 2.3969, 0, 1.0074, -6.5, 0, -150.5)
+
+[node name="Deco7" parent="Decor" instance=ExtResource("k_plant")]
+transform = Transform3D(0.8921, 0, -1.79, 0, 2, 0, 1.79, 0, 0.8921, -3, 0, -138)
+
+[node name="Deco8" parent="Decor" instance=ExtResource("k_plant")]
+transform = Transform3D(-1.14, 0, -1.6433, 0, 2, 0, 1.6433, 0, -1.14, 4, 0, -140)
+
+[node name="Deco9" parent="Decor" instance=ExtResource("k_plant")]
+transform = Transform3D(1.0692, 0, 1.6902, 0, 2, 0, -1.6902, 0, 1.0692, -4, 0, -147)
+
+[node name="Block89" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 11.082, 4.5, -145.078)
+
+[node name="Prop21" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 2.2, -145.1)
+mesh = SubResource("trunk")
+
+[node name="Anchor6" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11, -141)
+script = ExtResource("s_anchor")
+style = "ramo"
+
+[node name="Star2" parent="Pickups" instance=ExtResource("o_star")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 6.5, -145.1)
+
+[node name="Coin28" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.8, -142)
+
+[node name="Coin29" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.8, -144.667)
+
+[node name="Coin30" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.8, -147.333)
+
+[node name="Coin31" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.8, -150)
+
+[node name="Block90" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -175.568)
+
+[node name="Block91" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -171.404)
+
+[node name="Block92" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -167.24)
+
+[node name="Block93" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -163.076)
+
+[node name="Block94" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -158.912)
+
+[node name="Block95" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -154.748)
+
+[node name="Block96" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -175.568)
+
+[node name="Block97" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -171.404)
+
+[node name="Block98" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -167.24)
+
+[node name="Block99" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -163.076)
+
+[node name="Block100" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -158.912)
+
+[node name="Block101" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -154.748)
+
+[node name="Block102" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -175.568)
+
+[node name="Block103" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -171.404)
+
+[node name="Block104" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -167.24)
+
+[node name="Block105" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -163.076)
+
+[node name="Block106" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -158.912)
+
+[node name="Block107" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -154.748)
+
+[node name="Block108" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -175.568)
+
+[node name="Block109" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -171.404)
+
+[node name="Block110" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -167.24)
+
+[node name="Block111" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -163.076)
+
+[node name="Block112" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -158.912)
+
+[node name="Block113" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -154.748)
+
+[node name="Check3" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -155)
+
+[node name="Sign11" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -154)
+text = "IL TEMPIO PERDUTO"
+font_size = 60
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign12" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -154)
+text = "Pistoni e dardi vanno a tempo: ascolta la musica!"
+font_size = 26
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Prop22" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5, -165)
+mesh = SubResource("temple_wall")
+
+[node name="Prop23" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, -165)
+mesh = SubResource("temple_wall")
+
+[node name="Torch1" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -158)
+
+[node name="Prop24" type="MeshInstance3D" parent="Decor/Torch1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop25" type="MeshInstance3D" parent="Decor/Torch1/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch1/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch2" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -158)
+
+[node name="Prop26" type="MeshInstance3D" parent="Decor/Torch2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop27" type="MeshInstance3D" parent="Decor/Torch2/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch2/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch3" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -174)
+
+[node name="Prop28" type="MeshInstance3D" parent="Decor/Torch3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop29" type="MeshInstance3D" parent="Decor/Torch3/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch3/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch4" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -174)
+
+[node name="Prop30" type="MeshInstance3D" parent="Decor/Torch4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop31" type="MeshInstance3D" parent="Decor/Torch4/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch4/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Piston1" type="AnimatableBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -162)
+script = ExtResource("s_piston")
+every_beats = 4
+beat_offset = 0
+
+[node name="Piston2" type="AnimatableBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -162)
+script = ExtResource("s_piston")
+every_beats = 4
+beat_offset = 2
+
+[node name="Piston3" type="AnimatableBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -162)
+script = ExtResource("s_piston")
+every_beats = 4
+beat_offset = 1
+
+[node name="Coin32" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.8, -160)
+
+[node name="Coin33" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -160)
+
+[node name="Coin34" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.8, -160)
+
+[node name="Dart1" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.7, 1.2, -168)
+script = ExtResource("s_dart")
+every_beats = 2
+beat_offset = 0
+
+[node name="Dart2" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.7, 1.2, -172)
+script = ExtResource("s_dart")
+every_beats = 2
+beat_offset = 1
+
+[node name="Agent1" parent="Enemies" instance=ExtResource("e_redact")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, -170)
+
+[node name="Heart1" parent="Pickups" instance=ExtResource("o_heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1, -176)
+
+[node name="Beat6" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -180.5)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0
+color = Color(1, 0.78, 0.3, 1)
+beat_sync = true
+
+[node name="Beat7" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, -184)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0.5
+color = Color(1, 0.78, 0.3, 1)
+beat_sync = true
+
+[node name="Beat8" parent="Platforms" instance=ExtResource("p_holo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -187.5)
+size = Vector3(3, 0.4, 3)
+solid_time = 1.3636
+ghost_time = 1.3636
+warn_time = 0.3409
+phase = 0
+color = Color(1, 0.78, 0.3, 1)
+beat_sync = true
+
+[node name="Coin35" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -180.5)
+
+[node name="Coin36" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -184)
+
+[node name="Coin37" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -187.5)
+
+[node name="Block114" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -196.248)
+
+[node name="Block115" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -192.084)
+
+[node name="Block116" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -196.248)
+
+[node name="Block117" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -192.084)
+
+[node name="Clock3" type="Area3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -194)
+script = ExtResource("s_clock")
+
+[node name="Side2" type="Area3D" parent="Zones"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6, -230.415)
+script = ExtResource("9_side")
+size = Vector3(64.17, 26, 10)
+
+[node name="Block118" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -208.738)
+
+[node name="Block119" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -204.574)
+
+[node name="Block120" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -200.41)
+
+[node name="Whip3" parent="Pickups" instance=ExtResource("o_whip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -200.5)
+
+[node name="Blade1" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6.6, -205)
+script = ExtResource("s_blade")
+
+[node name="Anchor7" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -216.4)
+script = ExtResource("s_anchor")
+style = "trave"
+
+[node name="Coin38" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -211)
+
+[node name="Coin39" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2778, -214.667)
+
+[node name="Coin40" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2778, -218.333)
+
+[node name="Coin41" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -222)
+
+[node name="Block121" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -236.568)
+
+[node name="Block122" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -232.404)
+
+[node name="Block123" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -228.24)
+
+[node name="Block124" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -224.076)
+
+[node name="Blade2" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6.6, -228.5)
+script = ExtResource("s_blade")
+
+[node name="Blade3" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6.6, -234)
+script = ExtResource("s_blade")
+side = 1
+
+[node name="Coin42" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -224)
+
+[node name="Coin43" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -228.333)
+
+[node name="Coin44" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -232.667)
+
+[node name="Coin45" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -237)
+
+[node name="Anchor8" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -244.3)
+script = ExtResource("s_anchor")
+style = "trave"
+
+[node name="Block125" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -260.408)
+
+[node name="Block126" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -256.244)
+
+[node name="Block127" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -252.08)
+
+[node name="Clock4" type="Area3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -255)
+script = ExtResource("s_clock")
+
+[node name="Prop32" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -205)
+mesh = SubResource("corridor_back")
+
+[node name="Prop33" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -215)
+mesh = SubResource("corridor_back")
+
+[node name="Prop34" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -225)
+mesh = SubResource("corridor_back")
+
+[node name="Prop35" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -235)
+mesh = SubResource("corridor_back")
+
+[node name="Prop36" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -245)
+mesh = SubResource("corridor_back")
+
+[node name="Prop37" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -255)
+mesh = SubResource("corridor_back")
+
+[node name="Prop38" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 10.05, -5, 6, -265)
+mesh = SubResource("corridor_back")
+
+[node name="Torch5" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -208)
+
+[node name="Prop39" type="MeshInstance3D" parent="Decor/Torch5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop40" type="MeshInstance3D" parent="Decor/Torch5/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch5/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch6" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -236)
+
+[node name="Prop41" type="MeshInstance3D" parent="Decor/Torch6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop42" type="MeshInstance3D" parent="Decor/Torch6/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch6/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch7" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -258)
+
+[node name="Prop43" type="MeshInstance3D" parent="Decor/Torch7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop44" type="MeshInstance3D" parent="Decor/Torch7/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch7/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Sign13" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, -201)
+text = "Lame a tempo: passa appena sono passate, oppure rotolaci sotto (GIÙ)!"
+font_size = 26
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Block128" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -264.568)
+
+[node name="Block129" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -264.568)
+
+[node name="Block130" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -264.568)
+
+[node name="Block131" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -264.568)
+
+[node name="Check4" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -263.5)
+
+[node name="Sign14" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -264)
+text = "TAMBURI A TEMPO!"
+font_size = 46
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign15" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -264)
+text = "Sali sul primo tamburo: sul battito ti lancia da un tamburo all'altro!"
+font_size = 24
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Coin46" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -269.3)
+
+[node name="Coin47" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.6, -273.3)
+
+[node name="Drum1" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -268.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 0
+land_at = Vector3(3, 0.6, -6)
+color = Color(0.85, 0.3, 0.2, 1)
+
+[node name="Coin48" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.6, -275.3)
+
+[node name="Coin49" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.2, -279.3)
+
+[node name="Drum2" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.6, -274.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 1
+land_at = Vector3(-2.5, 0.6, -6)
+color = Color(0.25, 0.55, 0.85, 1)
+
+[node name="Coin50" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.2, -281.3)
+
+[node name="Coin51" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.2, -285.3)
+
+[node name="Drum3" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, -280.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 0
+land_at = Vector3(-3.5, 0, -6)
+color = Color(0.85, 0.3, 0.2, 1)
+
+[node name="Coin52" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.2, -287.3)
+
+[node name="Coin53" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.8, -291.3)
+
+[node name="Drum4" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.2, -286.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 1
+land_at = Vector3(2.5, 0.6, -6)
+color = Color(0.25, 0.55, 0.85, 1)
+
+[node name="Coin54" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.8, -293.3)
+
+[node name="Coin55" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.4, -297.3)
+
+[node name="Drum5" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.8, -292.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 0
+land_at = Vector3(3.5, 0.6, -6)
+color = Color(0.85, 0.3, 0.2, 1)
+
+[node name="Coin56" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.4, -299.3)
+
+[node name="Coin57" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.4, -303.3)
+
+[node name="Drum6" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.4, -298.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 1
+land_at = Vector3(-2.5, 0, -6)
+color = Color(0.25, 0.55, 0.85, 1)
+
+[node name="Coin58" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.4, -305.3)
+
+[node name="Coin59" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.8, -309.3)
+
+[node name="Drum7" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.4, -304.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 0
+land_at = Vector3(-3.5, -0.6, -6)
+color = Color(0.85, 0.3, 0.2, 1)
+
+[node name="Coin60" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.8, -311.3)
+
+[node name="Coin61" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.2, -315.3)
+
+[node name="Drum8" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.8, -310.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 1
+land_at = Vector3(2.5, -0.6, -6)
+color = Color(0.25, 0.55, 0.85, 1)
+
+[node name="Coin62" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.2, -317.3)
+
+[node name="Coin63" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.6, -321.3)
+
+[node name="Drum9" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.2, -316.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 0
+land_at = Vector3(3, -0.6, -6)
+color = Color(0.85, 0.3, 0.2, 1)
+
+[node name="Drum10" type="StaticBody3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.6, -322.3)
+script = ExtResource("s_spring")
+every_beats = 2
+beat_offset = 1
+land_at = Vector3(-2.5, -0.6, -8.7)
+color = Color(0.25, 0.55, 0.85, 1)
+
+[node name="Clock5" type="Area3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, -301)
+script = ExtResource("s_clock")
+
+[node name="Prop45" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 20, 0, 0, 0, 12, -13.3, -4, -275)
+mesh = SubResource("canyon")
+
+[node name="Torch8" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 6, -275)
+
+[node name="Prop46" type="MeshInstance3D" parent="Decor/Torch8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop47" type="MeshInstance3D" parent="Decor/Torch8/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch8/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop48" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 20, 0, 0, 0, 12, 13.3, -4, -290)
+mesh = SubResource("canyon")
+
+[node name="Torch9" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 6, -290)
+
+[node name="Prop49" type="MeshInstance3D" parent="Decor/Torch9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop50" type="MeshInstance3D" parent="Decor/Torch9/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch9/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop51" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 20, 0, 0, 0, 12, -13.3, -4, -305)
+mesh = SubResource("canyon")
+
+[node name="Torch10" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3, 6, -305)
+
+[node name="Prop52" type="MeshInstance3D" parent="Decor/Torch10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop53" type="MeshInstance3D" parent="Decor/Torch10/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch10/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop54" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 20, 0, 0, 0, 12, 13.3, -4, -320)
+mesh = SubResource("canyon")
+
+[node name="Torch11" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 6, -320)
+
+[node name="Prop55" type="MeshInstance3D" parent="Decor/Torch11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop56" type="MeshInstance3D" parent="Decor/Torch11/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch11/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Block132" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -331.192)
+
+[node name="Block133" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -331.192)
+
+[node name="Block134" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -331.192)
+
+[node name="Block135" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -331.192)
+
+[node name="Check5" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -330.124)
+
+[node name="Sign16" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -330.624)
+text = "SALI SUL CARRELLO!"
+font_size = 46
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign17" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, -330.624)
+text = "← → cambi binario · salta i buchi e le casse · abbassati sotto le travi"
+font_size = 24
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Runner" type="Node3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -334.624)
+script = ExtResource("s_runner")
+pattern = PackedStringArray("...", ".o.", ".o.", ".o.", "...", ".J.", "...", "...", "o..", "o..", "...", ".J.", "...", "...", "..o", "..o", "...", "XX.", "...", "...", "..o", "..o", ".XX", "...", "o..", "o..", "...", "JJJ", "...", "...", ".o.", ".o.", "...", "...", "___", "^^^", "...", "...", "DDD", "...", "...", "X..", "..X", "...", "_._", ".^.", "...", "...", "X..", "...", "..X", "...", "X..", "...", "..X", "...", ".T.", "...", "JJJ", "...", "...", "___", "...", "...", "XX.", "...", ".XX", "...", "XX.", "...", ".XX", "...", "___", "^^^", "...", "J.J", "...", "X.X", ".S.", "...", "___", "...", "...", "JJJ", "...", "...", "DDD", "...", "___", "XX.", "...", ".XX", "...", "JJJ", ".o.", ".o.", "...")
+meters_per_beat = 4.8
+lane_width = 2.6
+lead_in = 4
+lead_out = 6
+
+[node name="Prop57" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.124, 0, 0, 0, 16, -13.9833, 3.562, -340.624)
+mesh = SubResource("canyon")
+
+[node name="Prop58" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 11.5, 0, 0, 0, 16, 15.8585, 2.75, -340.624)
+mesh = SubResource("canyon")
+
+[node name="Torch12" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -340.624)
+
+[node name="Prop59" type="MeshInstance3D" parent="Decor/Torch12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop60" type="MeshInstance3D" parent="Decor/Torch12/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch12/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch13" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -340.624)
+
+[node name="Prop61" type="MeshInstance3D" parent="Decor/Torch13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop62" type="MeshInstance3D" parent="Decor/Torch13/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch13/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop63" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.9793, 0, 0, 0, 16, -13.1337, 4.9897, -358.624)
+mesh = SubResource("canyon")
+
+[node name="Prop64" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.161, 0, 0, 0, 16, 14.8096, 4.5805, -358.624)
+mesh = SubResource("canyon")
+
+[node name="Prop65" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.2896, 0, 0, 0, 16, -13.8509, 3.1448, -376.624)
+mesh = SubResource("canyon")
+
+[node name="Prop66" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 14.0498, 0, 0, 0, 16, 14.3705, 4.0249, -376.624)
+mesh = SubResource("canyon")
+
+[node name="Torch14" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -376.624)
+
+[node name="Prop67" type="MeshInstance3D" parent="Decor/Torch14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop68" type="MeshInstance3D" parent="Decor/Torch14/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch14/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch15" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -376.624)
+
+[node name="Prop69" type="MeshInstance3D" parent="Decor/Torch15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop70" type="MeshInstance3D" parent="Decor/Torch15/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch15/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop71" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 14.1152, 0, 0, 0, 16, -14.9855, 4.0576, -394.624)
+mesh = SubResource("canyon")
+
+[node name="Prop72" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.7979, 0, 0, 0, 16, 15.3035, 2.3989, -394.624)
+mesh = SubResource("canyon")
+
+[node name="Prop73" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.8945, 0, 0, 0, 16, -15.9082, 4.9472, -412.624)
+mesh = SubResource("canyon")
+
+[node name="Prop74" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.68, 0, 0, 0, 16, 13.1328, 3.84, -412.624)
+mesh = SubResource("canyon")
+
+[node name="Torch16" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -412.624)
+
+[node name="Prop75" type="MeshInstance3D" parent="Decor/Torch16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop76" type="MeshInstance3D" parent="Decor/Torch16/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch16/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch17" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -412.624)
+
+[node name="Prop77" type="MeshInstance3D" parent="Decor/Torch17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop78" type="MeshInstance3D" parent="Decor/Torch17/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch17/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop79" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.0243, 0, 0, 0, 16, -13.4019, 2.0122, -430.624)
+mesh = SubResource("canyon")
+
+[node name="Prop80" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.646, 0, 0, 0, 16, 13.9086, 4.823, -430.624)
+mesh = SubResource("canyon")
+
+[node name="Prop81" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.1969, 0, 0, 0, 16, -15.6946, 3.0984, -448.624)
+mesh = SubResource("canyon")
+
+[node name="Prop82" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 11.8862, 0, 0, 0, 16, 14.6469, 2.9431, -448.624)
+mesh = SubResource("canyon")
+
+[node name="Torch18" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -448.624)
+
+[node name="Prop83" type="MeshInstance3D" parent="Decor/Torch18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop84" type="MeshInstance3D" parent="Decor/Torch18/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch18/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch19" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -448.624)
+
+[node name="Prop85" type="MeshInstance3D" parent="Decor/Torch19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop86" type="MeshInstance3D" parent="Decor/Torch19/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch19/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop87" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.6162, 0, 0, 0, 16, -13.195, 3.3081, -466.624)
+mesh = SubResource("canyon")
+
+[node name="Prop88" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.5073, 0, 0, 0, 16, 15.5322, 3.7536, -466.624)
+mesh = SubResource("canyon")
+
+[node name="Prop89" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.9385, 0, 0, 0, 16, -13.6729, 2.4693, -484.624)
+mesh = SubResource("canyon")
+
+[node name="Prop90" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.4772, 0, 0, 0, 16, 13.1108, 3.2386, -484.624)
+mesh = SubResource("canyon")
+
+[node name="Torch20" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -484.624)
+
+[node name="Prop91" type="MeshInstance3D" parent="Decor/Torch20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop92" type="MeshInstance3D" parent="Decor/Torch20/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch20/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch21" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -484.624)
+
+[node name="Prop93" type="MeshInstance3D" parent="Decor/Torch21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop94" type="MeshInstance3D" parent="Decor/Torch21/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch21/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop95" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.9796, 0, 0, 0, 16, -15.4539, 3.4898, -502.624)
+mesh = SubResource("canyon")
+
+[node name="Prop96" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.9473, 0, 0, 0, 16, 14.6005, 3.9737, -502.624)
+mesh = SubResource("canyon")
+
+[node name="Prop97" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.1308, 0, 0, 0, 16, -13.4491, 4.5654, -520.624)
+mesh = SubResource("canyon")
+
+[node name="Prop98" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.4034, 0, 0, 0, 16, 14.1225, 3.7017, -520.624)
+mesh = SubResource("canyon")
+
+[node name="Torch22" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -520.624)
+
+[node name="Prop99" type="MeshInstance3D" parent="Decor/Torch22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop100" type="MeshInstance3D" parent="Decor/Torch22/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch22/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch23" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -520.624)
+
+[node name="Prop101" type="MeshInstance3D" parent="Decor/Torch23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop102" type="MeshInstance3D" parent="Decor/Torch23/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch23/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop103" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.6078, 0, 0, 0, 16, -13.3387, 3.8039, -538.624)
+mesh = SubResource("canyon")
+
+[node name="Prop104" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 14.6531, 0, 0, 0, 16, 13.2898, 4.3265, -538.624)
+mesh = SubResource("canyon")
+
+[node name="Prop105" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.9982, 0, 0, 0, 16, -15.4223, 2.4991, -556.624)
+mesh = SubResource("canyon")
+
+[node name="Prop106" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.6862, 0, 0, 0, 16, 14.2997, 4.8431, -556.624)
+mesh = SubResource("canyon")
+
+[node name="Torch24" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -556.624)
+
+[node name="Prop107" type="MeshInstance3D" parent="Decor/Torch24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop108" type="MeshInstance3D" parent="Decor/Torch24/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch24/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch25" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -556.624)
+
+[node name="Prop109" type="MeshInstance3D" parent="Decor/Torch25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop110" type="MeshInstance3D" parent="Decor/Torch25/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch25/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop111" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.4845, 0, 0, 0, 16, -13.7364, 3.2422, -574.624)
+mesh = SubResource("canyon")
+
+[node name="Prop112" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 11.6482, 0, 0, 0, 16, 14.8518, 2.8241, -574.624)
+mesh = SubResource("canyon")
+
+[node name="Prop113" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 11.0708, 0, 0, 0, 16, -13.3584, 2.5354, -592.624)
+mesh = SubResource("canyon")
+
+[node name="Prop114" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.7344, 0, 0, 0, 16, 13.4948, 3.3672, -592.624)
+mesh = SubResource("canyon")
+
+[node name="Torch26" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -592.624)
+
+[node name="Prop115" type="MeshInstance3D" parent="Decor/Torch26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop116" type="MeshInstance3D" parent="Decor/Torch26/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch26/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch27" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -592.624)
+
+[node name="Prop117" type="MeshInstance3D" parent="Decor/Torch27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop118" type="MeshInstance3D" parent="Decor/Torch27/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch27/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop119" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.8923, 0, 0, 0, 16, -15.4632, 3.9462, -610.624)
+mesh = SubResource("canyon")
+
+[node name="Prop120" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 14.6651, 0, 0, 0, 16, 14.4404, 4.3325, -610.624)
+mesh = SubResource("canyon")
+
+[node name="Prop121" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.0854, 0, 0, 0, 16, -14.3041, 3.0427, -628.624)
+mesh = SubResource("canyon")
+
+[node name="Prop122" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.0301, 0, 0, 0, 16, 15.1377, 2.015, -628.624)
+mesh = SubResource("canyon")
+
+[node name="Torch28" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -628.624)
+
+[node name="Prop123" type="MeshInstance3D" parent="Decor/Torch28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop124" type="MeshInstance3D" parent="Decor/Torch28/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch28/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch29" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -628.624)
+
+[node name="Prop125" type="MeshInstance3D" parent="Decor/Torch29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop126" type="MeshInstance3D" parent="Decor/Torch29/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch29/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop127" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 11.9899, 0, 0, 0, 16, -13.9583, 2.995, -646.624)
+mesh = SubResource("canyon")
+
+[node name="Prop128" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.4796, 0, 0, 0, 16, 14.3442, 2.2398, -646.624)
+mesh = SubResource("canyon")
+
+[node name="Prop129" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.4971, 0, 0, 0, 16, -14.1718, 3.7485, -664.624)
+mesh = SubResource("canyon")
+
+[node name="Prop130" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.2173, 0, 0, 0, 16, 15.0201, 4.6086, -664.624)
+mesh = SubResource("canyon")
+
+[node name="Torch30" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -664.624)
+
+[node name="Prop131" type="MeshInstance3D" parent="Decor/Torch30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop132" type="MeshInstance3D" parent="Decor/Torch30/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch30/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch31" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -664.624)
+
+[node name="Prop133" type="MeshInstance3D" parent="Decor/Torch31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop134" type="MeshInstance3D" parent="Decor/Torch31/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch31/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop135" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 11.4484, 0, 0, 0, 16, -14.5761, 2.7242, -682.624)
+mesh = SubResource("canyon")
+
+[node name="Prop136" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.4632, 0, 0, 0, 16, 14.5603, 4.7316, -682.624)
+mesh = SubResource("canyon")
+
+[node name="Prop137" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.6126, 0, 0, 0, 16, -13.1883, 3.8063, -700.624)
+mesh = SubResource("canyon")
+
+[node name="Prop138" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.9363, 0, 0, 0, 16, 14.3843, 3.4682, -700.624)
+mesh = SubResource("canyon")
+
+[node name="Torch32" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -700.624)
+
+[node name="Prop139" type="MeshInstance3D" parent="Decor/Torch32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop140" type="MeshInstance3D" parent="Decor/Torch32/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch32/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch33" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -700.624)
+
+[node name="Prop141" type="MeshInstance3D" parent="Decor/Torch33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop142" type="MeshInstance3D" parent="Decor/Torch33/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch33/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop143" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.4068, 0, 0, 0, 16, -14.2613, 3.2034, -718.624)
+mesh = SubResource("canyon")
+
+[node name="Prop144" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.5096, 0, 0, 0, 16, 14.616, 3.7548, -718.624)
+mesh = SubResource("canyon")
+
+[node name="Prop145" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.9394, 0, 0, 0, 16, -13.4974, 3.4697, -736.624)
+mesh = SubResource("canyon")
+
+[node name="Prop146" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.6481, 0, 0, 0, 16, 15.906, 3.324, -736.624)
+mesh = SubResource("canyon")
+
+[node name="Torch34" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -736.624)
+
+[node name="Prop147" type="MeshInstance3D" parent="Decor/Torch34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop148" type="MeshInstance3D" parent="Decor/Torch34/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch34/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch35" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -736.624)
+
+[node name="Prop149" type="MeshInstance3D" parent="Decor/Torch35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop150" type="MeshInstance3D" parent="Decor/Torch35/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch35/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop151" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.491, 0, 0, 0, 16, -13.106, 3.2455, -754.624)
+mesh = SubResource("canyon")
+
+[node name="Prop152" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.017, 0, 0, 0, 16, 14.6063, 2.0085, -754.624)
+mesh = SubResource("canyon")
+
+[node name="Prop153" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.3034, 0, 0, 0, 16, -13.2782, 2.1517, -772.624)
+mesh = SubResource("canyon")
+
+[node name="Prop154" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.6525, 0, 0, 0, 16, 14.3622, 2.3263, -772.624)
+mesh = SubResource("canyon")
+
+[node name="Torch36" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -772.624)
+
+[node name="Prop155" type="MeshInstance3D" parent="Decor/Torch36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop156" type="MeshInstance3D" parent="Decor/Torch36/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch36/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch37" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -772.624)
+
+[node name="Prop157" type="MeshInstance3D" parent="Decor/Torch37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop158" type="MeshInstance3D" parent="Decor/Torch37/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch37/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop159" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 15.9561, 0, 0, 0, 16, -14.4552, 4.9781, -790.624)
+mesh = SubResource("canyon")
+
+[node name="Prop160" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 12.7518, 0, 0, 0, 16, 14.3095, 3.3759, -790.624)
+mesh = SubResource("canyon")
+
+[node name="Prop161" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.0067, 0, 0, 0, 16, -14.3413, 3.5033, -808.624)
+mesh = SubResource("canyon")
+
+[node name="Prop162" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 14.3573, 0, 0, 0, 16, 15.6938, 4.1786, -808.624)
+mesh = SubResource("canyon")
+
+[node name="Torch38" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -808.624)
+
+[node name="Prop163" type="MeshInstance3D" parent="Decor/Torch38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop164" type="MeshInstance3D" parent="Decor/Torch38/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch38/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch39" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -808.624)
+
+[node name="Prop165" type="MeshInstance3D" parent="Decor/Torch39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop166" type="MeshInstance3D" parent="Decor/Torch39/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch39/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Prop167" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 14.1872, 0, 0, 0, 16, -14.2699, 4.0936, -826.624)
+mesh = SubResource("canyon")
+
+[node name="Prop168" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.8972, 0, 0, 0, 16, 15.7286, 3.9486, -826.624)
+mesh = SubResource("canyon")
+
+[node name="Prop169" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 10.9218, 0, 0, 0, 16, -13.712, 2.4609, -844.624)
+mesh = SubResource("canyon")
+
+[node name="Prop170" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(6, 0, 0, 0, 13.7147, 0, 0, 0, 16, 15.0611, 3.8573, -844.624)
+mesh = SubResource("canyon")
+
+[node name="Torch40" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -844.624)
+
+[node name="Prop171" type="MeshInstance3D" parent="Decor/Torch40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop172" type="MeshInstance3D" parent="Decor/Torch40/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch40/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch41" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -844.624)
+
+[node name="Prop173" type="MeshInstance3D" parent="Decor/Torch41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop174" type="MeshInstance3D" parent="Decor/Torch41/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch41/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Block136" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -859.866)
+
+[node name="Block137" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -855.702)
+
+[node name="Block138" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -851.538)
+
+[node name="Block139" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -859.866)
+
+[node name="Block140" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -855.702)
+
+[node name="Block141" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -851.538)
+
+[node name="Block142" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -859.866)
+
+[node name="Block143" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -855.702)
+
+[node name="Block144" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -851.538)
+
+[node name="Block145" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -864.03)
+
+[node name="Check6" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -855.702)
+
+[node name="Heart2" parent="Pickups" instance=ExtResource("o_heart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -859.866)
+
+[node name="Whip4" parent="Pickups" instance=ExtResource("o_whip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -864.03)
+
+[node name="Side3" type="Area3D" parent="Zones"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6, -942.482)
+script = ExtResource("9_side")
+size = Vector3(156.74, 26, 10)
+
+[node name="CameoReptile" parent="Enemies" instance=ExtResource("e_reptile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -868.112)
+
+[node name="CameoAgent" parent="Enemies" instance=ExtResource("e_redact")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -870.112)
+
+[node name="Boulder" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -865.112)
+script = ExtResource("s_boulder")
+path_length = 150.0
+meters_per_beat = 2.65
+trigger_offset = Vector3(6, 3, 0)
+victims = Array[NodePath]([NodePath("../../Enemies/CameoReptile"), NodePath("../../Enemies/CameoAgent")])
+
+[node name="Blade1" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6.6, -905.67)
+script = ExtResource("s_blade")
+side = 0
+
+[node name="Blade2" type="Node3D" parent="Rhythm"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 6.6, -957.72)
+script = ExtResource("s_blade")
+side = 1
+
+[node name="Volley1" type="Node3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, -936.9)
+script = ExtResource("s_volley")
+length = 14.0
+per_volley = 4
+
+[node name="Volley2" type="Node3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, -970.212)
+script = ExtResource("s_volley")
+length = 14.0
+per_volley = 4
+
+[node name="Volley3" type="Node3D" parent="Rhythm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, -999.36)
+script = ExtResource("s_volley")
+length = 14.0
+per_volley = 4
+
+[node name="Sign18" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -924.408)
+text = "Lame: rotolaci sotto (GIÙ)!"
+font_size = 26
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign19" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -876.112)
+text = "IL MASSO! CORRI A PIÙ NON POSSO! →"
+font_size = 36
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Block146" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -889.014)
+
+[node name="Block147" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -884.85)
+
+[node name="Block148" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -880.686)
+
+[node name="Block149" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -876.522)
+
+[node name="Block150" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -872.358)
+
+[node name="Block151" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -868.194)
+
+[node name="Block152" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -913.998)
+
+[node name="Block153" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -909.834)
+
+[node name="Block154" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -905.67)
+
+[node name="Block155" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -901.506)
+
+[node name="Block156" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -897.342)
+
+[node name="Block157" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -943.146)
+
+[node name="Block158" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -938.982)
+
+[node name="Block159" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -934.818)
+
+[node name="Block160" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -930.654)
+
+[node name="Block161" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -926.49)
+
+[node name="Block162" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -922.326)
+
+[node name="Block163" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -976.458)
+
+[node name="Block164" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -972.294)
+
+[node name="Block165" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -968.13)
+
+[node name="Block166" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -963.966)
+
+[node name="Block167" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -959.802)
+
+[node name="Block168" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -955.638)
+
+[node name="Block169" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -951.474)
+
+[node name="Block170" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -1009.77)
+
+[node name="Block171" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -1005.61)
+
+[node name="Block172" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -1001.44)
+
+[node name="Block173" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -997.278)
+
+[node name="Block174" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -993.114)
+
+[node name="Block175" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -988.95)
+
+[node name="Block176" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -984.786)
+
+[node name="Coin64" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -890.096)
+
+[node name="Coin65" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -893.178)
+
+[node name="Coin66" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -896.26)
+
+[node name="Coin67" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -915.08)
+
+[node name="Coin68" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -918.162)
+
+[node name="Coin69" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -921.244)
+
+[node name="Coin70" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -944.228)
+
+[node name="Coin71" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -947.31)
+
+[node name="Coin72" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -950.392)
+
+[node name="Coin73" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -977.54)
+
+[node name="Coin74" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -980.622)
+
+[node name="Coin75" parent="Coins" instance=ExtResource("o_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -983.704)
+
+[node name="Clock6" type="Area3D" parent="Pickups"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -966.048)
+script = ExtResource("s_clock")
+
+[node name="Prop175" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -872.112)
+mesh = SubResource("corridor_back")
+
+[node name="Prop176" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -884.604)
+mesh = SubResource("corridor_back")
+
+[node name="Prop177" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -897.096)
+mesh = SubResource("corridor_back")
+
+[node name="Prop178" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -909.588)
+mesh = SubResource("corridor_back")
+
+[node name="Prop179" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -922.08)
+mesh = SubResource("corridor_back")
+
+[node name="Prop180" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -934.572)
+mesh = SubResource("corridor_back")
+
+[node name="Prop181" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -947.064)
+mesh = SubResource("corridor_back")
+
+[node name="Prop182" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -959.556)
+mesh = SubResource("corridor_back")
+
+[node name="Prop183" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -972.048)
+mesh = SubResource("corridor_back")
+
+[node name="Prop184" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -984.54)
+mesh = SubResource("corridor_back")
+
+[node name="Prop185" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -997.032)
+mesh = SubResource("corridor_back")
+
+[node name="Prop186" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6, 0, 0, 0, 12, 0, 0, 0, 12.6, -5, 6, -1009.52)
+mesh = SubResource("corridor_back")
+
+[node name="Anchor9" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -1018.05)
+script = ExtResource("s_anchor")
+style = "trave"
+
+[node name="Sign20" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -1007.85)
+text = "Salta il burrone con la frusta!"
+font_size = 28
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Block177" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -1030.59)
+
+[node name="Block178" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -1026.43)
+
+[node name="Block179" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -1030.59)
+
+[node name="Block180" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -1026.43)
+
+[node name="Block181" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -1030.59)
+
+[node name="Block182" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -1026.43)
+
+[node name="Block183" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -1030.59)
+
+[node name="Block184" parent="Jungle" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -1026.43)
+
+[node name="Check7" parent="Obstacles" instance=ExtResource("o_check")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -1026.34)
+
+[node name="Whip5" parent="Pickups" instance=ExtResource("o_whip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1027.34)
+
+[node name="Anchor10" type="Node3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -1038.67)
+script = ExtResource("s_anchor")
+style = "ramo"
+
+[node name="Anchor11" type="Node3D" parent="Anchors"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 8.5, -1047.67)
+script = ExtResource("s_anchor")
+style = "ramo"
+
+[node name="Block185" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -1065.08)
+
+[node name="Block186" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -1060.92)
+
+[node name="Block187" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -1056.75)
+
+[node name="Block188" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -1065.08)
+
+[node name="Block189" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -1060.92)
+
+[node name="Block190" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -1056.75)
+
+[node name="Block191" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -1065.08)
+
+[node name="Block192" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -1060.92)
+
+[node name="Block193" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -1056.75)
+
+[node name="Block194" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -1065.08)
+
+[node name="Block195" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -1060.92)
+
+[node name="Block196" parent="Temple" instance=ExtResource("k_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -1056.75)
+
+[node name="Prop187" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -1062.67)
+mesh = SubResource("pedestal")
+
+[node name="Prop188" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1062.67)
+mesh = SubResource("idol")
+
+[node name="Goal" parent="." instance=ExtResource("o_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -1060.67)
+
+[node name="Sign21" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -1062.67)
+text = "L'IDOLO D'ORO"
+font_size = 60
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Sign22" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -1062.67)
+text = "(sì, era tutto un film)"
+font_size = 30
+outline_size = 14
+modulate = Color(1, 0.95, 0.8, 1)
+outline_modulate = Color(0.25, 0.12, 0.05, 1)
+pixel_size = 0.01
+billboard = 1
+
+[node name="Torch42" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -1057.67)
+
+[node name="Prop189" type="MeshInstance3D" parent="Decor/Torch42"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch42"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop190" type="MeshInstance3D" parent="Decor/Torch42/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch42/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch43" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -1057.67)
+
+[node name="Prop191" type="MeshInstance3D" parent="Decor/Torch43"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch43"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop192" type="MeshInstance3D" parent="Decor/Torch43/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch43/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch44" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -1065.67)
+
+[node name="Prop193" type="MeshInstance3D" parent="Decor/Torch44"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch44"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop194" type="MeshInstance3D" parent="Decor/Torch44/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch44/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Torch45" type="Node3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -1065.67)
+
+[node name="Prop195" type="MeshInstance3D" parent="Decor/Torch45"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("torch_pole")
+
+[node name="Flame" type="Node3D" parent="Decor/Torch45"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+script = ExtResource("s_pulse")
+amount = 0.45
+light = NodePath("Light")
+
+[node name="Prop196" type="MeshInstance3D" parent="Decor/Torch45/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torch45/Flame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.2
+omni_range = 6.0
+
+[node name="Deco10" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-1.6244, 0, -2.0301, 0, 2.6, 0, 2.0301, 0, -1.6244, -7, 0, -1025.34)
+
+[node name="Deco11" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.208, 0, -1.3728, 0, 2.6, 0, 1.3728, 0, -2.208, 7, 0, -1030.34)
+
+[node name="Deco12" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-0.7922, 0, 2.6469, 0, 2.7629, 0, -2.6469, 0, -0.7922, 11.2241, -1, -94.3412)
+
+[node name="Deco13" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(3.6831, 0, 1.1011, 0, 3.8442, 0, -1.1011, 0, 3.6831, -17.4642, -1, -96.4976)
+
+[node name="Deco14" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-1.4451, 0, -2.6287, 0, 2.9997, 0, 2.6287, 0, -1.4451, 19.8319, -1, -98.5738)
+
+[node name="Deco15" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-1.6843, 0, 2.3223, 0, 2.8688, 0, -2.3223, 0, -1.6843, -19.2762, -1, -102.317)
+
+[node name="Deco16" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-1.5953, 0, -3.6472, 0, 3.9808, 0, 3.6472, 0, -1.5953, 14.8407, -1, -104.641)
+
+[node name="Deco17" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(1.7056, 0, -3.2292, 0, 3.652, 0, 3.2292, 0, 1.7056, -18.7686, -1, -106.383)
+
+[node name="Deco18" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-0.3367, 0, 3.3609, 0, 3.3777, 0, -3.3609, 0, -0.3367, 16.9767, -1, -107.755)
+
+[node name="Deco19" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(2.441, 0, -2.4432, 0, 3.4537, 0, 2.4432, 0, 2.441, -12.8863, -1, -110.671)
+
+[node name="Deco20" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(2.7063, 0, 1.6943, 0, 3.1929, 0, -1.6943, 0, 2.7063, 11.6316, -1, -111.857)
+
+[node name="Deco21" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(1.1079, 0, 2.9955, 0, 3.1938, 0, -2.9955, 0, 1.1079, -14.242, -1, -115.689)
+
+[node name="Deco22" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-3.3054, 0, -0.1565, 0, 3.3091, 0, 0.1565, 0, -3.3054, 17.2556, -1, -116.501)
+
+[node name="Deco23" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-0.5226, 0, 3.044, 0, 3.0886, 0, -3.044, 0, -0.5226, -16.7555, -1, -119.673)
+
+[node name="Deco24" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-2.633, 0, -0.6726, 0, 2.7175, 0, 0.6726, 0, -2.633, 16.2847, -1, -120.588)
+
+[node name="Deco25" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-2.2633, 0, -1.7088, 0, 2.8359, 0, 1.7088, 0, -2.2633, -19.1979, -1, -123.866)
+
+[node name="Deco26" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-1.2537, 0, 3.4034, 0, 3.627, 0, -3.4034, 0, -1.2537, 16.3598, -1, -125.969)
+
+[node name="Deco27" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-2.2167, 0, 2.2452, 0, 3.1551, 0, -2.2452, 0, -2.2167, -11.6648, -1, -127.817)
+
+[node name="Deco28" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(0.6894, 0, -2.6453, 0, 2.7336, 0, 2.6453, 0, 0.6894, 12.5168, -1, -129.988)
+
+[node name="Deco29" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.3825, 0, 1.2777, 0, 2.7034, 0, -1.2777, 0, -2.3825, -16.1303, -1, -131.529)
+
+[node name="Deco30" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-3.1024, 0, -2.0642, 0, 3.7264, 0, 2.0642, 0, -3.1024, 19.2342, -1, -134.461)
+
+[node name="Deco31" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-3.369, 0, -0.4864, 0, 3.4039, 0, 0.4864, 0, -3.369, -18.6319, -1, -137.015)
+
+[node name="Deco32" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-3.1036, 0, -1.6622, 0, 3.5207, 0, 1.6622, 0, -3.1036, 18.8322, -1, -138.38)
+
+[node name="Deco33" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-2.5396, 0, -1.8735, 0, 3.1558, 0, 1.8735, 0, -2.5396, -18.7376, -1, -142.127)
+
+[node name="Deco34" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.0903, 0, 3.0591, 0, 3.7051, 0, -3.0591, 0, -2.0903, 12.0567, -1, -144.057)
+
+[node name="Deco35" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(2.3561, 0, -2.1874, 0, 3.2149, 0, 2.1874, 0, 2.3561, -11.7939, -1, -146.271)
+
+[node name="Deco36" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-0.5925, 0, -3.4026, 0, 3.4538, 0, 3.4026, 0, -0.5925, 17.3584, -1, -148.681)
+
+[node name="Deco37" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(1.4486, 0, -2.8455, 0, 3.193, 0, 2.8455, 0, 1.4486, -14.1841, -1, -149.028)
+
+[node name="Deco38" parent="Decor" instance=ExtResource("k_pine")]
+transform = Transform3D(-1.7286, 0, -2.1206, 0, 2.7358, 0, 2.1206, 0, -1.7286, 14.4942, -1, -151.289)
+
+[node name="Deco39" parent="Decor" instance=ExtResource("k_tree")]
+transform = Transform3D(-2.5839, 0, 1.2404, 0, 2.8662, 0, -1.2404, 0, -2.5839, -16.7605, -1, -155.317)

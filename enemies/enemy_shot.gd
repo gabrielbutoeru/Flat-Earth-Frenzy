@@ -100,8 +100,12 @@ func _hit_player() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or player._dying:
 		return
-	var center := player.global_position + Vector3.UP * 0.8
-	if center.distance_to(global_position) < radius + 0.5:
+	# Il corpo di Tim è un segmento verticale: da accucciato (o a palla) è più
+	# basso, quindi i colpi alti gli passano sopra.
+	var height: float = player._body_shape.height if player._body_shape else 1.5
+	var rel := global_position - player.global_position
+	var center := player.global_position + Vector3.UP * clampf(rel.y, 0.3, height - 0.1)
+	if center.distance_to(global_position) < radius + 0.4:
 		# Se lo sta ribattendo con la livella ci pensa il giocatore.
 		if player.weapon_covers(global_position):
 			return

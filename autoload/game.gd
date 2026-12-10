@@ -14,6 +14,11 @@ signal message(text: String, duration: float)
 signal item_lost(kind: String)
 ## Si è passati ai comandi touch (o tornati a tastiera/gamepad).
 signal touch_mode_changed(enabled: bool)
+## Tempo rimasto (secondi) e secondi appena aggiunti (orologi).
+signal time_changed(left: float)
+signal time_added(seconds: float)
+## Tempo scaduto: Tim perde tutti i cuori (lo ascolta il giocatore).
+signal time_up
 
 var coins := 0
 var total_coins := 0
@@ -24,6 +29,10 @@ var completed := false
 ## Livello successivo (lo imposta ogni livello all'avvio; vuoto = ultimo).
 var next_level := ""
 var max_health := 3
+## Tempo del livello: scorre solo mentre si gioca (non in pausa, non durante il
+## caricamento, non a livello finito). 0 = livello senza tempo.
+var time_left := 0.0
+var timed := false
 var health := 3
 ## Forza dell'aiuto all'atterraggio ("magnetismo"), per tutto il gioco.
 ## 0 = spento, 1 = normale. Si cambia in gioco col tasto M.
@@ -42,10 +51,14 @@ const LEVELS: Array[Dictionary] = [
 	{"path": "res://levels/level_06.tscn", "title": "Appesi al Firmamento"},
 	{"path": "res://levels/level_07.tscn", "title": "Il Cantiere della Verità"},
 	{"path": "res://levels/level_08.tscn", "title": "Il Grande Complotto"},
+	{"path": "res://levels/level_09.tscn", "title": "Il Lato Piatto della Luna"},
+	{"path": "res://levels/level_10.tscn", "title": "Ciak! Fuga dal Set"},
+	{"path": "res://levels/level_11.tscn", "title": "La Costa di Atlantide"},
 ]
 ## Mondi: gruppi di livelli (indici in LEVELS). Un mondo si apre quando il
 ## mondo precedente è finito E si hanno abbastanza stelle in tutto il gioco.
-## Un mondo senza livelli è "prossimamente".
+## Un mondo senza livelli è "prossimamente". "night": cielo nero stellato nella mappa.
+## "underwater": il disco è in fondo al mare (bolle, coralli, luce verde-acqua).
 const WORLDS: Array[Dictionary] = [
 	{"title": "La Terra Piatta", "stars_needed": 0, "levels": [0, 1],
 		"land": Color(0.36, 0.7, 0.32), "sea": Color(0.25, 0.55, 0.85)},
@@ -53,6 +66,10 @@ const WORLDS: Array[Dictionary] = [
 		"land": Color(0.92, 0.96, 1.0), "sea": Color(0.45, 0.7, 0.95)},
 	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4, 5, 6, 7],
 		"land": Color(0.85, 0.62, 0.35), "sea": Color(0.2, 0.25, 0.5)},
+	{"title": "La Luna", "stars_needed": 16, "levels": [8, 9],
+		"land": Color(0.74, 0.74, 0.77), "sea": Color(0.4, 0.4, 0.46), "night": true},
+	{"title": "Il Mare di Atlantide", "stars_needed": 22, "levels": [10],
+		"land": Color(0.98, 0.88, 0.62), "sea": Color(0.12, 0.62, 0.78)},
 ]
 const SAVE_PATH := "user://progress.cfg"
 ## Progressi salvati, per percorso del livello:
@@ -72,9 +89,27 @@ var just_unlocked_world := -1
 var unlock_all := false
 const SETTINGS_PATH := "user://settings.cfg"
 
+## Musiche (assets/audio/music): una per i livelli e una per la mappa.
+const MUSIC_LEVEL := preload("res://assets/audio/music/Level-RetroBeat.ogg")
+const MUSIC_MENU := preload("res://assets/audio/music/Menu-RetroMystic.ogg")
+## Volume della musica (dB): più bassa degli effetti.
+const MUSIC_VOLUME_DB := -12.0
+var _music: AudioStreamPlayer
+
+## Ritmo: battiti al minuto e istante (s) del primo battere della musica del
+## livello. Gli oggetti "a tempo" chiedono rhythm_seconds()/rhythm_beat():
+## finché quella musica suona si segue la canzone, altrimenti un orologio
+## interno con lo stesso tempo (così si muovono comunque).
+var rhythm_bpm := 120.0
+var rhythm_offset := 0.0
+var rhythm_stream: AudioStream = null
+var _rhythm_free := 0.0
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Ogni pulsante dell'interfaccia fa "clic".
+	get_tree().node_added.connect(_on_node_added)
 	_setup_input()
 	_load_progress()
 	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") \
@@ -88,6 +123,107 @@ func _ready() -> void:
 	# all'avvio si parte sempre nella pagina.
 	if not OS.has_feature("web") and bool(settings.get_value("video", "schermo_intero", false)):
 		set_fullscreen(true)
+
+
+# --- Tempo del livello ------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	_rhythm_free += delta
+	if not timed or completed or time_left <= 0.0:
+		return
+	if _loading and _loading.visible:
+		return
+	var before := time_left
+	time_left = maxf(time_left - delta, 0.0)
+	if int(ceil(before)) != int(ceil(time_left)):
+		time_changed.emit(time_left)
+		# Ultimi 10 secondi: tic-tac.
+		if time_left <= 10.0 and time_left > 0.0:
+			Sfx.play(Sfx.tone(1800.0 if int(ceil(time_left)) % 2 == 0 else 1400.0, 0.05, 0.0, 0.3), -8.0)
+	if time_left <= 0.0:
+		time_up.emit()
+
+
+## Orologio raccolto: più tempo.
+func add_time(seconds: float) -> void:
+	if not timed:
+		return
+	time_left += seconds
+	time_changed.emit(time_left)
+	time_added.emit(seconds)
+
+
+# --- Ritmo -------------------------------------------------------------------------
+
+## Imposta il ritmo della musica del livello.
+func set_rhythm(stream: AudioStream, bpm: float, offset: float) -> void:
+	rhythm_stream = stream
+	rhythm_bpm = bpm
+	rhythm_offset = offset
+	_rhythm_free = 0.0
+
+
+## Secondi sulla griglia del ritmo (0 = un battere). Segue la canzone se sta
+## suonando, compensando il ritardo dell'audio.
+func rhythm_seconds() -> float:
+	if _music and _music.playing and rhythm_stream and _music.stream == rhythm_stream:
+		var t := _music.get_playback_position() + AudioServer.get_time_since_last_mix() 			- AudioServer.get_output_latency()
+		return t - rhythm_offset
+	return _rhythm_free
+
+
+func beat_length() -> float:
+	return 60.0 / rhythm_bpm
+
+
+## Battiti dall'inizio (con la parte decimale).
+func rhythm_beat() -> float:
+	return rhythm_seconds() / beat_length()
+
+
+## Vero se sta suonando la musica del ritmo (non l'orologio interno).
+func rhythm_live() -> bool:
+	return _music != null and _music.playing and rhythm_stream != null and _music.stream == rhythm_stream
+
+
+# --- Audio ----------------------------------------------------------------------
+
+## Fa partire una musica (in loop). Se sta già suonando la stessa, continua
+## senza ricominciare: riavviando un livello la musica non si interrompe.
+func play_music(stream: AudioStream) -> void:
+	if _music == null:
+		_music = AudioStreamPlayer.new()
+		_music.bus = &"Master"
+		_music.volume_db = MUSIC_VOLUME_DB
+		_music.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_music)
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	if _music.stream == stream and _music.playing:
+		return
+	_music.stream = stream
+	_music.play()
+
+
+## Fa ripartire la musica dall'inizio (anche se è la stessa).
+func restart_music(stream: AudioStream) -> void:
+	stop_music()
+	play_music(stream)
+
+
+func stop_music() -> void:
+	if _music:
+		_music.stop()
+
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and not node.has_meta("click_sfx"):
+		node.set_meta("click_sfx", true)
+		(node as BaseButton).pressed.connect(func() -> void: Sfx.play(Sfx.CLICK, -6.0))
 
 
 # --- Schermo intero -------------------------------------------------------------
@@ -151,7 +287,10 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-func start_level(coin_count: int, star_count := 0) -> void:
+func start_level(coin_count: int, star_count := 0, time_limit := 0.0) -> void:
+	timed = time_limit > 0.0
+	time_left = time_limit
+	time_changed.emit(time_left)
 	coins = 0
 	total_coins = coin_count
 	stars = 0
@@ -180,11 +319,15 @@ func player_died() -> void:
 
 
 func collect_coin() -> void:
+	Sfx.play(Sfx.COIN, -6.0, randf_range(0.97, 1.05))
 	coins += 1
 	coins_changed.emit(coins, total_coins)
 
 
 func collect_star() -> void:
+	# Due monete in salita: suono più "importante".
+	Sfx.play(Sfx.COIN, -2.0, 0.8)
+	get_tree().create_timer(0.13).timeout.connect(func() -> void: Sfx.play(Sfx.COIN, -2.0, 1.2))
 	stars += 1
 	stars_changed.emit(stars, total_stars)
 

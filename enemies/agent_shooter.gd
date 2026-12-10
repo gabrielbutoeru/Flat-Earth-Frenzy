@@ -446,6 +446,7 @@ func _refresh_preview() -> void:
 
 func _defeat() -> void:
 	_dead = true
+	Sfx.play_at(self, Sfx.ENEMY_DEFEAT, 30.0, randf_range(0.95, 1.08))
 	hurtbox.active = false
 	collision_layer = 0
 	pistol.visible = false

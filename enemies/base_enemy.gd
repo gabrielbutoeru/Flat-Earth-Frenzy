@@ -146,6 +146,7 @@ func _on_stomped(_player: Player) -> void:
 
 
 func _defeat() -> void:
+	Sfx.play_at(self, Sfx.ENEMY_DEFEAT, 30.0, randf_range(0.95, 1.08))
 	_dead = true
 	collision_layer = 0
 	if hurtbox:

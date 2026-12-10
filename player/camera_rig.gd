@@ -44,6 +44,10 @@ var _side: SideScrollZone = null
 var _side_y := 0.0
 var _base_fov := 65.0
 var _base_arm_mask := 1
+## Uscendo da una sezione 2D la camera si rimette per un attimo alle spalle
+## di Tim, nella direzione in cui stava correndo (finché non la si gira a mano).
+var _recenter_t := 0.0
+var _recenter_yaw := 0.0
 
 
 func _ready() -> void:
@@ -77,6 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw -= event.relative.x * mouse_sensitivity
 		_pitch -= event.relative.y * mouse_sensitivity
 		_manual_t = 0.0
+		_recenter_t = 0.0
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed \
@@ -91,6 +96,7 @@ func touch_look(relative: Vector2) -> void:
 	_yaw -= relative.x * touch_sensitivity
 	_pitch -= relative.y * touch_sensitivity
 	_manual_t = 0.0
+	_recenter_t = 0.0
 
 
 ## Le CameraZone si registrano qui quando il giocatore ci entra/esce.
@@ -116,6 +122,10 @@ func exit_side_zone(zone: SideScrollZone) -> void:
 	_side = null
 	_arm.collision_mask = _base_arm_mask
 	_manual_t = 0.0  # la camera guidata riparte con calma
+	var v: Vector3 = target.get("velocity") if target.get("velocity") != null else Vector3.ZERO
+	if Vector2(v.x, v.z).length() > 1.0:
+		_recenter_yaw = atan2(-v.x, -v.z)
+		_recenter_t = 1.5
 
 
 func is_guided() -> bool:
@@ -126,6 +136,10 @@ func _process(delta: float) -> void:
 	if _side:
 		_side_process(delta)
 		return
+	var runner: Node3D = target.get("_runner")
+	if runner:
+		_runner_process(delta, runner)
+		return
 	_camera.fov = lerpf(_camera.fov, _base_fov, 1.0 - exp(-4.0 * delta))
 	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	if look != Vector2.ZERO:
@@ -133,6 +147,11 @@ func _process(delta: float) -> void:
 	_manual_t += delta
 	_yaw -= look.x * stick_sensitivity * delta
 	_pitch -= look.y * stick_sensitivity * delta
+	if look != Vector2.ZERO:
+		_recenter_t = 0.0
+	if _recenter_t > 0.0:
+		_recenter_t -= delta
+		_yaw = lerp_angle(_yaw, _recenter_yaw, 1.0 - exp(-4.0 * delta))
 
 	var distance := _base_distance
 	if is_guided():
@@ -188,4 +207,21 @@ func _side_process(delta: float) -> void:
 	# Il centro sta sempre sul piano di gioco, anche mentre Tim ci rientra.
 	goal -= _side.normal() * _side.depth_of(goal)
 	global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
+	rotation = Vector3(_pitch, _yaw, 0.0)
+
+
+## Corsa sui binari: camera fissa alle spalle del carrello, un po' alta,
+## centrata sul binario centrale (si vedono bene tutti e tre).
+func _runner_process(delta: float, runner: Node3D) -> void:
+	var k := 1.0 - exp(-6.0 * delta)
+	_yaw = lerp_angle(_yaw, runner.global_rotation.y, k)
+	_pitch = lerpf(_pitch, deg_to_rad(-16.0), k)
+	_arm.spring_length = lerpf(_arm.spring_length, 8.5, k)
+	_camera.fov = lerpf(_camera.fov, 72.0, k)
+	var feet := target.get_global_transform_interpolated().origin
+	var local := runner.global_transform.affine_inverse() * feet
+	local.x *= 0.35
+	local.y = maxf(local.y, 0.0) * 0.5
+	var goal := runner.global_transform * local + Vector3.UP * 2.2
+	global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * 1.5 * delta))
 	rotation = Vector3(_pitch, _yaw, 0.0)

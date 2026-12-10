@@ -4,12 +4,13 @@ extends Area3D
 ##   palle di fuoco);
 ## - "foil_hat": il cappello di stagnola, che para un colpo;
 ## - "astro_suit": la Tuta Astro, che protegge dalle scie chimiche;
-## - "magnet_boots": gli Scarponi Magnetici (presa sul ghiaccio, schianto sismico).
-##   Per questi due il modello lo crea lo script (PowerUpModels).
+## - "magnet_boots": gli Scarponi Magnetici (presa sul ghiaccio, schianto sismico);
+## - "whip": Cappello e Frusta (ci si aggancia agli anelli d'oro e si oscilla).
+##   Per questi tre il modello lo crea lo script (PowerUpModels).
 ## Quando il giocatore perde l'oggetto (colpito da un nemico) il power-up
 ## ricompare qui dopo qualche istante.
 
-@export_enum("weapon", "foil_hat", "astro_suit", "magnet_boots") var kind := "weapon"
+@export_enum("weapon", "foil_hat", "astro_suit", "magnet_boots", "whip") var kind := "weapon"
 ## Secondi prima di ricomparire dopo che il giocatore ha perso l'oggetto.
 @export var respawn_delay := 1.5
 
@@ -39,6 +40,8 @@ func _ready() -> void:
 			var boots := PowerUpModels.magnet_boots_pair()
 			boots.position.y = -0.1
 			tilt.add_child(boots)
+		elif kind == "whip":
+			tilt.add_child(PowerUpModels.explorer_kit())
 	_glow_energy = glow.light_energy
 	body_entered.connect(_on_body_entered)
 	Game.item_lost.connect(_on_item_lost)
@@ -68,6 +71,13 @@ func _on_body_entered(body: Node3D) -> void:
 			return
 		player.equip_astro_suit()
 		Game.show_message("TUTA ASTRO!\nLe scie chimiche non ti fanno niente")
+	elif kind == "whip":
+		if player.has_whip:
+			return
+		player.equip_whip()
+		Game.show_message("CAPPELLO E FRUSTA!
+" + ("Premi COLPO vicino agli anelli d'oro" if Game.touch_mode
+			else "F / click vicino agli anelli d'oro per agganciarti"))
 	elif kind == "magnet_boots":
 		if player.has_magnet_boots:
 			return

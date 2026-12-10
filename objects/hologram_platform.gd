@@ -17,6 +17,9 @@ extends BasePlatform
 @export var warn_time := 0.5
 @export_range(0.0, 1.0, 0.01) var phase := 0.0
 @export var color := Color(0.3, 0.95, 1.0)
+## A tempo di musica: i tempi (in secondi) si contano sulla griglia del
+## ritmo del livello (es. 1,3636 = una battuta a 176 BPM).
+@export var beat_sync := false
 
 const SHADER := """
 shader_type spatial;
@@ -104,7 +107,10 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	var period := solid_time + ghost_time
-	_t += delta
+	if beat_sync:
+		_t = Game.rhythm_seconds()
+	else:
+		_t += delta
 	var t := fmod(_t + phase * period, period)
 	var now_solid := t < solid_time
 	var to_change := (solid_time - t) if now_solid else (period - t)

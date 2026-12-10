@@ -61,3 +61,49 @@ static func magnet_boots_pair() -> Node3D:
 		b.scale = Vector3.ONE * 2.0
 		root.add_child(b)
 	return root
+
+
+## Cappello da esploratore (fedora marrone con la fascia scura). Il centro
+## della tesa è all'origine.
+static func explorer_hat() -> Node3D:
+	var root := Node3D.new()
+	root.name = "ExplorerHat"
+	var felt := BaseEnemy.mat(Color(0.52, 0.36, 0.2), 0.85)
+	var band := BaseEnemy.mat(Color(0.2, 0.12, 0.08), 0.7)
+	var brim := BaseEnemy.part(root, "cyl", Vector3(0.44, 0.035, 0.44), felt, Vector3.ZERO)
+	(brim.mesh as CylinderMesh).radial_segments = 20
+	BaseEnemy.part(root, "cyl", Vector3(0.27, 0.1, 0.275), band, Vector3(0, 0.06, 0))
+	var crown := BaseEnemy.part(root, "cyl", Vector3(0.265, 0.2, 0.22), felt, Vector3(0, 0.2, 0))
+	(crown.mesh as CylinderMesh).radial_segments = 16
+	# Piega in cima alla cupola.
+	BaseEnemy.part(root, "box", Vector3(0.06, 0.05, 0.3), band, Vector3(0, 0.31, 0))
+	return root
+
+
+## Frusta arrotolata (anelli di cuoio e manico), da appendere al fianco.
+static func whip_coil() -> Node3D:
+	var root := Node3D.new()
+	root.name = "WhipCoil"
+	var leather := BaseEnemy.mat(Color(0.4, 0.24, 0.12), 0.75)
+	var handle := BaseEnemy.mat(Color(0.25, 0.15, 0.08), 0.6)
+	for i in 3:
+		var ring := BaseEnemy.part(root, "torus", Vector3(0.13, 0.17, 0), leather,
+			Vector3(0, 0, 0.025 * i), Vector3(90, 0, 0))
+		ring.scale = Vector3(1.0 - i * 0.06, 1.0, 1.0 - i * 0.06)
+	BaseEnemy.part(root, "cyl", Vector3(0.035, 0.26, 0.03), handle, Vector3(0.12, -0.16, 0.02), Vector3(0, 0, 30))
+	return root
+
+
+## Cappello + frusta insieme (per l'oggetto da raccogliere).
+static func explorer_kit() -> Node3D:
+	var root := Node3D.new()
+	var hat := explorer_hat()
+	hat.scale = Vector3.ONE * 1.6
+	hat.position = Vector3(0, 0.15, 0)
+	hat.rotation_degrees = Vector3(-12, 0, 8)
+	root.add_child(hat)
+	var coil := whip_coil()
+	coil.scale = Vector3.ONE * 1.7
+	coil.position = Vector3(0.1, -0.25, 0.05)
+	root.add_child(coil)
+	return root

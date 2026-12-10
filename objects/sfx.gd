@@ -1,9 +1,34 @@
 class_name Sfx
 extends RefCounted
-## Piccoli suoni sintetizzati al volo (bip, sibili, scoppi): niente file audio.
-## I suoni generati vengono tenuti in memoria e riusati.
+## Suoni del gioco: gli effetti principali vengono dai file in
+## assets/audio/sfx; gli altri sono piccoli suoni sintetizzati al volo (bip,
+## sibili, scoppi), tenuti in memoria e riusati.
+
+const JUMP := preload("res://assets/audio/sfx/jump-jump4.ogg")
+const COIN := preload("res://assets/audio/sfx/coin-coin3.ogg")
+const ENEMY_DEFEAT := preload("res://assets/audio/sfx/enemy-lose4.ogg")
+const SQUASH := preload("res://assets/audio/sfx/squash-jump2.ogg")
+const FALL := preload("res://assets/audio/sfx/fall-gameover2.ogg")
+const CLICK := preload("res://assets/audio/sfx/button-maximize_007.ogg")
 
 static var _cache := {}
+
+
+## Suona uno stream non posizionale (si sente uguale ovunque): per i suoni di
+## Tim, delle raccolte e dell'interfaccia. Continua anche col gioco in pausa.
+static func play(stream: AudioStream, volume_db := 0.0, pitch := 1.0) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.pitch_scale = pitch
+	player.bus = &"Master"
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	tree.root.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
 
 
 ## Bip: onda quadra morbida. "sweep" sposta la frequenza verso la fine (Hz).

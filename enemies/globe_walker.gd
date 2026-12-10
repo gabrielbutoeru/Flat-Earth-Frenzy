@@ -202,6 +202,7 @@ func hit_by_weapon(from: Vector3) -> void:
 	if _dead:
 		return
 	_dead = true
+	Sfx.play_at(self, Sfx.ENEMY_DEFEAT, 30.0, randf_range(0.95, 1.08))
 	hurtbox.active = false
 	collision_layer = 0
 	var away := global_position - from
@@ -217,6 +218,7 @@ func hit_by_weapon(from: Vector3) -> void:
 
 func _on_stomped(_player: Player) -> void:
 	_dead = true
+	Sfx.play_at(self, Sfx.ENEMY_DEFEAT, 30.0, randf_range(0.95, 1.08))
 	collision_layer = 0
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.tween_property(model, "scale", Vector3(1.5, 0.2, 1.5), 0.08)

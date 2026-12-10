@@ -205,6 +205,7 @@ func hit_by_weapon(_from: Vector3) -> void:
 
 func _on_stomped(_player: Player) -> void:
 	_dead = true
+	Sfx.play_at(self, Sfx.ENEMY_DEFEAT, 30.0, randf_range(0.95, 1.08))
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.tween_property(model, "scale", Vector3(1.4, 0.3, 1.4), 0.08)
 	tw.tween_property(model, "position:y", model.position.y - 0.6, 0.4)

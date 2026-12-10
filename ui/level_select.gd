@@ -1,7 +1,7 @@
 extends Control
 ## Mappa dei mondi: la schermata iniziale del gioco.
-## Ogni mondo (Game.WORLDS) è una Terra piatta con i suoi livelli lungo un
-## sentiero. I mondi si aprono finendo il precedente e raccogliendo stelle;
+## Ogni mondo (Game.WORLDS) è una Terra piatta in 3D (WorldMap3D, in una
+## SubViewport dietro all'interfaccia) con i suoi livelli lungo un sentiero. I mondi si aprono finendo il precedente e raccogliendo stelle;
 ## dentro un mondo i livelli si aprono in ordine.
 ## Comandi: frecce/WASD/levetta per scegliere (oltre l'ultimo livello si passa
 ## al mondo dopo), Invio/Spazio/(A) per giocare. Col touch: tocca un livello
@@ -15,7 +15,6 @@ const NODE_RADIUS := 42.0
 var _world := 0
 var _selected := 0  # indice nel mondo corrente
 var _time := 0.0
-var _pop := 0.0  # piccolo salto di Tim quando cambia selezione
 
 var _title: Label
 var _stars_label: Label
@@ -27,13 +26,19 @@ var _play: Button
 var _prev: Button
 var _next: Button
 var _toast: Label
+var _lock_label: Label
+var _map: WorldMap3D
+var _shown_world := -1
+var _spin := 0.0
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Game.play_music(Game.MUSIC_MENU)
 	get_tree().paused = false
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Game.hide_loading()
+	_build_map()
 	_build_ui()
 	_pick_start()
 	if Game.just_unlocked_world >= 0:
@@ -70,11 +75,25 @@ func _process(delta: float) -> void:
 	var fs_text := "Esci da schermo intero" if Game.is_fullscreen() else "Schermo intero"
 	if _fullscreen.text != fs_text:
 		_fullscreen.text = fs_text
-	_pop = maxf(_pop - delta * 3.0, 0.0)
-	queue_redraw()
 
 
 # --- Interfaccia ------------------------------------------------------------------
+
+## La mappa 3D riempie lo schermo, sotto a tutti i pulsanti.
+func _build_map() -> void:
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(box)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_2X
+	vp.handle_input_locally = false
+	box.add_child(vp)
+	_map = WorldMap3D.new()
+	vp.add_child(_map)
+
 
 func _build_ui() -> void:
 	_title = _label("", 40, Color.WHITE)
@@ -172,6 +191,13 @@ func _build_ui() -> void:
 	_play.pressed.connect(_play_selected)
 	row.add_child(_play)
 
+	_lock_label = _label("", 34, Color.WHITE)
+	_lock_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_lock_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_lock_label.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_lock_label.offset_top = 90
+	add_child(_lock_label)
+
 	_toast = _label("", 54, GOLD)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -195,6 +221,13 @@ func _refresh() -> void:
 	_prev.disabled = _world == 0
 	_next.disabled = _world == Game.WORLDS.size() - 1
 	var reason := Game.world_lock_reason(_world)
+	if _shown_world != _world:
+		_map.show_world(_world, reason == "", _spin)
+		_shown_world = _world
+		_spin = 0.0
+	_lock_label.text = reason
+	if reason == "":
+		_map.select(_selected)
 	if reason != "":
 		_info_title.text = "Mondo chiuso"
 		_info_stats.text = reason
@@ -242,14 +275,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	var positions := _node_positions()
+	var positions := _map.level_screen_positions()
 	for i in positions.size():
-		if event.position.distance_to(positions[i]) <= NODE_RADIUS * 1.4:
+		if event.position.distance_to(positions[i]) <= NODE_RADIUS * 1.6:
 			if i == _selected:
 				_play_selected()
 			else:
 				_selected = i
-				_pop = 1.0
 				_refresh()
 			return
 
@@ -263,11 +295,11 @@ func _move(step: int) -> void:
 		if w < 0 or w >= Game.WORLDS.size():
 			return
 		_world = w
+		_spin = -0.9 * step
 		var n: int = Game.WORLDS[w].levels.size()
 		_selected = 0 if step > 0 else maxi(n - 1, 0)
 	else:
 		_selected = target
-	_pop = 1.0
 	_refresh()
 
 
@@ -275,9 +307,9 @@ func _change_world(step: int) -> void:
 	var w := clampi(_world + step, 0, Game.WORLDS.size() - 1)
 	if w == _world:
 		return
+	_spin = -0.9 * step
 	_world = w
 	_selected = 0
-	_pop = 1.0
 	_refresh()
 
 
@@ -285,137 +317,6 @@ func _play_selected() -> void:
 	if _play.disabled or Game.WORLDS[_world].levels.is_empty():
 		return
 	Game.change_scene(Game.LEVELS[_level_index()].path)
-
-
-# --- Disegno --------------------------------------------------------------------------
-
-## Posizioni dei livelli sulla mappa: un sentiero a zig-zag da sinistra a destra.
-func _node_positions() -> Array[Vector2]:
-	var s := size
-	var levels: Array = Game.WORLDS[_world].levels
-	var res: Array[Vector2] = []
-	var n := levels.size()
-	for i in n:
-		var t := (i + 0.5) / n
-		var x := lerpf(s.x * 0.2, s.x * 0.8, t) if n > 1 else s.x * 0.5
-		var y := s.y * (0.44 if i % 2 == 0 else 0.6)
-		res.append(Vector2(x, y))
-	return res
-
-
-func _draw() -> void:
-	var s := size
-	var w: Dictionary = Game.WORLDS[_world]
-	var unlocked := Game.is_world_unlocked(_world)
-	# Cielo
-	var sky := Gradient.new()
-	sky.set_color(0, Color(0.36, 0.62, 0.95))
-	sky.set_color(1, Color(0.8, 0.9, 1.0))
-	for i in 24:
-		draw_rect(Rect2(0, s.y * i / 24.0, s.x, s.y / 24.0 + 1), sky.sample(i / 23.0))
-	# La Terra piatta del mondo: bordo di ghiaccio, mare, terra.
-	var c := Vector2(s.x * 0.5, s.y * 0.53)
-	var rx := s.x * 0.44
-	var ry := s.y * 0.3
-	var dim := 1.0 if unlocked else 0.55
-	_ellipse(c + Vector2(0, 18), rx * 1.01, ry * 1.06, Color(0.35, 0.25, 0.18).darkened(1.0 - dim))
-	_ellipse(c, rx, ry, Color(0.95, 0.97, 1.0).darkened(0.3 * (1.0 - dim)))
-	_ellipse(c, rx * 0.95, ry * 0.9, Color(w.sea).darkened(0.4 * (1.0 - dim)))
-	var land: Color = Color(w.land).darkened(0.4 * (1.0 - dim))
-	_ellipse(c, rx * 0.78, ry * 0.68, land)
-	for k in 6:
-		var a := TAU * k / 6.0 + 0.4
-		_ellipse(c + Vector2(cos(a) * rx * 0.7, sin(a) * ry * 0.62), rx * 0.13, ry * 0.15, land)
-
-	var font := ThemeDB.fallback_font
-	if not unlocked:
-		_draw_lock(c, 1.6)
-		var reason := Game.world_lock_reason(_world)
-		var tw := font.get_string_size(reason, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		draw_string_outline(font, c + Vector2(-tw * 0.5, 100), reason, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 10, INK)
-		draw_string(font, c + Vector2(-tw * 0.5, 100), reason, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
-		return
-
-	var positions := _node_positions()
-	var levels: Array = w.levels
-	# Sentiero tratteggiato tra i livelli.
-	for i in positions.size() - 1:
-		var a := positions[i]
-		var b := positions[i + 1]
-		var steps := int(a.distance_to(b) / 22.0)
-		for k in range(1, steps):
-			var p := a.lerp(b, float(k) / steps)
-			var open := Game.is_level_unlocked(levels[i + 1])
-			draw_circle(p, 5.0, Color(1, 1, 1, 0.9) if open else Color(1, 1, 1, 0.35))
-	# Livelli
-	for i in positions.size():
-		var index: int = levels[i]
-		var p := positions[i]
-		var open := Game.is_level_unlocked(index)
-		var done := Game.is_level_done(index)
-		var col := GOLD if done else (Color.WHITE if open else LOCKED)
-		var r := NODE_RADIUS * (1.12 if i == _selected else 1.0)
-		draw_circle(p + Vector2(0, 6), r, Color(0, 0, 0, 0.2))
-		draw_circle(p, r, col)
-		draw_arc(p, r, 0, TAU, 40, INK, 4.0, true)
-		if open:
-			var text := str(i + 1)
-			var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-			draw_string(font, p + Vector2(-tw * 0.5, 12), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, INK)
-		else:
-			_draw_lock(p, 0.6)
-		# Stelle del livello sotto il cerchio.
-		var prog := Game.level_progress(Game.LEVELS[index].path)
-		var total := int(prog.get("total_stars", 3))
-		var got := int(prog.get("stars", 0))
-		for k in total:
-			var sp := p + Vector2((k - (total - 1) * 0.5) * 26.0, r + 20)
-			_draw_star(sp, 11.0, GOLD if k < got else Color(1, 1, 1, 0.45))
-	# Tim sopra il livello scelto, che saltella.
-	if _selected < positions.size():
-		var bounce := absf(sin(_time * 3.0)) * 8.0 + _pop * 22.0
-		_draw_tim(positions[_selected] + Vector2(0, -NODE_RADIUS - 46 - bounce))
-
-
-func _ellipse(center: Vector2, rx: float, ry: float, color: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 48:
-		var a := TAU * i / 48.0
-		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, color)
-
-
-func _draw_star(center: Vector2, radius: float, color: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 10:
-		var a := -PI / 2 + TAU * i / 10.0
-		var r := radius if i % 2 == 0 else radius * 0.45
-		pts.append(center + Vector2(cos(a), sin(a)) * r)
-	draw_colored_polygon(pts, color)
-	pts.append(pts[0])
-	draw_polyline(pts, Color(INK, 0.6), 1.5, true)
-
-
-func _draw_lock(center: Vector2, k: float) -> void:
-	draw_arc(center + Vector2(0, -10) * k, 14.0 * k, PI, TAU, 16, INK, 6.0 * k, true)
-	draw_rect(Rect2(center + Vector2(-20, -10) * k, Vector2(40, 32) * k), INK)
-	draw_circle(center + Vector2(0, 4) * k, 4.0 * k, LOCKED)
-
-
-## Testa di Tim: pelato, baffoni e cappello di stagnola.
-func _draw_tim(p: Vector2) -> void:
-	draw_circle(p + Vector2(0, 30), 14, Color(0, 0, 0, 0.15))
-	draw_circle(p, 26, Color(0.96, 0.75, 0.6))
-	draw_arc(p, 26, 0, TAU, 32, INK, 3.0, true)
-	draw_circle(p + Vector2(-9, -4), 3.5, INK)
-	draw_circle(p + Vector2(9, -4), 3.5, INK)
-	var stache := PackedVector2Array([p + Vector2(-17, 9), p + Vector2(0, 3), p + Vector2(17, 9),
-		p + Vector2(10, 14), p + Vector2(0, 9), p + Vector2(-10, 14)])
-	draw_colored_polygon(stache, Color(0.25, 0.17, 0.12))
-	var hat := PackedVector2Array([p + Vector2(-22, -16), p + Vector2(22, -16), p + Vector2(0, -50)])
-	draw_colored_polygon(hat, Color(0.82, 0.85, 0.9))
-	hat.append(hat[0])
-	draw_polyline(hat, INK, 3.0, true)
 
 
 # --- Utilità ------------------------------------------------------------------------

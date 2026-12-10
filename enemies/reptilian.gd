@@ -1,40 +1,59 @@
 @tool
 class_name Reptilian
 extends BaseEnemy
-## Rettiliano Infiltrato: un impiegato in giacca e cravatta dall'aria innocua
-## (con la valigetta). Solo le pupille verticali che lampeggiano e la punta di
-## una coda verde che spunta da dietro lo tradiscono.
-## Resta fermo fingendosi un passante; quando Tim arriva entro "reveal_radius"
-## sibila, diventa verde, tira fuori artigli e coda e scatta in avanti.
-## Si sconfigge con la livella appena si rivela (mentre sibila) o quando
-## riprende fiato dopo lo scatto; durante lo scatto la livella non basta.
+## Rettiliano Infiltrato: di base è uno scienziato in camice dall'aria
+## innocua (modello "scientist"). Solo un lampo verde che ogni tanto gli passa
+## addosso lo tradisce.
+## Quando Tim arriva entro "reveal_radius" si alza un vortice verde: lo
+## scienziato gira su se stesso, si "stringe" e al culmine diventa il
+## rettiliano (modello "reptilian"), che poi carica comunque: anche se Tim
+## nel frattempo è uscito dal raggio, scatta verso l'ultimo punto in cui l'ha
+## visto dentro il raggio.
+## Si sconfigge con la livella mentre si trasforma o quando riprende fiato
+## dopo lo scatto; durante lo scatto la livella non basta.
 ## Saltargli in testa funziona sempre.
+## Dopo ogni carica riprende fiato: se Tim è ancora nel raggio ricarica,
+## altrimenti torna scienziato con un altro vortice e se ne torna al suo posto.
 
 enum State { TRAVESTITO, RIVELA, SCATTO, FIATONE, TORNA }
 
-@export var reveal_radius := 4.0
-## Durata del sibilo (finestra in cui la livella lo sconfigge).
-@export var reveal_time := 0.6
+const SCIENTIST := preload("res://assets/reptilian/scientist.fbx")
+const REPTILE := preload("res://assets/reptilian/reptilian.fbx")
+const MODEL_SCALE := 1.85
+const VORTEX_GREEN := Color(0.35, 1.0, 0.3)
+
+@export var reveal_radius := 7.0
+## Durata della trasformazione (finestra in cui la livella lo sconfigge).
+@export var reveal_time := 0.9
 @export var dash_speed := 13.0
-@export var dash_time := 0.5
+## Durata massima di una carica (si ferma prima se arriva al bersaglio).
+@export var dash_time := 0.9
 ## Secondi senza fiato dopo lo scatto (di nuovo vulnerabile).
 @export var recover_time := 1.1
 @export var walk_speed := 2.0
-
-const SKIN := Color(1.0, 0.82, 0.68)
-const SCALES := Color(0.35, 0.72, 0.3)
+## Oltre reveal_radius + questo margine Tim è "fuori portata": torna umano.
+@export var leave_margin := 0.75
 
 var _home := Vector3.ZERO
 var _home_yaw := 0.0
 var _dash_dir := Vector3.ZERO
-var _skin_mat: StandardMaterial3D
-var _pupil_mat: StandardMaterial3D
-var _claws: Array[Node3D] = []
-var _tail: Node3D
-var _arms: Array[Node3D] = []
-var _legs: Array[Node3D] = []
-var _walk := 0.0
+## Metri che mancano al bersaglio della carica.
+var _dash_left := 0.0
+## Ultima posizione di Tim vista dentro il raggio (bersaglio della carica).
+var _last_seen := Vector3.ZERO
 var _state := State.TRAVESTITO
+## Contenitori dei due modelli (scala e giro della trasformazione).
+var _sci_holder: Node3D
+var _rep_holder: Node3D
+var _sci_rig: CharacterRig
+var _rep_rig: CharacterRig
+var _reptile_shown := false
+var _vortex: Node3D
+var _vortex_mat: StandardMaterial3D
+var _vortex_light: OmniLight3D
+var _sparks: CPUParticles3D
+var _tell_mat: StandardMaterial3D
+var _morph_tween: Tween
 
 
 func _ready() -> void:
@@ -44,71 +63,118 @@ func _ready() -> void:
 	_home = global_position
 	_home_yaw = _yaw
 	hurtbox.harmful = false
+	_sci_rig = _make_rig(_sci_holder.get_child(0) as Node3D)
+	_rep_rig = _make_rig(_rep_holder.get_child(0) as Node3D)
+	_play("Idle_A", 0.0)
+
+
+func _make_rig(fbx: Node3D) -> CharacterRig:
+	var rig := CharacterRig.new()
+	add_child(rig)
+	rig.setup(fbx)
+	# Stesse correzioni delle braccia dell'agente (stesso tipo di modello).
+	rig.head_tilt.arm_scale = 1.1
+	rig.head_tilt.arm_weight = 1.0
+	rig.head_tilt.arm_side_angle = deg_to_rad(12.0)
+	rig.head_tilt.elbow_bend = deg_to_rad(14.0)
+	return rig
 
 
 func _build() -> void:
 	add_body_capsule(0.38, 1.7)
-	_skin_mat = mat(SKIN, 0.6)
-	var suit := mat(Color(0.32, 0.36, 0.44), 0.7)
-	var shirt := mat(Color(0.96, 0.96, 0.96), 0.6)
-	var tie := mat(Color(0.7, 0.12, 0.15), 0.5)
-	var hair := mat(Color(0.3, 0.2, 0.12), 0.8)
-	var shoes := mat(Color(0.1, 0.08, 0.08), 0.4)
-	var green := mat(SCALES, 0.5)
-	var white := mat(Color(1, 1, 0.92), 0.3)
-	_pupil_mat = glow(Color(0.1, 0.1, 0.05), 0.0)
-	# Gambe e corpo (proporzioni chibi: testa grande).
-	for sx in [-1.0, 1.0]:
-		var leg := Node3D.new()
-		leg.position = Vector3(0.13 * sx, 0.48, 0)
-		model.add_child(leg)
-		part(leg, "capsule", Vector3(0.1, 0.5, 0), suit, Vector3(0, -0.2, 0))
-		part(leg, "box", Vector3(0.16, 0.1, 0.26), shoes, Vector3(0, -0.43, -0.04))
-		_legs.append(leg)
-	part(model, "box", Vector3(0.58, 0.6, 0.38), suit, Vector3(0, 0.78, 0))
-	part(model, "prism", Vector3(0.22, 0.3, 0.02), shirt, Vector3(0, 0.92, -0.195), Vector3(0, 0, 180))
-	part(model, "box", Vector3(0.07, 0.3, 0.02), tie, Vector3(0, 0.86, -0.2))
-	for sx in [-1.0, 1.0]:
-		var arm := Node3D.new()
-		arm.position = Vector3(0.36 * sx, 1.02, 0)
-		model.add_child(arm)
-		part(arm, "capsule", Vector3(0.09, 0.5, 0), suit, Vector3(0, -0.22, 0))
-		part(arm, "sphere", Vector3(0.09, 0, 0), _skin_mat, Vector3(0, -0.5, 0))
-		for k in 3:
-			var claw := part(arm, "cone", Vector3(0.025, 0.14, 0), white,
-				Vector3((k - 1) * 0.04, -0.62, -0.03), Vector3(0, 0, 0))
-			claw.scale = Vector3.ZERO
-			_claws.append(claw)
-		_arms.append(arm)
-	# Valigetta nella mano destra.
-	part(_arms[1], "box", Vector3(0.08, 0.26, 0.34), mat(Color(0.45, 0.28, 0.15), 0.6), Vector3(0.02, -0.66, 0))
-	# Testa.
-	var head := Node3D.new()
-	head.position.y = 1.4
-	model.add_child(head)
-	part(head, "sphere", Vector3(0.36, 0.68, 0), _skin_mat)
-	var comb := part(head, "sphere", Vector3(0.34, 0, 0), hair, Vector3(0.03, 0.17, 0.04))
-	comb.scale = Vector3(1.02, 0.5, 1.0)
-	for sx in [-1.0, 1.0]:
-		part(head, "sphere", Vector3(0.085, 0.13, 0), white, Vector3(0.13 * sx, 0.02, -0.31))
-		part(head, "capsule", Vector3(0.018, 0.11, 0), _pupil_mat, Vector3(0.13 * sx, 0.02, -0.39))
-	part(head, "capsule", Vector3(0.02, 0.14, 0), mat(Color(0.5, 0.25, 0.25)), Vector3(0, -0.15, -0.33), Vector3(0, 0, 90))
-	# Coda squamosa: ne spunta solo la punta, finché non si rivela.
-	_tail = Node3D.new()
-	_tail.position = Vector3(0, 0.55, 0.18)
-	model.add_child(_tail)
-	var seg := _tail
-	for i in 4:
-		var s := Node3D.new()
-		s.position = Vector3(0, -0.02, 0.16) if i > 0 else Vector3.ZERO
-		s.rotation.x = 0.35
-		seg.add_child(s)
-		part(s, "cone" if i == 3 else "capsule", Vector3(0.09 - i * 0.017, 0.26, 0), green,
-			Vector3(0, 0, 0.1), Vector3(90, 0, 0))
-		seg = s
-	_tail.scale = Vector3.ONE * 0.4
-
+	_sci_holder = _holder(SCIENTIST)
+	_rep_holder = _holder(REPTILE)
+	_rep_holder.visible = false
+	# Indizio: un velo verde che lampeggia sopra il camice.
+	_tell_mat = StandardMaterial3D.new()
+	_tell_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_tell_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_tell_mat.albedo_color = Color(VORTEX_GREEN, 0.0)
+	for mi: MeshInstance3D in _sci_holder.find_children("*", "MeshInstance3D", true, false):
+		mi.material_overlay = _tell_mat
+	_build_vortex()
 	add_hurtbox(_capsule(0.5, 1.8), Vector3(0, 0.95, 0), 0.35)
+
+
+func _holder(scene: PackedScene) -> Node3D:
+	var h := Node3D.new()
+	model.add_child(h)
+	var fbx := scene.instantiate() as Node3D
+	fbx.transform = Transform3D(Basis.from_scale(Vector3(-MODEL_SCALE, MODEL_SCALE, -MODEL_SCALE)), Vector3.ZERO)
+	h.add_child(fbx)
+	return h
+
+
+## Vortice: tre nastri a spirale verdi luminosi, una luce e delle scintille.
+func _build_vortex() -> void:
+	_vortex = Node3D.new()
+	_vortex.visible = false
+	add_child(_vortex)
+	_vortex_mat = StandardMaterial3D.new()
+	_vortex_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_vortex_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_vortex_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_vortex_mat.vertex_color_use_as_albedo = true
+	_vortex_mat.albedo_color = Color(1, 1, 1, 1)
+	for k in 3:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _helix_mesh(TAU * k / 3.0)
+		mi.material_override = _vortex_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_vortex.add_child(mi)
+	_vortex_light = OmniLight3D.new()
+	_vortex_light.light_color = VORTEX_GREEN
+	_vortex_light.light_energy = 0.0
+	_vortex_light.omni_range = 5.0
+	_vortex_light.position.y = 1.0
+	add_child(_vortex_light)
+	_sparks = CPUParticles3D.new()
+	_sparks.emitting = false
+	_sparks.one_shot = true
+	_sparks.amount = 40
+	_sparks.lifetime = 0.8
+	_sparks.explosiveness = 0.7
+	_sparks.position.y = 1.0
+	_sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_sparks.emission_sphere_radius = 0.6
+	_sparks.direction = Vector3.UP
+	_sparks.spread = 180.0
+	_sparks.initial_velocity_min = 2.0
+	_sparks.initial_velocity_max = 4.5
+	_sparks.gravity = Vector3(0, -3.0, 0)
+	_sparks.scale_amount_min = 0.5
+	_sparks.scale_amount_max = 1.0
+	var dot := SphereMesh.new()
+	dot.radius = 0.05
+	dot.height = 0.1
+	dot.radial_segments = 6
+	dot.rings = 3
+	var dot_mat := StandardMaterial3D.new()
+	dot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dot_mat.albedo_color = Color(0.7, 1.0, 0.5)
+	dot.material = dot_mat
+	_sparks.mesh = dot
+	add_child(_sparks)
+
+
+## Nastro a spirale attorno all'asse Y: più largo in basso, sfuma alle estremità.
+static func _helix_mesh(phase: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := 48
+	for i in n + 1:
+		var t := float(i) / n
+		var a := phase + t * TAU * 2.2
+		var r := lerpf(0.85, 0.45, t)
+		var y := t * 2.3
+		var alpha := sin(t * PI) * 0.85
+		var c := Color(VORTEX_GREEN.r, VORTEX_GREEN.g, VORTEX_GREEN.b, alpha)
+		var p := Vector3(cos(a) * r, y, sin(a) * r)
+		st.set_color(c)
+		st.add_vertex(p + Vector3.UP * 0.14)
+		st.set_color(c)
+		st.add_vertex(p - Vector3.UP * 0.14)
+	return st.commit()
 
 
 func _capsule(r: float, h: float) -> CapsuleShape3D:
@@ -125,56 +191,56 @@ func _physics_process(delta: float) -> void:
 	var desired_yaw := _yaw
 	var forward := -global_basis.z
 
-	# Le pupille lampeggiano ogni tanto (anche travestito: è l'indizio).
-	var blink := fmod(_state_time + 0.37, 2.2) < 0.15 or _state != State.TRAVESTITO
-	_pupil_mat.emission = Color(1.0, 0.85, 0.1)
-	_pupil_mat.emission_energy_multiplier = 3.0 if blink else 0.0
+	# Il lampo verde ogni tanto (solo travestito: è l'indizio).
+	var tell := _state == State.TRAVESTITO and fmod(_state_time + 0.37, 2.6) < 0.18
+	_tell_mat.albedo_color.a = 0.45 if tell else 0.0
+	if _vortex.visible:
+		_vortex.rotation.y += delta * 13.0
 
 	match _state:
 		State.TRAVESTITO:
-			# Finge di aspettare: si dondola e guarda l'orologio.
-			model.position.y = absf(sin(_state_time * 1.6)) * 0.02
-			_tail.rotation.y = sin(_state_time * 2.5) * 0.3
 			if player and _near(player, reveal_radius):
 				_reveal()
 		State.RIVELA:
-			if player:
-				desired_yaw = yaw_to(player.global_position)
-			model.position.y = 0.0
-			_tail.rotation.y = sin(_state_time * 25.0) * 0.5
-			model.rotation.x = -0.15 * sin(_state_time * 30.0)
+			# Carica comunque, anche se Tim esce dal raggio: punta all'ultima
+			# posizione in cui l'ha visto dentro.
+			if _in_range(player):
+				_last_seen = onto_plane(player.global_position)
+			desired_yaw = yaw_to(_last_seen)
 			if _state_time >= reveal_time:
-				model.rotation.x = 0.0
 				_dash_dir = forward
-				if player:
-					var to := onto_plane(player.global_position) - global_position
-					to.y = 0.0
-					if to.length() > 0.1:
-						_dash_dir = to.normalized()
+				var to := _last_seen - global_position
+				to.y = 0.0
+				_dash_left = to.length()
+				if _dash_left > 0.1:
+					_dash_dir = to.normalized()
 				_set_state(State.SCATTO)
 		State.SCATTO:
 			desired_yaw = atan2(-_dash_dir.x, -_dash_dir.z)
-			speed = dash_speed if ground_ahead(_dash_dir, 0.8) else 0.0
+			speed = dash_speed if ground_ahead(_dash_dir, 0.8) and _dash_left > 0.0 else 0.0
+			speed = minf(speed, _dash_left / delta)
+			_dash_left -= speed * delta
 			forward = _dash_dir
-			model.rotation.x = -0.35
+			model.rotation.x = -0.25
 			if _state_time >= dash_time or speed == 0.0:
 				model.rotation.x = 0.0
 				_set_state(State.FIATONE)
 				EnemyRoutine.pop_icon(self, "~", 2.0, Color(0.7, 1.0, 0.6))
 		State.FIATONE:
-			model.position.y = -absf(sin(_state_time * 9.0)) * 0.05
 			if _state_time >= recover_time:
-				if player and _near(player, reveal_radius * 1.5):
-					_reveal()
+				if _in_range(player):
+					_last_seen = onto_plane(player.global_position)
+					_set_state(State.RIVELA)  # è già rettiliano: ricarica
+					hurtbox.harmful = true
 				else:
-					_set_state(State.TORNA)
+					_to_human()
 		State.TORNA:
 			var to := _home - global_position
 			to.y = 0.0
 			if to.length() < 0.2:
 				desired_yaw = _home_yaw
 				if absf(angle_difference(_yaw, _home_yaw)) < 0.1:
-					_disguise()
+					_set_state(State.TRAVESTITO)
 			else:
 				desired_yaw = yaw_to(_home)
 				speed = walk_speed
@@ -188,7 +254,33 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	move_enemy()
-	_animate(delta, speed)
+	_animate(speed)
+
+
+func _animate(speed: float) -> void:
+	match _state:
+		State.TRAVESTITO:
+			_play("Idle_A", 0.25)
+		State.RIVELA:
+			_play("Melee_Unarmed_Idle" if _reptile_shown else "Idle_B", 0.15)
+		State.SCATTO:
+			_play("Running_A", 0.1, 1.5)
+		State.FIATONE:
+			_play("Idle_B", 0.2)
+		State.TORNA:
+			if speed > 0.1:
+				_play("Walking_A", 0.2, speed / 1.6)
+			else:
+				_play("Idle_A", 0.25)
+	var swing := deg_to_rad(26.0) if speed > 0.1 else 0.0
+	_sci_rig.head_tilt.arm_swing = swing
+	_rep_rig.head_tilt.arm_swing = swing
+
+
+## La stessa animazione su tutti e due i modelli (così al cambio la posa combacia).
+func _play(anim_name: String, blend: float, speed := 1.0) -> void:
+	_sci_rig.play(anim_name, blend, speed)
+	_rep_rig.play(anim_name, blend, speed)
 
 
 func _near(player: Player, r: float) -> bool:
@@ -202,43 +294,73 @@ func _set_state(state: State) -> void:
 
 
 func _reveal() -> void:
+	var player := get_player()
+	_last_seen = onto_plane(player.global_position) if player else global_position
 	_set_state(State.RIVELA)
 	hurtbox.harmful = true
 	Sfx.play_at(self, Sfx.noise(reveal_time, 2.0, 0.35, 3))
-	EnemyRoutine.pop_icon(self, "!", 2.1, Color(0.4, 1.0, 0.3))
-	var tw := create_tween().set_parallel()
-	tw.tween_property(_skin_mat, "albedo_color", SCALES, 0.2)
-	tw.tween_property(_tail, "scale", Vector3.ONE * 1.2, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	for c in _claws:
-		tw.tween_property(c, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	for i in _arms.size():
-		tw.tween_property(_arms[i], "rotation:x", -1.2, 0.2)
+	EnemyRoutine.pop_icon(self, "!", 2.3, Color(0.4, 1.0, 0.3))
+	_morph(true, reveal_time)
 
 
-func _disguise() -> void:
-	_set_state(State.TRAVESTITO)
+func _in_range(player: Player) -> bool:
+	return player != null and _near(player, reveal_radius + leave_margin)
+
+
+## Tim è lontano: torna scienziato (vortice) e se ne va al suo posto.
+func _to_human() -> void:
+	_set_state(State.TORNA)
 	hurtbox.harmful = false
-	var tw := create_tween().set_parallel()
-	tw.tween_property(_skin_mat, "albedo_color", SKIN, 0.5)
-	tw.tween_property(_tail, "scale", Vector3.ONE * 0.4, 0.4)
-	for c in _claws:
-		tw.tween_property(c, "scale", Vector3.ZERO, 0.3)
-	for a in _arms:
-		tw.tween_property(a, "rotation:x", 0.0, 0.3)
+	model.rotation.x = 0.0
+	_morph(false, 0.7)
 
 
-func _animate(delta: float, speed: float) -> void:
-	if speed > 0.1:
-		_walk += delta * speed * 3.5
-	var s := sin(_walk) if speed > 0.1 else 0.0
-	_legs[0].rotation.x = s * 0.6
-	_legs[1].rotation.x = -s * 0.6
-	if _state == State.TRAVESTITO or _state == State.TORNA:
-		_arms[0].rotation.x = -s * 0.4
-		_arms[1].rotation.x = s * 0.4
+## Trasformazione nel vortice verde: il modello visibile gira e si stringe,
+## al culmine (lampo e scintille) si scambia con l'altro, che si riapre.
+func _morph(to_reptile: bool, duration: float) -> void:
+	if _morph_tween:
+		_morph_tween.kill()
+	var from := _rep_holder if _reptile_shown else _sci_holder
+	var to := _rep_holder if to_reptile else _sci_holder
+	var half := duration * 0.5
+	var thin := Vector3(0.08, 1.12, 0.08)
+	_vortex.visible = true
+	_vortex.scale = Vector3(0.2, 0.2, 0.2)
+	_vortex_mat.albedo_color.a = 1.0
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_morph_tween = tw
+	tw.set_parallel()
+	tw.tween_property(_vortex, "scale", Vector3.ONE, half).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_vortex_light, "light_energy", 3.0, half)
+	tw.tween_property(from, "scale", thin, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(from, "rotation:y", TAU * 1.5, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(func() -> void:
+		from.visible = false
+		from.scale = Vector3.ONE
+		from.rotation.y = 0.0
+		to.visible = true
+		to.scale = thin
+		to.rotation.y = -TAU * 1.5
+		_reptile_shown = to_reptile
+		_sparks.restart()
+		_vortex_light.light_energy = 6.0)
+	tw.chain().set_parallel()
+	tw.tween_property(to, "scale", Vector3.ONE, half).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(to, "rotation:y", 0.0, half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_vortex, "scale", Vector3(1.4, 0.05, 1.4), half).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(_vortex_mat, "albedo_color:a", 0.0, half)
+	tw.tween_property(_vortex_light, "light_energy", 0.0, half)
+	tw.chain().tween_callback(func() -> void: _vortex.visible = false)
 
 
-## Livella: funziona solo mentre si rivela e mentre riprende fiato.
+## Per le comparse (vedi RollingBoulder): subito rettiliano, senza vortice.
+func show_as_reptile() -> void:
+	_sci_holder.visible = false
+	_rep_holder.visible = true
+	_reptile_shown = true
+
+
+## Livella: funziona solo mentre si trasforma e mentre riprende fiato.
 func hit_by_weapon(from: Vector3) -> void:
 	if _dead:
 		return
