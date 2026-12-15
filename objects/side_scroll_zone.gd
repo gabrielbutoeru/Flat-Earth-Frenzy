@@ -15,6 +15,9 @@ extends Area3D
 		size = v
 		_update_shape()
 
+## Mostra un suggerimento solo al primo ingresso e alla prima uscita.
+@export var show_mode_hint := false
+
 @export_group("Gioco")
 ## Velocità massima di corsa nella sezione: di lato i salti sembrano più lunghi
 ## e le piattaforme sono una fila sola, quindi meglio un po' più piano.
@@ -24,6 +27,8 @@ extends Area3D
 @export var magnet_boost := 1.6
 
 @export_group("Camera")
+## Disattivare se la strada gira subito dopo la traversata.
+@export var recenter_on_exit := true
 ## Distanza della camera dal piano di gioco.
 @export var camera_distance := 17.0
 ## Inclinazione (gradi, negativa = dall'alto).
@@ -37,6 +42,8 @@ extends Area3D
 @export var vertical_deadzone := 1.8
 
 var _shape: CollisionShape3D
+var _hint_entered := false
+var _hint_exited := false
 
 
 func _ready() -> void:
@@ -83,6 +90,9 @@ func camera_yaw() -> float:
 func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
+	if show_mode_hint and not _hint_entered:
+		_hint_entered = true
+		Game.show_message("Vista laterale · salta sulle piattaforme", 2.0)
 	if body.has_method("enter_side_zone"):
 		body.enter_side_zone(self)
 	var rig := body.get_node_or_null("CameraRig")
@@ -93,6 +103,9 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
+	if show_mode_hint and _hint_entered and not _hint_exited:
+		_hint_exited = true
+		Game.show_message("Vista 3D · esplora liberamente", 2.0)
 	if body.has_method("exit_side_zone"):
 		body.exit_side_zone(self)
 	var rig := body.get_node_or_null("CameraRig")

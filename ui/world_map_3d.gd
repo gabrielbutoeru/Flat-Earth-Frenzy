@@ -246,7 +246,7 @@ func _decorate(w: int, avoid: Array[Vector3], dim: float) -> void:
 		if dim > 0.0:
 			_tint(m, dim)
 		placed += 1
-	if w == 4:
+	if Game.WORLDS[w].get("underwater", false):
 		# Spiaggia: palme, ombrelloni e stelle marine.
 		var bulb := BaseEnemy.mat(Color(0.35, 0.75, 0.3))
 		var tube := BaseEnemy.mat(Color(0.6, 0.43, 0.27))
@@ -277,7 +277,7 @@ func _decorate(w: int, avoid: Array[Vector3], dim: float) -> void:
 					for k in 5:
 						var aa := TAU * k / 5.0
 						BaseEnemy.part(n, "box", Vector3(0.1, 0.05, 0.35), star, Vector3(cos(aa), 0.03, sin(aa)) * 0.15, Vector3(0, -rad_to_deg(aa) + 90, 0), false)
-	if w == 3:
+	if Game.WORLDS[w].get("night", false):
 		# Crateri lunari.
 		for i in 7:
 			var a := rng.randf() * TAU

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="ruby" x2="0" y2="1"><stop stop-color="#ff9591"/><stop offset=".31" stop-color="#ff475f"/><stop offset=".72" stop-color="#ee164d"/><stop offset="1" stop-color="#ae1247"/></linearGradient>
+</defs>
+<path d="M24 45C21 45 2 31 2 18A12 12 0 0 1 24 10A12 12 0 0 1 46 18C46 31 27 45 24 45Z" fill="#650f37" stroke="#130b25" stroke-width="2"/>
+<path d="M24 42C21 42 3 28 3 16A11.5 11.5 0 0 1 24 10A11.5 11.5 0 0 1 45 16C45 28 27 42 24 42Z" fill="url(#ruby)" stroke="#ff9a94" stroke-width="2"/>
+<path d="M7 16Q11 4 20 11Q12 11 10 18Z" fill="#fff7dc"/>
+<path d="M24 39Q39 25 42 18Q41 29 24 39" fill="#ff606e"/>
+<ellipse cx="34" cy="10" rx="3.5" ry="1.7" fill="#ffdbc3"/>
+</svg>

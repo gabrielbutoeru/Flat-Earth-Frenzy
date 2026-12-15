@@ -4,6 +4,7 @@ extends Node3D
 
 ## Titolo mostrato per qualche secondo all'inizio del livello.
 @export var level_title := ""
+@export var guided_route := false
 ## Scena del livello successivo (vuoto = ultimo livello).
 @export_file("*.tscn") var next_level := ""
 ## Secondi a disposizione (gli orologi nel livello ne aggiungono 30).
@@ -29,6 +30,10 @@ extends Node3D
 
 
 func _ready() -> void:
+	if guided_route:
+		var rig := get_node_or_null("Player/CameraRig")
+		if rig:
+			rig.set("guided", 1)
 	Game.next_level = next_level
 	var track: AudioStream = music if music else Game.MUSIC_LEVEL
 	Game.set_rhythm(track, music_bpm, music_offset)

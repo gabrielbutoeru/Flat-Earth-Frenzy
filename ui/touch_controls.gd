@@ -15,9 +15,10 @@ const DEAD_ZONE := 0.15
 ## Entro questi gradi dalle 8 direzioni principali ci si aggancia a quella:
 ## andare dritti verso una piattaforma diventa facile.
 const SNAP_DEGREES := 12.0
-const BUTTON_COLOR := Color(0.08, 0.12, 0.28, 0.38)
-const BUTTON_PRESSED := Color(1, 0.75, 0.15, 0.65)
-const OUTLINE := Color(1, 1, 1, 0.75)
+const INK := Color("#0d1934")
+const AQUA := Color("#70f8e6")
+const GOLD := Color("#ffda78")
+var _armed := false
 
 var _canvas: Control
 var _pause_panel: Control
@@ -64,17 +65,24 @@ func _size() -> Vector2:
 ## Pulsanti: nome -> [centro, raggio, scritta, azione].
 func _buttons() -> Dictionary:
 	var s := _size()
+	var scale := clampf(minf(s.x / 1040.0, s.y / 648.0), 0.49, 1.45)
+	var top := Vector2(s.x,0)
+	if OS.has_feature("mobile"):
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		if safe.has_area():
+			var bounds := _canvas.get_screen_transform().affine_inverse() * safe
+			top = Vector2(bounds.end.x,bounds.position.y)
 	return {
-		"jump": [Vector2(s.x - 105, s.y - 105), 66.0, "SALTO", "jump"],
-		"attack": [Vector2(s.x - 240, s.y - 70), 46.0, "COLPO", "attack"],
-		"crouch": [Vector2(s.x - 95, s.y - 250), 40.0, "GIÙ", "crouch"],
-		"pause": [Vector2(s.x - 44, 44), 28.0, "II", ""],
+		"jump": [Vector2(s.x * 0.86, s.y * 0.82), 62.0 * scale, "SALTO", "jump"],
+		"attack": [Vector2(s.x * 0.68, s.y * 0.9), 44.0 * scale, "COLPO", "attack"],
+		"crouch": [Vector2(s.x * 0.88, s.y * 0.61), 38.0 * scale, "GIÙ", "crouch"],
+		"pause": [top + Vector2(-48,46)*scale, 25.0 * scale, "II", ""],
 	}
 
 
 func _joy_rest() -> Vector2:
 	var s := _size()
-	return Vector2(150, s.y - 140)
+	return Vector2(s.x * 0.17, s.y * 0.81)
 
 
 # --- Input --------------------------------------------------------------------------
@@ -177,44 +185,65 @@ func _release_all() -> void:
 # --- Disegno --------------------------------------------------------------------------
 
 func _draw_controls() -> void:
-	var font := ThemeDB.fallback_font
-	# Joystick: a riposo una sagoma tenue nell'angolo, in uso sotto il pollice.
 	var active := "joy" in _touches.values()
 	var c := _joy_center if active else _joy_rest()
-	_canvas.draw_circle(c, JOY_RADIUS, Color(0.08, 0.12, 0.28, 0.3 if active else 0.18))
-	_canvas.draw_arc(c, JOY_RADIUS, 0, TAU, 48, Color(1, 1, 1, 0.7 if active else 0.4), 3.0, true)
-	_canvas.draw_circle(c + (_joy_knob if active else Vector2.ZERO), 34.0,
-		Color(1, 1, 1, 0.65 if active else 0.35))
-
-	var player := get_tree().get_first_node_in_group("player")
+	var r := JOY_RADIUS
+	_canvas.draw_circle(c, r, Color(INK,.45 if active else .26),true,-1,true)
+	_canvas.draw_arc(c,r,0,TAU,64,Color(Color.WHITE,.54),2.0,true)
+	for j in 4:
+		var a := j*PI/2
+		_canvas.draw_arc(c,r-6,a-.28,a+.28,14,Color(AQUA,.81),3,true)
+		var d := Vector2.from_angle(a)
+		var t := d.orthogonal()
+		_canvas.draw_polyline(PackedVector2Array([c+53*d-8*t,c+61*d,c+53*d+8*t]),Color(Color.WHITE,.54),3,true)
+	var knob := c+(_joy_knob if active else Vector2.ZERO)
+	_canvas.draw_circle(knob,35,Color(INK,.76),true,-1,true)
+	_canvas.draw_circle(knob,32,Color(AQUA,.46 if active else .17),true,-1,true)
+	_canvas.draw_arc(knob,32,0,TAU,48,AQUA if active else Color.WHITE,2.4,true)
 	var buttons := _buttons()
 	for name: String in buttons:
 		var b: Array = buttons[name]
-		var col := BUTTON_PRESSED if _pressed.has(name) else BUTTON_COLOR
-		var alpha := 1.0
-		if name == "attack" and player and not player.get("has_weapon"):
-			alpha = 0.35  # niente livella: pulsante spento
-		_canvas.draw_circle(b[0], b[1], Color(col, col.a * alpha))
-		_canvas.draw_arc(b[0], b[1], 0, TAU, 40, Color(OUTLINE, OUTLINE.a * alpha), 3.0, true)
-		var fs := 22 if b[1] > 50.0 else 16
-		var text: String = b[2]
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-		_canvas.draw_string_outline(font, b[0] + Vector2(-w * 0.5, fs * 0.35), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.1, 0.15, 0.3, 0.8 * alpha))
-		_canvas.draw_string(font, b[0] + Vector2(-w * 0.5, fs * 0.35), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, alpha))
+		var pos: Vector2 = b[0]
+		var radius: float = b[1]
+		var pressed := _pressed.has(name)
+		var tint := GOLD if name in ["jump","pause"] else AQUA
+		var alpha := .54 if name=="attack" and not _armed else 1.0
+		_canvas.draw_circle(pos,radius+2,Color(INK,.54*alpha),true,-1,true)
+		_canvas.draw_circle(pos,radius-1,Color(tint if pressed else INK,.87*alpha if pressed or name=="pause" else .45*alpha),true,-1,true)
+		_canvas.draw_arc(pos,radius,0,TAU,64,Color(tint,alpha),2.5,true)
+		_canvas.draw_arc(pos,radius-5,PI*1.1,PI*1.82,32,Color(Color.WHITE,.37*alpha),1.8,true)
+		var fg := Color(INK if pressed else Color.WHITE,alpha)
+		var w := radius*.103
+		if name=="pause":
+			for s in [-1,1]:
+				_canvas.draw_rect(Rect2(pos+Vector2(s*.185-.091,-.353)*radius,Vector2(.182,.706)*radius),fg)
+		elif name=="attack":
+			var bolt := PackedVector2Array()
+			for p in [Vector2(.07,-.52),Vector2(-.42,.09),Vector2(-.08,.09),Vector2(-.19,.56),Vector2(.43,-.14),Vector2(.12,-.14),Vector2(.31,-.52)]:
+				bolt.append(pos+radius*p)
+			_canvas.draw_colored_polygon(bolt,fg)
+		else:
+			var dir := -1.0 if name=="jump" else 1.0
+			for i in 2:
+				var tip := pos+Vector2(0,dir*(.46-i*.39)*radius)
+				var d := Vector2(.42,-dir*.344)*radius
+				_canvas.draw_polyline(PackedVector2Array([tip+d,tip,tip+Vector2(-d.x,d.y)]),fg,w,true)
 
 
 func _process(_delta: float) -> void:
 	if visible:
-		_canvas.queue_redraw()  # il pulsante della livella si accende/spegne
+		var player := get_tree().get_first_node_in_group("player")
+		var armed: bool = player != null and (player.get("has_weapon") or player.get("has_whip"))
+		if _armed != armed:
+			_armed = armed
+			_canvas.queue_redraw()
 
 
 # --- Pausa ----------------------------------------------------------------------------
 
 func _build_pause_panel() -> void:
 	_pause_panel = ColorRect.new()
-	_pause_panel.color = Color(0.05, 0.1, 0.25, 0.6)
+	_pause_panel.color = Color(INK, 0.86)
 	_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_panel.hide()
 	add_child(_pause_panel)
@@ -222,15 +251,14 @@ func _build_pause_panel() -> void:
 	col.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	col.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	col.grow_vertical = Control.GROW_DIRECTION_BOTH
-	col.custom_minimum_size = Vector2(380, 0)
+	col.custom_minimum_size = Vector2(minf(380.0, _size().x * 0.82), 0)
 	col.add_theme_constant_override("separation", 16)
 	_pause_panel.add_child(col)
 	var title := Label.new()
 	title.text = "PAUSA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 56)
-	title.add_theme_color_override("font_outline_color", Color(0.1, 0.15, 0.3))
-	title.add_theme_constant_override("outline_size", 12)
+	title.add_theme_color_override("font_color", GOLD)
 	col.add_child(title)
 	for item in [["Riprendi", _close_pause], ["Ricomincia il livello", _restart],
 			["Schermo intero", _toggle_fullscreen], ["Torna al menu", _to_menu]]:
@@ -238,6 +266,13 @@ func _build_pause_panel() -> void:
 		b.text = item[0]
 		b.custom_minimum_size.y = 72
 		b.add_theme_font_size_override("font_size", 30)
+		for state in ["normal","hover","pressed","focus"]:
+			var frame := StyleBoxFlat.new()
+			frame.bg_color = Color("#283f5c") if state=="normal" else Color("#10636b")
+			frame.set_corner_radius_all(18)
+			frame.set_border_width_all(2)
+			frame.border_color = GOLD if item[0]=="Riprendi" else Color("#7897b3")
+			b.add_theme_stylebox_override(state,frame)
 		b.pressed.connect(item[1])
 		col.add_child(b)
 		if item[0] == "Schermo intero":

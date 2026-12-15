@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/ski_bridge.glb" id="m0"]
+
+[sub_resource type="BoxShape3D" id="Plank0"]
+size = Vector3(5.00000, 1.00000, 8.13941)
+
+[node name="PolarRamp" type="Node3D"]
+
+[node name="Ramp" type="StaticBody3D" parent="."]
+position = Vector3(0.00000, 0.75000, -4.00000)
+rotation = Vector3(0.18535, 0.00000, 0.00000)
+
+[node name="SkiBridge" parent="Ramp" instance=ExtResource("m0")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.01743)
+
+[node name="Surface" type="CollisionShape3D" parent="Ramp"]
+position = Vector3(0.00000, -0.50000, 0.00000)
+shape = SubResource("Plank0")

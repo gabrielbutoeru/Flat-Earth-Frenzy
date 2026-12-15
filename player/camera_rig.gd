@@ -121,6 +121,10 @@ func exit_side_zone(zone: SideScrollZone) -> void:
 		return
 	_side = null
 	_arm.collision_mask = _base_arm_mask
+	if not zone.recenter_on_exit:
+		_recenter_t = 0.0
+		_manual_t = return_delay
+		return
 	_manual_t = 0.0  # la camera guidata riparte con calma
 	var v: Vector3 = target.get("velocity") if target.get("velocity") != null else Vector3.ZERO
 	if Vector2(v.x, v.z).length() > 1.0:

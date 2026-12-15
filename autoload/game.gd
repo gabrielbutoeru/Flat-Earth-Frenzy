@@ -60,16 +60,14 @@ const LEVELS: Array[Dictionary] = [
 ## Un mondo senza livelli è "prossimamente". "night": cielo nero stellato nella mappa.
 ## "underwater": il disco è in fondo al mare (bolle, coralli, luce verde-acqua).
 const WORLDS: Array[Dictionary] = [
-	{"title": "La Terra Piatta", "stars_needed": 0, "levels": [0, 1],
+	{"title": "KI · La pianura nasconde una via", "stars_needed": 0, "levels": [0, 1, 2],
 		"land": Color(0.36, 0.7, 0.32), "sea": Color(0.25, 0.55, 0.85)},
-	{"title": "Oltre il Muro di Ghiaccio", "stars_needed": 4, "levels": [2, 3],
+	{"title": "SHO · Salti oltre i confini", "stars_needed": 4, "levels": [3, 4, 5],
 		"land": Color(0.92, 0.96, 1.0), "sea": Color(0.45, 0.7, 0.95)},
-	{"title": "Il Bordo del Mondo", "stars_needed": 10, "levels": [4, 5, 6, 7],
+	{"title": "TEN · Il cielo è un set?", "stars_needed": 10, "levels": [6, 7],
 		"land": Color(0.85, 0.62, 0.35), "sea": Color(0.2, 0.25, 0.5)},
-	{"title": "La Luna", "stars_needed": 16, "levels": [8, 9],
-		"land": Color(0.74, 0.74, 0.77), "sea": Color(0.4, 0.4, 0.46), "night": true},
-	{"title": "Il Mare di Atlantide", "stars_needed": 22, "levels": [10],
-		"land": Color(0.98, 0.88, 0.62), "sea": Color(0.12, 0.62, 0.78)},
+	{"title": "KETSU · Oltre la mappa", "stars_needed": 16, "levels": [8, 9, 10],
+		"land": Color(0.74, 0.74, 0.77), "sea": Color(0.12, 0.62, 0.78), "underwater": true},
 ]
 const SAVE_PATH := "user://progress.cfg"
 ## Progressi salvati, per percorso del livello:

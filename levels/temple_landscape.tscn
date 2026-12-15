@@ -1,0 +1,6837 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree.glb" id="tree"]
+
+[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-pine.glb" id="pine"]
+
+[sub_resource type="StandardMaterial3D" id="earth"]
+
+albedo_color = Color(0.25, 0.32, 0.17, 1)
+
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="hill"]
+
+albedo_color = Color(0.28, 0.39, 0.25, 1)
+
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="far"]
+
+albedo_color = Color(0.35, 0.43, 0.34, 1)
+
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+
+albedo_color = Color(0.48, 0.33, 0.2, 1)
+
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="cap"]
+
+albedo_color = Color(0.63, 0.45, 0.25, 1)
+
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="inlay"]
+
+albedo_color = Color(0.27, 0.23, 0.16, 1)
+
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="floor"]
+
+material = SubResource("earth")
+
+size = Vector3(260, 1, 1200)
+
+[sub_resource type="SphereMesh" id="hillmesh"]
+
+material = SubResource("hill")
+
+radius = 0.5
+
+height = 1.0
+
+radial_segments = 9
+
+rings = 4
+
+[sub_resource type="SphereMesh" id="farmesh"]
+
+material = SubResource("far")
+
+radius = 0.5
+
+height = 1.0
+
+radial_segments = 8
+
+rings = 3
+
+[sub_resource type="BoxMesh" id="column"]
+
+material = SubResource("stone")
+
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="capital"]
+
+material = SubResource("cap")
+
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="insetmesh"]
+
+material = SubResource("inlay")
+
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="foundation"]
+
+material = SubResource("stone")
+
+size = Vector3(4.14, 7.5, 4.14)
+
+[node name="TempleLandscape" type="Node3D"]
+
+[node name="ForestFloor" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -10.000, -530.000)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("floor")
+
+cast_shadow = 0
+
+[node name="WestPilaster0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.820, 5.000, -176.000)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestMoulding0_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 0.600, -176.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestMoulding0_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 9.400, -176.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPilaster1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.820, 5.000, -170.500)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestMoulding1_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 0.600, -170.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestMoulding1_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 9.400, -170.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPilaster2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.820, 5.000, -165.000)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestMoulding2_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 0.600, -165.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestMoulding2_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 9.400, -165.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPilaster3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.820, 5.000, -159.500)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestMoulding3_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 0.600, -159.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestMoulding3_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 9.400, -159.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPilaster4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.820, 5.000, -154.000)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestMoulding4_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 0.600, -154.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestMoulding4_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.720, 9.400, -154.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestFrieze0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.780, 0.150, -165.000)
+
+scale = Vector3(0.500, 0.300, 25.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestFrieze1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.780, 9.850, -165.000)
+
+scale = Vector3(0.500, 0.300, 25.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestRelief0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.920, 5.200, -173.250)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestInset0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.760, 5.200, -173.250)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="WestSeal0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.600, 5.200, -173.250)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestRelief1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.920, 5.200, -167.750)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestInset1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.760, 5.200, -167.750)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="WestSeal1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.600, 5.200, -167.750)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestRelief2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.920, 5.200, -162.250)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestInset2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.760, 5.200, -162.250)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="WestSeal2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.600, 5.200, -162.250)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestRelief3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.920, 5.200, -156.750)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestInset3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.760, 5.200, -156.750)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="WestSeal3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-8.600, 5.200, -156.750)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPilaster0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.820, 5.000, -176.000)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastMoulding0_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 0.600, -176.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastMoulding0_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 9.400, -176.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPilaster1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.820, 5.000, -170.500)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastMoulding1_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 0.600, -170.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastMoulding1_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 9.400, -170.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPilaster2" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.820, 5.000, -165.000)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastMoulding2_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 0.600, -165.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastMoulding2_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 9.400, -165.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPilaster3" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.820, 5.000, -159.500)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastMoulding3_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 0.600, -159.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastMoulding3_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 9.400, -159.500)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPilaster4" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.820, 5.000, -154.000)
+
+scale = Vector3(0.450, 9.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastMoulding4_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 0.600, -154.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastMoulding4_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.720, 9.400, -154.000)
+
+scale = Vector3(0.650, 0.550, 1.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastFrieze0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.780, 0.150, -165.000)
+
+scale = Vector3(0.500, 0.300, 25.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastFrieze1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.780, 9.850, -165.000)
+
+scale = Vector3(0.500, 0.300, 25.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastRelief0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.920, 5.200, -173.250)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastInset0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.760, 5.200, -173.250)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="EastSeal0" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.600, 5.200, -173.250)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastRelief1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.920, 5.200, -167.750)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastInset1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.760, 5.200, -167.750)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="EastSeal1" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.600, 5.200, -167.750)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastRelief2" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.920, 5.200, -162.250)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastInset2" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.760, 5.200, -162.250)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="EastSeal2" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.600, 5.200, -162.250)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastRelief3" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.920, 5.200, -156.750)
+
+scale = Vector3(0.220, 2.300, 2.300)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastInset3" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.760, 5.200, -156.750)
+
+scale = Vector3(0.200, 1.700, 1.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="EastSeal3" type="MeshInstance3D" parent="."]
+
+position = Vector3(8.600, 5.200, -156.750)
+
+scale = Vector3(0.160, 0.750, 0.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -209.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim0_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -209.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim0_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -209.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -205.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -205.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -205.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand0_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -205.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand0_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -205.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -219.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim1_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -219.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim1_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -219.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -215.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -215.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -215.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand1_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -215.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand1_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -215.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -229.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim2_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -229.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim2_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -229.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -225.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -225.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -225.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand2_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -225.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand2_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -225.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -239.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim3_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -239.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim3_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -239.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -235.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -235.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -235.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand3_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -235.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand3_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -235.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -249.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim4_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -249.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim4_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -249.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -245.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -245.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -245.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand4_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -245.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand4_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -245.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -259.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim5_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -259.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim5_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -259.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -255.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -255.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -255.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand5_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -255.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand5_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -255.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorPilaster6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 6.000, -269.700)
+
+scale = Vector3(0.500, 11.000, 0.650)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="CorridorTrim6_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 0.600, -269.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorTrim6_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.430, 11.400, -269.700)
+
+scale = Vector3(0.700, 0.500, 1.200)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorFrame6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.570, 6.000, -265.000)
+
+scale = Vector3(0.350, 3.400, 3.400)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorInset6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.340, 6.000, -265.000)
+
+scale = Vector3(0.200, 2.700, 2.700)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("insetmesh")
+
+cast_shadow = 0
+
+[node name="CorridorSeal6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.180, 6.000, -265.000)
+
+scale = Vector3(0.200, 1.100, 1.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand6_0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 0.200, -265.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="CorridorBand6_1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.550, 10.100, -265.000)
+
+scale = Vector3(0.400, 0.250, 10.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="Foundation148" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -101.908)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation149" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -97.744)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation150" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -101.908)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation151" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -97.744)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation152" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -101.908)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation153" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -97.744)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation154" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -101.908)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation155" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -97.744)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation164" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -123.578)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation176" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -150.578)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation177" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -146.414)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation178" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -142.250)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation179" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -138.086)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation180" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -150.578)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation181" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -146.414)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation182" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -142.250)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation183" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -138.086)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation184" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -150.578)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation185" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -146.414)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation186" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -142.250)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation187" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -138.086)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation188" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -150.578)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation189" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -146.414)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation190" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -142.250)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation191" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -138.086)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation207" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -175.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation208" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -171.404)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation209" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -167.240)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation210" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -163.076)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation211" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -158.912)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation212" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -154.748)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation213" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -175.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation214" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -171.404)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation215" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -167.240)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation216" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -163.076)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation217" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -158.912)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation218" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -154.748)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation219" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -175.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation220" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -171.404)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation221" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -167.240)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation222" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -163.076)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation223" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -158.912)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation224" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -154.748)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation225" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -175.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation226" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -171.404)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation227" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -167.240)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation228" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -163.076)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation229" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -158.912)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation230" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -154.748)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation272" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -196.248)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation273" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -192.084)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation274" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -196.248)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation275" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -192.084)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation278" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -208.738)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation279" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -204.574)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation280" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -200.410)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation288" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -236.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation289" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -232.404)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation290" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -228.240)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation291" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -224.076)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation299" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -260.408)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation300" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -256.244)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation301" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -252.080)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation326" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -264.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation327" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -264.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation328" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -264.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation329" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -264.568)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation386" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -331.192)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation387" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -331.192)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation388" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -331.192)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation389" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -331.192)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation602" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.164, -5.750, -859.866)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation603" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.164, -5.750, -855.702)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation604" type="MeshInstance3D" parent="."]
+
+position = Vector3(-4.164, -5.750, -851.538)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation605" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -859.866)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation606" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -855.702)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation607" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -851.538)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation608" type="MeshInstance3D" parent="."]
+
+position = Vector3(4.164, -5.750, -859.866)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation609" type="MeshInstance3D" parent="."]
+
+position = Vector3(4.164, -5.750, -855.702)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation610" type="MeshInstance3D" parent="."]
+
+position = Vector3(4.164, -5.750, -851.538)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation611" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -864.030)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation626" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -889.014)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation627" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -884.850)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation628" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -880.686)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation629" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -876.522)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation630" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -872.358)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation631" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -868.194)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation632" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -913.998)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation633" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -909.834)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation634" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -905.670)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation635" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -901.506)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation636" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -897.342)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation637" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -943.146)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation638" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -938.982)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation639" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -934.818)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation640" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -930.654)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation641" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -926.490)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation642" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -922.326)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation643" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -976.458)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation644" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -972.294)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation645" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -968.130)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation646" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -963.966)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation647" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -959.802)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation648" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -955.638)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation649" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -951.474)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation650" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -1009.770)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation651" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -1005.610)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation652" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -1001.440)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation653" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -997.278)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation654" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -993.114)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation655" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -988.950)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation656" type="MeshInstance3D" parent="."]
+
+position = Vector3(0.000, -5.750, -984.786)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation684" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -1030.590)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation685" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -1026.430)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation686" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -1030.590)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation687" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -1026.430)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation688" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -1030.590)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation689" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -1026.430)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation690" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -1030.590)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation691" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -1026.430)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation696" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -1065.080)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation697" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -1060.920)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation698" type="MeshInstance3D" parent="."]
+
+position = Vector3(-6.246, -5.750, -1056.750)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation699" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -1065.080)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation700" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -1060.920)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation701" type="MeshInstance3D" parent="."]
+
+position = Vector3(-2.082, -5.750, -1056.750)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation702" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -1065.080)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation703" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -1060.920)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation704" type="MeshInstance3D" parent="."]
+
+position = Vector3(2.082, -5.750, -1056.750)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation705" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -1065.080)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation706" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -1060.920)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="Foundation707" type="MeshInstance3D" parent="."]
+
+position = Vector3(6.246, -5.750, -1056.750)
+
+scale = Vector3(1.000, 1.000, 1.000)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("foundation")
+
+cast_shadow = 0
+
+[node name="WestFar0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-109.008, -10.000, 20.000)
+
+scale = Vector3(38.948, 33.032, 46.245)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-54.456, -10.000, 17.688)
+
+scale = Vector3(27.860, 26.002, 35.633)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-99.595, -10.000, -12.000)
+
+scale = Vector3(49.013, 32.229, 42.051)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-61.840, -10.000, -14.124)
+
+scale = Vector3(24.206, 23.285, 43.454)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-106.654, -10.000, -44.000)
+
+scale = Vector3(35.487, 33.070, 47.243)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-62.939, -10.000, -47.371)
+
+scale = Vector3(30.200, 23.097, 45.382)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-106.335, -10.000, -76.000)
+
+scale = Vector3(46.542, 41.317, 49.754)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-58.220, -10.000, -74.262)
+
+scale = Vector3(29.143, 26.459, 28.048)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-109.811, -10.000, -108.000)
+
+scale = Vector3(50.495, 30.734, 40.796)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-54.043, -10.000, -108.245)
+
+scale = Vector3(30.242, 20.953, 41.530)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-100.245, -10.000, -140.000)
+
+scale = Vector3(52.531, 42.057, 47.109)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-52.059, -10.000, -137.546)
+
+scale = Vector3(34.740, 27.184, 38.875)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-92.872, -10.000, -172.000)
+
+scale = Vector3(36.697, 33.010, 51.693)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-62.018, -10.000, -171.996)
+
+scale = Vector3(26.150, 22.456, 34.478)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar7" type="MeshInstance3D" parent="."]
+
+position = Vector3(-94.952, -10.000, -204.000)
+
+scale = Vector3(38.259, 47.154, 64.590)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill7" type="MeshInstance3D" parent="."]
+
+position = Vector3(-50.467, -10.000, -205.844)
+
+scale = Vector3(32.417, 22.405, 38.208)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar8" type="MeshInstance3D" parent="."]
+
+position = Vector3(-103.819, -10.000, -236.000)
+
+scale = Vector3(44.560, 41.362, 45.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill8" type="MeshInstance3D" parent="."]
+
+position = Vector3(-58.587, -10.000, -231.368)
+
+scale = Vector3(36.904, 25.282, 31.077)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar9" type="MeshInstance3D" parent="."]
+
+position = Vector3(-99.157, -10.000, -268.000)
+
+scale = Vector3(46.388, 29.108, 47.370)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill9" type="MeshInstance3D" parent="."]
+
+position = Vector3(-59.360, -10.000, -264.610)
+
+scale = Vector3(37.292, 22.170, 35.518)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar10" type="MeshInstance3D" parent="."]
+
+position = Vector3(-98.971, -10.000, -300.000)
+
+scale = Vector3(42.514, 32.137, 49.360)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill10" type="MeshInstance3D" parent="."]
+
+position = Vector3(-53.845, -10.000, -298.373)
+
+scale = Vector3(26.909, 23.072, 44.418)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar11" type="MeshInstance3D" parent="."]
+
+position = Vector3(-96.089, -10.000, -332.000)
+
+scale = Vector3(41.917, 46.558, 53.010)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill11" type="MeshInstance3D" parent="."]
+
+position = Vector3(-56.212, -10.000, -334.872)
+
+scale = Vector3(26.270, 23.920, 40.292)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar12" type="MeshInstance3D" parent="."]
+
+position = Vector3(-92.258, -10.000, -364.000)
+
+scale = Vector3(43.330, 30.470, 56.488)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill12" type="MeshInstance3D" parent="."]
+
+position = Vector3(-53.848, -10.000, -365.298)
+
+scale = Vector3(32.486, 22.138, 42.815)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar13" type="MeshInstance3D" parent="."]
+
+position = Vector3(-107.477, -10.000, -396.000)
+
+scale = Vector3(53.046, 28.701, 59.908)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill13" type="MeshInstance3D" parent="."]
+
+position = Vector3(-59.348, -10.000, -400.211)
+
+scale = Vector3(34.235, 16.368, 39.546)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar14" type="MeshInstance3D" parent="."]
+
+position = Vector3(-95.195, -10.000, -428.000)
+
+scale = Vector3(37.272, 39.982, 49.330)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill14" type="MeshInstance3D" parent="."]
+
+position = Vector3(-63.368, -10.000, -428.480)
+
+scale = Vector3(32.251, 28.679, 32.964)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar15" type="MeshInstance3D" parent="."]
+
+position = Vector3(-99.863, -10.000, -460.000)
+
+scale = Vector3(49.789, 47.810, 61.205)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill15" type="MeshInstance3D" parent="."]
+
+position = Vector3(-49.806, -10.000, -462.175)
+
+scale = Vector3(33.067, 18.322, 43.663)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar16" type="MeshInstance3D" parent="."]
+
+position = Vector3(-109.843, -10.000, -492.000)
+
+scale = Vector3(43.325, 46.494, 48.349)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill16" type="MeshInstance3D" parent="."]
+
+position = Vector3(-63.329, -10.000, -490.077)
+
+scale = Vector3(30.324, 22.191, 42.928)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar17" type="MeshInstance3D" parent="."]
+
+position = Vector3(-101.467, -10.000, -524.000)
+
+scale = Vector3(46.887, 31.812, 40.691)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill17" type="MeshInstance3D" parent="."]
+
+position = Vector3(-64.846, -10.000, -524.600)
+
+scale = Vector3(34.121, 18.660, 29.639)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar18" type="MeshInstance3D" parent="."]
+
+position = Vector3(-90.730, -10.000, -556.000)
+
+scale = Vector3(39.869, 39.678, 54.298)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill18" type="MeshInstance3D" parent="."]
+
+position = Vector3(-55.599, -10.000, -559.824)
+
+scale = Vector3(23.489, 26.806, 42.969)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar19" type="MeshInstance3D" parent="."]
+
+position = Vector3(-91.206, -10.000, -588.000)
+
+scale = Vector3(47.864, 32.801, 51.379)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill19" type="MeshInstance3D" parent="."]
+
+position = Vector3(-58.334, -10.000, -583.761)
+
+scale = Vector3(29.631, 23.647, 29.711)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar20" type="MeshInstance3D" parent="."]
+
+position = Vector3(-98.641, -10.000, -620.000)
+
+scale = Vector3(37.644, 33.054, 62.531)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill20" type="MeshInstance3D" parent="."]
+
+position = Vector3(-64.419, -10.000, -617.545)
+
+scale = Vector3(28.940, 28.043, 43.285)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar21" type="MeshInstance3D" parent="."]
+
+position = Vector3(-98.657, -10.000, -652.000)
+
+scale = Vector3(40.722, 32.728, 41.651)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill21" type="MeshInstance3D" parent="."]
+
+position = Vector3(-58.829, -10.000, -649.958)
+
+scale = Vector3(24.599, 23.479, 44.247)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar22" type="MeshInstance3D" parent="."]
+
+position = Vector3(-99.386, -10.000, -684.000)
+
+scale = Vector3(48.040, 38.807, 48.822)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill22" type="MeshInstance3D" parent="."]
+
+position = Vector3(-59.457, -10.000, -687.278)
+
+scale = Vector3(30.171, 28.113, 39.207)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar23" type="MeshInstance3D" parent="."]
+
+position = Vector3(-107.703, -10.000, -716.000)
+
+scale = Vector3(36.675, 38.005, 55.918)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill23" type="MeshInstance3D" parent="."]
+
+position = Vector3(-53.949, -10.000, -713.338)
+
+scale = Vector3(37.707, 19.057, 35.270)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar24" type="MeshInstance3D" parent="."]
+
+position = Vector3(-105.657, -10.000, -748.000)
+
+scale = Vector3(50.798, 41.139, 41.415)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill24" type="MeshInstance3D" parent="."]
+
+position = Vector3(-54.692, -10.000, -748.428)
+
+scale = Vector3(37.778, 16.129, 32.671)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar25" type="MeshInstance3D" parent="."]
+
+position = Vector3(-85.981, -10.000, -780.000)
+
+scale = Vector3(45.940, 43.579, 58.654)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill25" type="MeshInstance3D" parent="."]
+
+position = Vector3(-61.334, -10.000, -775.894)
+
+scale = Vector3(31.542, 18.665, 42.680)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar26" type="MeshInstance3D" parent="."]
+
+position = Vector3(-90.134, -10.000, -812.000)
+
+scale = Vector3(41.900, 35.239, 48.835)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill26" type="MeshInstance3D" parent="."]
+
+position = Vector3(-56.531, -10.000, -814.717)
+
+scale = Vector3(32.923, 19.854, 44.756)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar27" type="MeshInstance3D" parent="."]
+
+position = Vector3(-96.666, -10.000, -844.000)
+
+scale = Vector3(51.403, 40.286, 59.233)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill27" type="MeshInstance3D" parent="."]
+
+position = Vector3(-63.731, -10.000, -842.334)
+
+scale = Vector3(34.625, 25.997, 28.994)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar28" type="MeshInstance3D" parent="."]
+
+position = Vector3(-107.856, -10.000, -876.000)
+
+scale = Vector3(50.192, 43.349, 51.550)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill28" type="MeshInstance3D" parent="."]
+
+position = Vector3(-59.377, -10.000, -875.323)
+
+scale = Vector3(27.010, 20.796, 28.081)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar29" type="MeshInstance3D" parent="."]
+
+position = Vector3(-100.463, -10.000, -908.000)
+
+scale = Vector3(48.877, 45.625, 61.394)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill29" type="MeshInstance3D" parent="."]
+
+position = Vector3(-61.607, -10.000, -908.434)
+
+scale = Vector3(37.171, 22.720, 38.902)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar30" type="MeshInstance3D" parent="."]
+
+position = Vector3(-96.586, -10.000, -940.000)
+
+scale = Vector3(51.172, 38.477, 55.249)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill30" type="MeshInstance3D" parent="."]
+
+position = Vector3(-49.547, -10.000, -943.153)
+
+scale = Vector3(30.259, 26.800, 34.643)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar31" type="MeshInstance3D" parent="."]
+
+position = Vector3(-104.602, -10.000, -972.000)
+
+scale = Vector3(35.563, 37.887, 56.536)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill31" type="MeshInstance3D" parent="."]
+
+position = Vector3(-60.833, -10.000, -968.631)
+
+scale = Vector3(37.168, 26.701, 45.048)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar32" type="MeshInstance3D" parent="."]
+
+position = Vector3(-87.157, -10.000, -1004.000)
+
+scale = Vector3(34.156, 40.140, 50.717)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill32" type="MeshInstance3D" parent="."]
+
+position = Vector3(-51.082, -10.000, -1003.317)
+
+scale = Vector3(31.195, 19.438, 42.639)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar33" type="MeshInstance3D" parent="."]
+
+position = Vector3(-101.367, -10.000, -1036.000)
+
+scale = Vector3(46.807, 29.638, 47.911)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill33" type="MeshInstance3D" parent="."]
+
+position = Vector3(-61.367, -10.000, -1035.328)
+
+scale = Vector3(25.462, 25.558, 32.180)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestFar34" type="MeshInstance3D" parent="."]
+
+position = Vector3(-107.073, -10.000, -1068.000)
+
+scale = Vector3(41.333, 31.754, 43.083)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="WestHill34" type="MeshInstance3D" parent="."]
+
+position = Vector3(-59.707, -10.000, -1071.679)
+
+scale = Vector3(31.010, 20.693, 41.072)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="WestTree0" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-37.108, -9.5, -30)
+
+rotation = Vector3(0, 6.187, 0)
+
+scale = Vector3(3.428, 3.428, 3.428)
+
+[node name="WestTree1" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-33.447, -9.5, -48)
+
+rotation = Vector3(0, 0.389, 0)
+
+scale = Vector3(3.935, 3.935, 3.935)
+
+[node name="WestTree2" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-33.276, -9.5, -66)
+
+rotation = Vector3(0, 5.180, 0)
+
+scale = Vector3(3.073, 3.073, 3.073)
+
+[node name="WestTree3" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-41.385, -9.5, -84)
+
+rotation = Vector3(0, 5.880, 0)
+
+scale = Vector3(3.173, 3.173, 3.173)
+
+[node name="WestTree4" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-35.382, -9.5, -102)
+
+rotation = Vector3(0, 6.057, 0)
+
+scale = Vector3(4.756, 4.756, 4.756)
+
+[node name="WestTree5" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-40.874, -9.5, -120)
+
+rotation = Vector3(0, 6.163, 0)
+
+scale = Vector3(3.813, 3.813, 3.813)
+
+[node name="WestTree6" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-39.859, -9.5, -138)
+
+rotation = Vector3(0, 6.163, 0)
+
+scale = Vector3(4.988, 4.988, 4.988)
+
+[node name="WestTree7" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-34.037, -9.5, -156)
+
+rotation = Vector3(0, 0.579, 0)
+
+scale = Vector3(3.048, 3.048, 3.048)
+
+[node name="WestTree8" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-33.170, -9.5, -174)
+
+rotation = Vector3(0, 1.020, 0)
+
+scale = Vector3(3.323, 3.323, 3.323)
+
+[node name="WestTree9" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-41.636, -9.5, -192)
+
+rotation = Vector3(0, 3.884, 0)
+
+scale = Vector3(4.825, 4.825, 4.825)
+
+[node name="WestTree10" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-35.868, -9.5, -210)
+
+rotation = Vector3(0, 6.279, 0)
+
+scale = Vector3(4.633, 4.633, 4.633)
+
+[node name="WestTree11" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-41.770, -9.5, -228)
+
+rotation = Vector3(0, 3.118, 0)
+
+scale = Vector3(4.430, 4.430, 4.430)
+
+[node name="WestTree12" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-36.675, -9.5, -246)
+
+rotation = Vector3(0, 2.686, 0)
+
+scale = Vector3(3.004, 3.004, 3.004)
+
+[node name="WestTree13" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-29.679, -9.5, -264)
+
+rotation = Vector3(0, 4.915, 0)
+
+scale = Vector3(4.200, 4.200, 4.200)
+
+[node name="WestTree14" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-33.055, -9.5, -282)
+
+rotation = Vector3(0, 3.056, 0)
+
+scale = Vector3(3.709, 3.709, 3.709)
+
+[node name="WestTree15" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-33.656, -9.5, -300)
+
+rotation = Vector3(0, 2.421, 0)
+
+scale = Vector3(3.049, 3.049, 3.049)
+
+[node name="WestTree16" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-38.823, -9.5, -318)
+
+rotation = Vector3(0, 1.540, 0)
+
+scale = Vector3(3.697, 3.697, 3.697)
+
+[node name="WestTree17" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-34.752, -9.5, -336)
+
+rotation = Vector3(0, 1.508, 0)
+
+scale = Vector3(5.006, 5.006, 5.006)
+
+[node name="WestTree18" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-37.450, -9.5, -354)
+
+rotation = Vector3(0, 0.806, 0)
+
+scale = Vector3(3.956, 3.956, 3.956)
+
+[node name="WestTree19" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-31.531, -9.5, -372)
+
+rotation = Vector3(0, 1.581, 0)
+
+scale = Vector3(3.144, 3.144, 3.144)
+
+[node name="WestTree20" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-35.047, -9.5, -390)
+
+rotation = Vector3(0, 2.705, 0)
+
+scale = Vector3(4.972, 4.972, 4.972)
+
+[node name="WestTree21" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-35.376, -9.5, -408)
+
+rotation = Vector3(0, 1.139, 0)
+
+scale = Vector3(3.294, 3.294, 3.294)
+
+[node name="WestTree22" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-40.761, -9.5, -426)
+
+rotation = Vector3(0, 5.852, 0)
+
+scale = Vector3(3.935, 3.935, 3.935)
+
+[node name="WestTree23" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-37.572, -9.5, -444)
+
+rotation = Vector3(0, 6.192, 0)
+
+scale = Vector3(3.770, 3.770, 3.770)
+
+[node name="WestTree24" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-34.846, -9.5, -462)
+
+rotation = Vector3(0, 5.117, 0)
+
+scale = Vector3(3.494, 3.494, 3.494)
+
+[node name="WestTree25" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-37.188, -9.5, -480)
+
+rotation = Vector3(0, 5.474, 0)
+
+scale = Vector3(3.981, 3.981, 3.981)
+
+[node name="WestTree26" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-33.660, -9.5, -498)
+
+rotation = Vector3(0, 2.534, 0)
+
+scale = Vector3(4.119, 4.119, 4.119)
+
+[node name="WestTree27" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-35.476, -9.5, -516)
+
+rotation = Vector3(0, 2.548, 0)
+
+scale = Vector3(3.176, 3.176, 3.176)
+
+[node name="WestTree28" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-40.420, -9.5, -534)
+
+rotation = Vector3(0, 3.341, 0)
+
+scale = Vector3(3.733, 3.733, 3.733)
+
+[node name="WestTree29" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-33.587, -9.5, -552)
+
+rotation = Vector3(0, 2.645, 0)
+
+scale = Vector3(3.907, 3.907, 3.907)
+
+[node name="WestTree30" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-39.514, -9.5, -570)
+
+rotation = Vector3(0, 5.195, 0)
+
+scale = Vector3(3.684, 3.684, 3.684)
+
+[node name="WestTree31" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-39.180, -9.5, -588)
+
+rotation = Vector3(0, 3.480, 0)
+
+scale = Vector3(4.975, 4.975, 4.975)
+
+[node name="WestTree32" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-32.634, -9.5, -606)
+
+rotation = Vector3(0, 4.717, 0)
+
+scale = Vector3(4.474, 4.474, 4.474)
+
+[node name="WestTree33" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-40.202, -9.5, -624)
+
+rotation = Vector3(0, 4.775, 0)
+
+scale = Vector3(4.636, 4.636, 4.636)
+
+[node name="WestTree34" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-32.582, -9.5, -642)
+
+rotation = Vector3(0, 0.624, 0)
+
+scale = Vector3(4.507, 4.507, 4.507)
+
+[node name="WestTree35" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-30.347, -9.5, -660)
+
+rotation = Vector3(0, 1.391, 0)
+
+scale = Vector3(4.519, 4.519, 4.519)
+
+[node name="WestTree36" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-40.945, -9.5, -678)
+
+rotation = Vector3(0, 3.436, 0)
+
+scale = Vector3(3.045, 3.045, 3.045)
+
+[node name="WestTree37" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-31.863, -9.5, -696)
+
+rotation = Vector3(0, 5.650, 0)
+
+scale = Vector3(4.803, 4.803, 4.803)
+
+[node name="WestTree38" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-29.579, -9.5, -714)
+
+rotation = Vector3(0, 5.939, 0)
+
+scale = Vector3(4.715, 4.715, 4.715)
+
+[node name="WestTree39" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-30.809, -9.5, -732)
+
+rotation = Vector3(0, 5.534, 0)
+
+scale = Vector3(3.503, 3.503, 3.503)
+
+[node name="WestTree40" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-30.784, -9.5, -750)
+
+rotation = Vector3(0, 5.027, 0)
+
+scale = Vector3(3.825, 3.825, 3.825)
+
+[node name="WestTree41" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-30.809, -9.5, -768)
+
+rotation = Vector3(0, 0.565, 0)
+
+scale = Vector3(5.092, 5.092, 5.092)
+
+[node name="WestTree42" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-34.000, -9.5, -786)
+
+rotation = Vector3(0, 1.439, 0)
+
+scale = Vector3(3.955, 3.955, 3.955)
+
+[node name="WestTree43" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-37.831, -9.5, -804)
+
+rotation = Vector3(0, 3.706, 0)
+
+scale = Vector3(5.010, 5.010, 5.010)
+
+[node name="WestTree44" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-38.611, -9.5, -822)
+
+rotation = Vector3(0, 5.581, 0)
+
+scale = Vector3(4.727, 4.727, 4.727)
+
+[node name="WestTree45" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-39.667, -9.5, -840)
+
+rotation = Vector3(0, 2.435, 0)
+
+scale = Vector3(4.002, 4.002, 4.002)
+
+[node name="WestTree46" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-35.632, -9.5, -858)
+
+rotation = Vector3(0, 4.951, 0)
+
+scale = Vector3(4.718, 4.718, 4.718)
+
+[node name="WestTree47" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-34.642, -9.5, -876)
+
+rotation = Vector3(0, 2.543, 0)
+
+scale = Vector3(5.120, 5.120, 5.120)
+
+[node name="WestTree48" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-30.573, -9.5, -894)
+
+rotation = Vector3(0, 0.447, 0)
+
+scale = Vector3(3.137, 3.137, 3.137)
+
+[node name="WestTree49" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-32.305, -9.5, -912)
+
+rotation = Vector3(0, 4.638, 0)
+
+scale = Vector3(3.287, 3.287, 3.287)
+
+[node name="WestTree50" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-34.237, -9.5, -930)
+
+rotation = Vector3(0, 2.644, 0)
+
+scale = Vector3(4.432, 4.432, 4.432)
+
+[node name="WestTree51" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-32.518, -9.5, -948)
+
+rotation = Vector3(0, 2.208, 0)
+
+scale = Vector3(4.954, 4.954, 4.954)
+
+[node name="WestTree52" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-30.407, -9.5, -966)
+
+rotation = Vector3(0, 4.831, 0)
+
+scale = Vector3(3.218, 3.218, 3.218)
+
+[node name="WestTree53" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-31.243, -9.5, -984)
+
+rotation = Vector3(0, 0.140, 0)
+
+scale = Vector3(4.927, 4.927, 4.927)
+
+[node name="WestTree54" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-31.327, -9.5, -1002)
+
+rotation = Vector3(0, 5.444, 0)
+
+scale = Vector3(4.942, 4.942, 4.942)
+
+[node name="WestTree55" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-38.114, -9.5, -1020)
+
+rotation = Vector3(0, 1.279, 0)
+
+scale = Vector3(3.577, 3.577, 3.577)
+
+[node name="WestTree56" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-39.279, -9.5, -1038)
+
+rotation = Vector3(0, 4.403, 0)
+
+scale = Vector3(4.596, 4.596, 4.596)
+
+[node name="WestTree57" parent="." instance=ExtResource("pine")]
+
+position = Vector3(-36.632, -9.5, -1056)
+
+rotation = Vector3(0, 3.764, 0)
+
+scale = Vector3(4.545, 4.545, 4.545)
+
+[node name="WestTree58" parent="." instance=ExtResource("tree")]
+
+position = Vector3(-32.290, -9.5, -1074)
+
+rotation = Vector3(0, 5.127, 0)
+
+scale = Vector3(4.847, 4.847, 4.847)
+
+[node name="WestPillar0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -4.182, -175.000)
+
+scale = Vector3(2.500, 10.635, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -175.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap0" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 1.135, -175.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -3.986, -231.000)
+
+scale = Vector3(2.500, 11.027, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -231.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap1" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 1.527, -231.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -3.452, -287.000)
+
+scale = Vector3(2.500, 12.095, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -287.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap2" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 2.595, -287.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.957, -343.000)
+
+scale = Vector3(2.500, 13.086, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -343.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap3" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 3.586, -343.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -3.605, -399.000)
+
+scale = Vector3(2.500, 11.791, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -399.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap4" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 2.291, -399.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.745, -455.000)
+
+scale = Vector3(2.500, 13.511, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -455.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap5" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 4.011, -455.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.448, -511.000)
+
+scale = Vector3(2.500, 14.105, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -511.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap6" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 4.605, -511.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar7" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.945, -567.000)
+
+scale = Vector3(2.500, 13.111, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase7" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -567.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap7" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 3.611, -567.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar8" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.100, -623.000)
+
+scale = Vector3(2.500, 14.800, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase8" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -623.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap8" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 5.300, -623.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar9" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -4.435, -679.000)
+
+scale = Vector3(2.500, 10.130, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase9" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -679.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap9" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 0.630, -679.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar10" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -4.202, -735.000)
+
+scale = Vector3(2.500, 10.597, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase10" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -735.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap10" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 1.097, -735.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar11" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -4.428, -791.000)
+
+scale = Vector3(2.500, 10.145, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase11" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -791.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap11" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 0.645, -791.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar12" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -4.385, -847.000)
+
+scale = Vector3(2.500, 10.230, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase12" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -847.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap12" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 0.730, -847.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar13" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.704, -903.000)
+
+scale = Vector3(2.500, 13.592, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase13" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -903.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap13" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 4.092, -903.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar14" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -2.518, -959.000)
+
+scale = Vector3(2.500, 13.964, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase14" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -959.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap14" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 4.464, -959.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestPillar15" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -4.349, -1015.000)
+
+scale = Vector3(2.500, 10.302, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="WestBase15" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, -8.700, -1015.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="WestCap15" type="MeshInstance3D" parent="."]
+
+position = Vector3(-26.000, 0.802, -1015.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastFar0" type="MeshInstance3D" parent="."]
+
+position = Vector3(106.755, -10.000, 20.000)
+
+scale = Vector3(37.346, 34.221, 63.571)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill0" type="MeshInstance3D" parent="."]
+
+position = Vector3(62.507, -10.000, 18.629)
+
+scale = Vector3(23.995, 16.341, 36.319)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar1" type="MeshInstance3D" parent="."]
+
+position = Vector3(96.488, -10.000, -12.000)
+
+scale = Vector3(35.948, 36.586, 49.071)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill1" type="MeshInstance3D" parent="."]
+
+position = Vector3(50.816, -10.000, -7.410)
+
+scale = Vector3(34.546, 17.245, 38.729)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar2" type="MeshInstance3D" parent="."]
+
+position = Vector3(105.225, -10.000, -44.000)
+
+scale = Vector3(43.652, 41.652, 50.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill2" type="MeshInstance3D" parent="."]
+
+position = Vector3(49.969, -10.000, -39.619)
+
+scale = Vector3(33.497, 27.420, 42.277)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar3" type="MeshInstance3D" parent="."]
+
+position = Vector3(108.112, -10.000, -76.000)
+
+scale = Vector3(53.690, 30.273, 58.573)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill3" type="MeshInstance3D" parent="."]
+
+position = Vector3(63.520, -10.000, -74.975)
+
+scale = Vector3(24.604, 23.229, 40.439)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar4" type="MeshInstance3D" parent="."]
+
+position = Vector3(98.050, -10.000, -108.000)
+
+scale = Vector3(42.328, 47.627, 45.368)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill4" type="MeshInstance3D" parent="."]
+
+position = Vector3(55.063, -10.000, -103.985)
+
+scale = Vector3(30.580, 21.537, 43.862)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar5" type="MeshInstance3D" parent="."]
+
+position = Vector3(105.734, -10.000, -140.000)
+
+scale = Vector3(49.830, 43.115, 45.643)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill5" type="MeshInstance3D" parent="."]
+
+position = Vector3(60.147, -10.000, -137.271)
+
+scale = Vector3(35.294, 21.456, 31.691)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar6" type="MeshInstance3D" parent="."]
+
+position = Vector3(89.448, -10.000, -172.000)
+
+scale = Vector3(47.876, 34.355, 52.412)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill6" type="MeshInstance3D" parent="."]
+
+position = Vector3(52.347, -10.000, -171.016)
+
+scale = Vector3(36.661, 17.629, 33.010)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar7" type="MeshInstance3D" parent="."]
+
+position = Vector3(103.964, -10.000, -204.000)
+
+scale = Vector3(40.153, 43.589, 48.313)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill7" type="MeshInstance3D" parent="."]
+
+position = Vector3(50.519, -10.000, -207.509)
+
+scale = Vector3(37.526, 28.536, 42.574)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar8" type="MeshInstance3D" parent="."]
+
+position = Vector3(88.542, -10.000, -236.000)
+
+scale = Vector3(49.999, 46.883, 41.925)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill8" type="MeshInstance3D" parent="."]
+
+position = Vector3(54.231, -10.000, -240.084)
+
+scale = Vector3(28.619, 27.765, 38.537)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar9" type="MeshInstance3D" parent="."]
+
+position = Vector3(103.982, -10.000, -268.000)
+
+scale = Vector3(50.480, 44.887, 52.269)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill9" type="MeshInstance3D" parent="."]
+
+position = Vector3(64.942, -10.000, -271.032)
+
+scale = Vector3(28.156, 25.322, 31.742)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar10" type="MeshInstance3D" parent="."]
+
+position = Vector3(97.149, -10.000, -300.000)
+
+scale = Vector3(41.251, 36.931, 51.465)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill10" type="MeshInstance3D" parent="."]
+
+position = Vector3(53.129, -10.000, -298.578)
+
+scale = Vector3(36.812, 18.200, 45.282)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar11" type="MeshInstance3D" parent="."]
+
+position = Vector3(100.004, -10.000, -332.000)
+
+scale = Vector3(39.865, 35.551, 42.111)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill11" type="MeshInstance3D" parent="."]
+
+position = Vector3(51.254, -10.000, -332.428)
+
+scale = Vector3(35.649, 17.376, 34.581)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar12" type="MeshInstance3D" parent="."]
+
+position = Vector3(85.073, -10.000, -364.000)
+
+scale = Vector3(49.767, 38.703, 52.595)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill12" type="MeshInstance3D" parent="."]
+
+position = Vector3(52.129, -10.000, -366.909)
+
+scale = Vector3(29.349, 28.278, 41.779)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar13" type="MeshInstance3D" parent="."]
+
+position = Vector3(107.071, -10.000, -396.000)
+
+scale = Vector3(53.630, 39.655, 62.462)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill13" type="MeshInstance3D" parent="."]
+
+position = Vector3(64.803, -10.000, -392.022)
+
+scale = Vector3(36.585, 28.044, 30.750)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar14" type="MeshInstance3D" parent="."]
+
+position = Vector3(98.592, -10.000, -428.000)
+
+scale = Vector3(52.697, 41.618, 42.827)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill14" type="MeshInstance3D" parent="."]
+
+position = Vector3(58.645, -10.000, -423.614)
+
+scale = Vector3(26.825, 27.931, 31.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar15" type="MeshInstance3D" parent="."]
+
+position = Vector3(85.553, -10.000, -460.000)
+
+scale = Vector3(43.741, 41.436, 48.874)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill15" type="MeshInstance3D" parent="."]
+
+position = Vector3(54.513, -10.000, -458.657)
+
+scale = Vector3(31.757, 20.091, 29.843)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar16" type="MeshInstance3D" parent="."]
+
+position = Vector3(93.273, -10.000, -492.000)
+
+scale = Vector3(37.151, 32.835, 45.825)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill16" type="MeshInstance3D" parent="."]
+
+position = Vector3(57.328, -10.000, -495.943)
+
+scale = Vector3(27.978, 18.628, 44.709)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar17" type="MeshInstance3D" parent="."]
+
+position = Vector3(106.789, -10.000, -524.000)
+
+scale = Vector3(34.312, 41.359, 53.150)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill17" type="MeshInstance3D" parent="."]
+
+position = Vector3(64.683, -10.000, -524.986)
+
+scale = Vector3(37.378, 18.570, 40.432)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar18" type="MeshInstance3D" parent="."]
+
+position = Vector3(107.451, -10.000, -556.000)
+
+scale = Vector3(43.147, 30.875, 55.344)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill18" type="MeshInstance3D" parent="."]
+
+position = Vector3(59.728, -10.000, -558.878)
+
+scale = Vector3(24.464, 28.705, 42.021)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar19" type="MeshInstance3D" parent="."]
+
+position = Vector3(97.727, -10.000, -588.000)
+
+scale = Vector3(50.712, 29.182, 63.341)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill19" type="MeshInstance3D" parent="."]
+
+position = Vector3(62.555, -10.000, -592.968)
+
+scale = Vector3(28.049, 19.226, 28.901)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar20" type="MeshInstance3D" parent="."]
+
+position = Vector3(99.186, -10.000, -620.000)
+
+scale = Vector3(41.236, 36.006, 57.807)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill20" type="MeshInstance3D" parent="."]
+
+position = Vector3(58.335, -10.000, -618.137)
+
+scale = Vector3(23.830, 20.510, 42.603)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar21" type="MeshInstance3D" parent="."]
+
+position = Vector3(99.532, -10.000, -652.000)
+
+scale = Vector3(53.435, 33.379, 54.942)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill21" type="MeshInstance3D" parent="."]
+
+position = Vector3(64.715, -10.000, -655.501)
+
+scale = Vector3(37.633, 26.288, 32.050)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar22" type="MeshInstance3D" parent="."]
+
+position = Vector3(87.086, -10.000, -684.000)
+
+scale = Vector3(49.735, 43.620, 48.224)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill22" type="MeshInstance3D" parent="."]
+
+position = Vector3(54.477, -10.000, -686.460)
+
+scale = Vector3(35.504, 20.088, 32.066)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar23" type="MeshInstance3D" parent="."]
+
+position = Vector3(94.381, -10.000, -716.000)
+
+scale = Vector3(42.421, 41.626, 43.594)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill23" type="MeshInstance3D" parent="."]
+
+position = Vector3(55.227, -10.000, -713.861)
+
+scale = Vector3(28.570, 18.831, 40.129)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar24" type="MeshInstance3D" parent="."]
+
+position = Vector3(99.381, -10.000, -748.000)
+
+scale = Vector3(52.385, 46.349, 55.612)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill24" type="MeshInstance3D" parent="."]
+
+position = Vector3(61.810, -10.000, -746.306)
+
+scale = Vector3(26.020, 27.424, 29.370)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar25" type="MeshInstance3D" parent="."]
+
+position = Vector3(86.727, -10.000, -780.000)
+
+scale = Vector3(42.223, 43.615, 43.672)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill25" type="MeshInstance3D" parent="."]
+
+position = Vector3(51.313, -10.000, -783.775)
+
+scale = Vector3(26.812, 25.327, 30.203)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar26" type="MeshInstance3D" parent="."]
+
+position = Vector3(101.434, -10.000, -812.000)
+
+scale = Vector3(36.389, 30.985, 41.453)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill26" type="MeshInstance3D" parent="."]
+
+position = Vector3(54.119, -10.000, -810.478)
+
+scale = Vector3(31.127, 22.283, 39.696)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar27" type="MeshInstance3D" parent="."]
+
+position = Vector3(107.334, -10.000, -844.000)
+
+scale = Vector3(40.245, 39.628, 63.259)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill27" type="MeshInstance3D" parent="."]
+
+position = Vector3(59.604, -10.000, -840.978)
+
+scale = Vector3(28.558, 25.846, 31.615)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar28" type="MeshInstance3D" parent="."]
+
+position = Vector3(106.305, -10.000, -876.000)
+
+scale = Vector3(54.267, 46.138, 58.996)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill28" type="MeshInstance3D" parent="."]
+
+position = Vector3(61.129, -10.000, -880.808)
+
+scale = Vector3(33.932, 28.702, 44.630)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar29" type="MeshInstance3D" parent="."]
+
+position = Vector3(107.204, -10.000, -908.000)
+
+scale = Vector3(35.898, 44.926, 61.997)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill29" type="MeshInstance3D" parent="."]
+
+position = Vector3(61.233, -10.000, -910.793)
+
+scale = Vector3(35.911, 24.596, 28.499)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar30" type="MeshInstance3D" parent="."]
+
+position = Vector3(100.703, -10.000, -940.000)
+
+scale = Vector3(49.405, 46.917, 46.593)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill30" type="MeshInstance3D" parent="."]
+
+position = Vector3(51.583, -10.000, -939.670)
+
+scale = Vector3(31.905, 19.914, 29.075)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar31" type="MeshInstance3D" parent="."]
+
+position = Vector3(94.792, -10.000, -972.000)
+
+scale = Vector3(38.142, 44.263, 60.445)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill31" type="MeshInstance3D" parent="."]
+
+position = Vector3(64.035, -10.000, -967.512)
+
+scale = Vector3(27.605, 27.900, 33.977)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar32" type="MeshInstance3D" parent="."]
+
+position = Vector3(109.482, -10.000, -1004.000)
+
+scale = Vector3(34.761, 40.752, 50.134)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill32" type="MeshInstance3D" parent="."]
+
+position = Vector3(59.232, -10.000, -1004.889)
+
+scale = Vector3(30.046, 22.212, 45.250)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar33" type="MeshInstance3D" parent="."]
+
+position = Vector3(107.979, -10.000, -1036.000)
+
+scale = Vector3(37.854, 38.125, 50.956)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill33" type="MeshInstance3D" parent="."]
+
+position = Vector3(64.492, -10.000, -1040.862)
+
+scale = Vector3(23.587, 25.883, 40.716)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastFar34" type="MeshInstance3D" parent="."]
+
+position = Vector3(99.019, -10.000, -1068.000)
+
+scale = Vector3(45.529, 44.714, 56.550)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("farmesh")
+
+cast_shadow = 0
+
+[node name="EastHill34" type="MeshInstance3D" parent="."]
+
+position = Vector3(52.363, -10.000, -1068.796)
+
+scale = Vector3(35.063, 18.599, 31.944)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("hillmesh")
+
+cast_shadow = 0
+
+[node name="EastTree0" parent="." instance=ExtResource("pine")]
+
+position = Vector3(29.308, -9.5, -30)
+
+rotation = Vector3(0, 2.061, 0)
+
+scale = Vector3(3.092, 3.092, 3.092)
+
+[node name="EastTree1" parent="." instance=ExtResource("tree")]
+
+position = Vector3(39.070, -9.5, -48)
+
+rotation = Vector3(0, 2.307, 0)
+
+scale = Vector3(3.566, 3.566, 3.566)
+
+[node name="EastTree2" parent="." instance=ExtResource("tree")]
+
+position = Vector3(31.940, -9.5, -66)
+
+rotation = Vector3(0, 6.226, 0)
+
+scale = Vector3(5.163, 5.163, 5.163)
+
+[node name="EastTree3" parent="." instance=ExtResource("pine")]
+
+position = Vector3(30.835, -9.5, -84)
+
+rotation = Vector3(0, 3.460, 0)
+
+scale = Vector3(4.693, 4.693, 4.693)
+
+[node name="EastTree4" parent="." instance=ExtResource("tree")]
+
+position = Vector3(40.542, -9.5, -102)
+
+rotation = Vector3(0, 4.423, 0)
+
+scale = Vector3(4.051, 4.051, 4.051)
+
+[node name="EastTree5" parent="." instance=ExtResource("tree")]
+
+position = Vector3(29.805, -9.5, -120)
+
+rotation = Vector3(0, 0.032, 0)
+
+scale = Vector3(3.144, 3.144, 3.144)
+
+[node name="EastTree6" parent="." instance=ExtResource("pine")]
+
+position = Vector3(31.877, -9.5, -138)
+
+rotation = Vector3(0, 0.277, 0)
+
+scale = Vector3(3.128, 3.128, 3.128)
+
+[node name="EastTree7" parent="." instance=ExtResource("tree")]
+
+position = Vector3(32.321, -9.5, -156)
+
+rotation = Vector3(0, 2.953, 0)
+
+scale = Vector3(3.775, 3.775, 3.775)
+
+[node name="EastTree8" parent="." instance=ExtResource("tree")]
+
+position = Vector3(36.436, -9.5, -174)
+
+rotation = Vector3(0, 3.227, 0)
+
+scale = Vector3(3.653, 3.653, 3.653)
+
+[node name="EastTree9" parent="." instance=ExtResource("pine")]
+
+position = Vector3(40.705, -9.5, -192)
+
+rotation = Vector3(0, 2.145, 0)
+
+scale = Vector3(4.312, 4.312, 4.312)
+
+[node name="EastTree10" parent="." instance=ExtResource("tree")]
+
+position = Vector3(41.826, -9.5, -210)
+
+rotation = Vector3(0, 4.269, 0)
+
+scale = Vector3(3.447, 3.447, 3.447)
+
+[node name="EastTree11" parent="." instance=ExtResource("tree")]
+
+position = Vector3(30.496, -9.5, -228)
+
+rotation = Vector3(0, 2.735, 0)
+
+scale = Vector3(5.152, 5.152, 5.152)
+
+[node name="EastTree12" parent="." instance=ExtResource("pine")]
+
+position = Vector3(35.216, -9.5, -246)
+
+rotation = Vector3(0, 4.040, 0)
+
+scale = Vector3(4.025, 4.025, 4.025)
+
+[node name="EastTree13" parent="." instance=ExtResource("tree")]
+
+position = Vector3(32.100, -9.5, -264)
+
+rotation = Vector3(0, 0.000, 0)
+
+scale = Vector3(4.862, 4.862, 4.862)
+
+[node name="EastTree14" parent="." instance=ExtResource("tree")]
+
+position = Vector3(41.357, -9.5, -282)
+
+rotation = Vector3(0, 6.078, 0)
+
+scale = Vector3(4.307, 4.307, 4.307)
+
+[node name="EastTree15" parent="." instance=ExtResource("pine")]
+
+position = Vector3(31.623, -9.5, -300)
+
+rotation = Vector3(0, 6.189, 0)
+
+scale = Vector3(3.514, 3.514, 3.514)
+
+[node name="EastTree16" parent="." instance=ExtResource("tree")]
+
+position = Vector3(35.418, -9.5, -318)
+
+rotation = Vector3(0, 1.903, 0)
+
+scale = Vector3(4.122, 4.122, 4.122)
+
+[node name="EastTree17" parent="." instance=ExtResource("tree")]
+
+position = Vector3(40.817, -9.5, -336)
+
+rotation = Vector3(0, 4.950, 0)
+
+scale = Vector3(3.445, 3.445, 3.445)
+
+[node name="EastTree18" parent="." instance=ExtResource("pine")]
+
+position = Vector3(36.713, -9.5, -354)
+
+rotation = Vector3(0, 4.525, 0)
+
+scale = Vector3(3.612, 3.612, 3.612)
+
+[node name="EastTree19" parent="." instance=ExtResource("tree")]
+
+position = Vector3(39.932, -9.5, -372)
+
+rotation = Vector3(0, 2.718, 0)
+
+scale = Vector3(3.876, 3.876, 3.876)
+
+[node name="EastTree20" parent="." instance=ExtResource("tree")]
+
+position = Vector3(30.382, -9.5, -390)
+
+rotation = Vector3(0, 3.396, 0)
+
+scale = Vector3(3.798, 3.798, 3.798)
+
+[node name="EastTree21" parent="." instance=ExtResource("pine")]
+
+position = Vector3(29.322, -9.5, -408)
+
+rotation = Vector3(0, 6.206, 0)
+
+scale = Vector3(4.119, 4.119, 4.119)
+
+[node name="EastTree22" parent="." instance=ExtResource("tree")]
+
+position = Vector3(36.117, -9.5, -426)
+
+rotation = Vector3(0, 3.072, 0)
+
+scale = Vector3(4.297, 4.297, 4.297)
+
+[node name="EastTree23" parent="." instance=ExtResource("tree")]
+
+position = Vector3(30.846, -9.5, -444)
+
+rotation = Vector3(0, 0.510, 0)
+
+scale = Vector3(4.905, 4.905, 4.905)
+
+[node name="EastTree24" parent="." instance=ExtResource("pine")]
+
+position = Vector3(34.717, -9.5, -462)
+
+rotation = Vector3(0, 5.029, 0)
+
+scale = Vector3(4.294, 4.294, 4.294)
+
+[node name="EastTree25" parent="." instance=ExtResource("tree")]
+
+position = Vector3(31.348, -9.5, -480)
+
+rotation = Vector3(0, 3.370, 0)
+
+scale = Vector3(3.131, 3.131, 3.131)
+
+[node name="EastTree26" parent="." instance=ExtResource("tree")]
+
+position = Vector3(40.577, -9.5, -498)
+
+rotation = Vector3(0, 5.059, 0)
+
+scale = Vector3(4.847, 4.847, 4.847)
+
+[node name="EastTree27" parent="." instance=ExtResource("pine")]
+
+position = Vector3(40.294, -9.5, -516)
+
+rotation = Vector3(0, 3.415, 0)
+
+scale = Vector3(3.714, 3.714, 3.714)
+
+[node name="EastTree28" parent="." instance=ExtResource("tree")]
+
+position = Vector3(36.421, -9.5, -534)
+
+rotation = Vector3(0, 4.665, 0)
+
+scale = Vector3(3.407, 3.407, 3.407)
+
+[node name="EastTree29" parent="." instance=ExtResource("tree")]
+
+position = Vector3(32.827, -9.5, -552)
+
+rotation = Vector3(0, 1.925, 0)
+
+scale = Vector3(4.007, 4.007, 4.007)
+
+[node name="EastTree30" parent="." instance=ExtResource("pine")]
+
+position = Vector3(35.932, -9.5, -570)
+
+rotation = Vector3(0, 0.085, 0)
+
+scale = Vector3(5.092, 5.092, 5.092)
+
+[node name="EastTree31" parent="." instance=ExtResource("tree")]
+
+position = Vector3(36.196, -9.5, -588)
+
+rotation = Vector3(0, 0.849, 0)
+
+scale = Vector3(4.921, 4.921, 4.921)
+
+[node name="EastTree32" parent="." instance=ExtResource("tree")]
+
+position = Vector3(38.932, -9.5, -606)
+
+rotation = Vector3(0, 0.477, 0)
+
+scale = Vector3(3.332, 3.332, 3.332)
+
+[node name="EastTree33" parent="." instance=ExtResource("pine")]
+
+position = Vector3(36.189, -9.5, -624)
+
+rotation = Vector3(0, 1.545, 0)
+
+scale = Vector3(4.811, 4.811, 4.811)
+
+[node name="EastTree34" parent="." instance=ExtResource("tree")]
+
+position = Vector3(30.270, -9.5, -642)
+
+rotation = Vector3(0, 4.120, 0)
+
+scale = Vector3(3.132, 3.132, 3.132)
+
+[node name="EastTree35" parent="." instance=ExtResource("tree")]
+
+position = Vector3(31.109, -9.5, -660)
+
+rotation = Vector3(0, 0.769, 0)
+
+scale = Vector3(5.065, 5.065, 5.065)
+
+[node name="EastTree36" parent="." instance=ExtResource("pine")]
+
+position = Vector3(30.807, -9.5, -678)
+
+rotation = Vector3(0, 3.134, 0)
+
+scale = Vector3(5.117, 5.117, 5.117)
+
+[node name="EastTree37" parent="." instance=ExtResource("tree")]
+
+position = Vector3(31.131, -9.5, -696)
+
+rotation = Vector3(0, 2.550, 0)
+
+scale = Vector3(4.959, 4.959, 4.959)
+
+[node name="EastTree38" parent="." instance=ExtResource("tree")]
+
+position = Vector3(39.234, -9.5, -714)
+
+rotation = Vector3(0, 4.278, 0)
+
+scale = Vector3(4.864, 4.864, 4.864)
+
+[node name="EastTree39" parent="." instance=ExtResource("pine")]
+
+position = Vector3(32.238, -9.5, -732)
+
+rotation = Vector3(0, 5.740, 0)
+
+scale = Vector3(4.807, 4.807, 4.807)
+
+[node name="EastTree40" parent="." instance=ExtResource("tree")]
+
+position = Vector3(34.356, -9.5, -750)
+
+rotation = Vector3(0, 3.109, 0)
+
+scale = Vector3(3.411, 3.411, 3.411)
+
+[node name="EastTree41" parent="." instance=ExtResource("tree")]
+
+position = Vector3(32.038, -9.5, -768)
+
+rotation = Vector3(0, 1.621, 0)
+
+scale = Vector3(3.575, 3.575, 3.575)
+
+[node name="EastTree42" parent="." instance=ExtResource("pine")]
+
+position = Vector3(29.733, -9.5, -786)
+
+rotation = Vector3(0, 4.620, 0)
+
+scale = Vector3(3.068, 3.068, 3.068)
+
+[node name="EastTree43" parent="." instance=ExtResource("tree")]
+
+position = Vector3(39.434, -9.5, -804)
+
+rotation = Vector3(0, 1.348, 0)
+
+scale = Vector3(3.843, 3.843, 3.843)
+
+[node name="EastTree44" parent="." instance=ExtResource("tree")]
+
+position = Vector3(30.815, -9.5, -822)
+
+rotation = Vector3(0, 2.876, 0)
+
+scale = Vector3(4.235, 4.235, 4.235)
+
+[node name="EastTree45" parent="." instance=ExtResource("pine")]
+
+position = Vector3(40.969, -9.5, -840)
+
+rotation = Vector3(0, 0.893, 0)
+
+scale = Vector3(3.043, 3.043, 3.043)
+
+[node name="EastTree46" parent="." instance=ExtResource("tree")]
+
+position = Vector3(39.732, -9.5, -858)
+
+rotation = Vector3(0, 3.319, 0)
+
+scale = Vector3(3.424, 3.424, 3.424)
+
+[node name="EastTree47" parent="." instance=ExtResource("tree")]
+
+position = Vector3(41.416, -9.5, -876)
+
+rotation = Vector3(0, 2.710, 0)
+
+scale = Vector3(4.081, 4.081, 4.081)
+
+[node name="EastTree48" parent="." instance=ExtResource("pine")]
+
+position = Vector3(41.266, -9.5, -894)
+
+rotation = Vector3(0, 0.018, 0)
+
+scale = Vector3(3.328, 3.328, 3.328)
+
+[node name="EastTree49" parent="." instance=ExtResource("tree")]
+
+position = Vector3(30.131, -9.5, -912)
+
+rotation = Vector3(0, 5.457, 0)
+
+scale = Vector3(4.425, 4.425, 4.425)
+
+[node name="EastTree50" parent="." instance=ExtResource("tree")]
+
+position = Vector3(29.335, -9.5, -930)
+
+rotation = Vector3(0, 3.249, 0)
+
+scale = Vector3(4.890, 4.890, 4.890)
+
+[node name="EastTree51" parent="." instance=ExtResource("pine")]
+
+position = Vector3(38.504, -9.5, -948)
+
+rotation = Vector3(0, 5.108, 0)
+
+scale = Vector3(4.626, 4.626, 4.626)
+
+[node name="EastTree52" parent="." instance=ExtResource("tree")]
+
+position = Vector3(35.597, -9.5, -966)
+
+rotation = Vector3(0, 6.252, 0)
+
+scale = Vector3(4.452, 4.452, 4.452)
+
+[node name="EastTree53" parent="." instance=ExtResource("tree")]
+
+position = Vector3(39.264, -9.5, -984)
+
+rotation = Vector3(0, 1.188, 0)
+
+scale = Vector3(3.698, 3.698, 3.698)
+
+[node name="EastTree54" parent="." instance=ExtResource("pine")]
+
+position = Vector3(30.507, -9.5, -1002)
+
+rotation = Vector3(0, 6.082, 0)
+
+scale = Vector3(4.083, 4.083, 4.083)
+
+[node name="EastTree55" parent="." instance=ExtResource("tree")]
+
+position = Vector3(37.392, -9.5, -1020)
+
+rotation = Vector3(0, 5.352, 0)
+
+scale = Vector3(3.131, 3.131, 3.131)
+
+[node name="EastTree56" parent="." instance=ExtResource("tree")]
+
+position = Vector3(38.462, -9.5, -1038)
+
+rotation = Vector3(0, 0.391, 0)
+
+scale = Vector3(3.989, 3.989, 3.989)
+
+[node name="EastTree57" parent="." instance=ExtResource("pine")]
+
+position = Vector3(34.735, -9.5, -1056)
+
+rotation = Vector3(0, 0.291, 0)
+
+scale = Vector3(3.725, 3.725, 3.725)
+
+[node name="EastTree58" parent="." instance=ExtResource("tree")]
+
+position = Vector3(33.262, -9.5, -1074)
+
+rotation = Vector3(0, 0.461, 0)
+
+scale = Vector3(3.527, 3.527, 3.527)
+
+[node name="EastPillar0" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -4.666, -175.000)
+
+scale = Vector3(2.500, 9.668, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase0" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -175.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap0" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 0.168, -175.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar1" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -2.739, -231.000)
+
+scale = Vector3(2.500, 13.522, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase1" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -231.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap1" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 4.022, -231.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar2" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.824, -287.000)
+
+scale = Vector3(2.500, 11.352, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase2" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -287.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap2" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 1.852, -287.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar3" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -2.224, -343.000)
+
+scale = Vector3(2.500, 14.551, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase3" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -343.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap3" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 5.051, -343.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar4" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -4.557, -399.000)
+
+scale = Vector3(2.500, 9.885, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase4" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -399.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap4" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 0.385, -399.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar5" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -2.944, -455.000)
+
+scale = Vector3(2.500, 13.111, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase5" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -455.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap5" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 3.611, -455.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar6" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -4.940, -511.000)
+
+scale = Vector3(2.500, 9.120, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase6" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -511.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap6" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -0.380, -511.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar7" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.878, -567.000)
+
+scale = Vector3(2.500, 11.245, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase7" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -567.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap7" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 1.745, -567.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar8" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.082, -623.000)
+
+scale = Vector3(2.500, 12.836, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase8" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -623.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap8" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 3.336, -623.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar9" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.372, -679.000)
+
+scale = Vector3(2.500, 12.256, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase9" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -679.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap9" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 2.756, -679.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar10" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -2.205, -735.000)
+
+scale = Vector3(2.500, 14.591, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase10" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -735.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap10" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 5.091, -735.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar11" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -2.195, -791.000)
+
+scale = Vector3(2.500, 14.609, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase11" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -791.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap11" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 5.109, -791.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar12" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.933, -847.000)
+
+scale = Vector3(2.500, 11.135, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase12" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -847.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap12" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 1.635, -847.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar13" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.967, -903.000)
+
+scale = Vector3(2.500, 11.065, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase13" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -903.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap13" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 1.565, -903.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar14" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -3.349, -959.000)
+
+scale = Vector3(2.500, 12.302, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase14" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -959.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap14" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 2.802, -959.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastPillar15" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -2.184, -1015.000)
+
+scale = Vector3(2.500, 14.632, 2.500)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("column")
+
+cast_shadow = 0
+
+[node name="EastBase15" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, -8.700, -1015.000)
+
+scale = Vector3(4.100, 1.600, 4.100)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0
+
+[node name="EastCap15" type="MeshInstance3D" parent="."]
+
+position = Vector3(26.000, 5.132, -1015.000)
+
+scale = Vector3(3.800, 0.900, 3.800)
+
+rotation = Vector3(0, 0.000, 0)
+
+mesh = SubResource("capital")
+
+cast_shadow = 0

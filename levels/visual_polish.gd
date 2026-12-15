@@ -46,15 +46,15 @@ static func _environment(env: Environment, forward_plus: bool) -> bool:
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 16.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.15
-	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.06
 	env.adjustment_brightness = 1.0
 	# Glow: brillano solo le cose sopra la soglia HDR (emissivi, monete, stelle).
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.glow_hdr_threshold = 1.0
 	env.glow_hdr_scale = 1.0
-	env.glow_intensity = 0.6
+	env.glow_intensity = 0.42
 	env.glow_bloom = 0.0
 	# Ombre fredde: il cielo illumina l'ambiente, con una punta d'azzurro.
 	if env.ambient_light_source == Environment.AMBIENT_SOURCE_SKY:
@@ -141,7 +141,7 @@ static func add_rim(root: Node, amount := 0.3, tint := 0.5) -> void:
 static func _motes(night: bool) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = "Pulviscolo"
-	p.amount = 60
+	p.amount = 28
 	p.lifetime = 7.0
 	p.preprocess = 7.0
 	p.local_coords = false

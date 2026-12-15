@@ -1,1502 +1,1073 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/level.gd" id="1_level"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
-[ext_resource type="Script" path="res://levels/auto_collision.gd" id="4_autocol"]
-[ext_resource type="Script" path="res://levels/snowfall.gd" id="5_snow"]
-[ext_resource type="Script" path="res://objects/grind_rail.gd" id="6_rail"]
-[ext_resource type="Script" path="res://objects/camera_zone.gd" id="7_camzone"]
-[ext_resource type="PackedScene" path="res://objects/coin.tscn" id="o_coin"]
-[ext_resource type="PackedScene" path="res://objects/bounce_pad.tscn" id="o_pad"]
-[ext_resource type="PackedScene" path="res://objects/goal.tscn" id="o_goal"]
-[ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="o_heart"]
-[ext_resource type="PackedScene" path="res://objects/level_pickup.tscn" id="o_weapon"]
-[ext_resource type="PackedScene" path="res://objects/sweeper.tscn" id="o_sweeper"]
-[ext_resource type="PackedScene" path="res://objects/saw.tscn" id="o_saw"]
-[ext_resource type="PackedScene" path="res://objects/checkpoint.tscn" id="o_check"]
-[ext_resource type="PackedScene" path="res://objects/hit_block.tscn" id="o_block"]
-[ext_resource type="PackedScene" path="res://objects/falling_platform.tscn" id="o_fall"]
-[ext_resource type="PackedScene" path="res://objects/star.tscn" id="o_star"]
-[ext_resource type="PackedScene" path="res://objects/snowman.tscn" id="o_snowman"]
-[ext_resource type="PackedScene" path="res://enemies/globe_walker.tscn" id="e_walker"]
-[ext_resource type="PackedScene" path="res://enemies/agent_jetpack.tscn" id="e_agent"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-snow-large.glb" id="k_large"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/block-snow-large-tall.glb" id="k_tall"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-pine-snow.glb" id="k_pine"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-pine-snow-small.glb" id="k_pine_small"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/tree-snow.glb" id="k_tree"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/flag.glb" id="k_flag"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/chest.glb" id="k_chest"]
-[ext_resource type="PackedScene" path="res://assets/kenney/platformer-kit/arrow.glb" id="k_arrow"]
+[ext_resource type="Script" path="res://levels/level.gd" id="m0"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="m1"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="m2"]
+[ext_resource type="Script" path="res://objects/camera_zone.gd" id="m3"]
+[ext_resource type="Script" path="res://objects/start_gate.gd" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/glacier_gate.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/floe_bank.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/snow_fir.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/penguins.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/weather_lab.glb" id="m9"]
+[ext_resource type="Script" path="res://objects/moving_platform.gd" id="m10"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/ice_lift.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://objects/checkpoint.tscn" id="m12"]
+[ext_resource type="PackedScene" path="res://objects/coin.tscn" id="m13"]
+[ext_resource type="Script" path="res://objects/side_scroll_zone.gd" id="m14"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/floe_disc.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://objects/star.tscn" id="m16"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/ski_bridge.glb" id="m17"]
+[ext_resource type="PackedScene" path="res://objects/sweeper.tscn" id="m18"]
+[ext_resource type="PackedScene" path="res://objects/heart_pickup.tscn" id="m19"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/rescue_boat.glb" id="m20"]
+[ext_resource type="PackedScene" path="res://objects/goal.tscn" id="m21"]
+[ext_resource type="Shader" path="res://materials/fjord.gdshader" id="m22"]
+[ext_resource type="PackedScene" path="res://assets/polar_orbit/ice_shelf.glb" id="m23"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.36, 0.55, 0.88, 1)
-sky_horizon_color = Color(0.86, 0.93, 1, 1)
-ground_bottom_color = Color(0.6, 0.74, 0.95, 1)
-ground_horizon_color = Color(0.86, 0.93, 1, 1)
-sun_angle_max = 20.0
+[sub_resource type="ProceduralSkyMaterial" id="Upper"]
+sky_top_color = Color(0.08,0.42,0.88,1)
+sky_horizon_color = Color(0.72,0.94,1,1)
+ground_bottom_color = Color(0.12,0.39,0.70,1)
+ground_horizon_color = Color(0.72,0.94,1,1)
+sky_curve = 0.31
 
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Upper")
 
-[sub_resource type="Environment" id="env"]
+[sub_resource type="Environment" id="Air"]
 background_mode = 2
-sky = SubResource("sky")
+sky = SubResource("Sky")
 ambient_light_source = 3
-tonemap_mode = 2
-glow_enabled = true
 fog_enabled = true
-fog_light_color = Color(0.86, 0.92, 1, 1)
-fog_density = 0.006
+fog_light_color = Color(0.62,0.87,1,1)
+fog_density = 0.0045
 fog_sky_affect = 0.0
 
-[sub_resource type="StandardMaterial3D" id="cloud_mat"]
-albedo_color = Color(1, 1, 1, 1)
-roughness = 1.0
-rim_enabled = true
-rim = 0.6
+[sub_resource type="ConvexPolygonShape3D" id="Bank3"]
+points = PackedVector3Array(7.3500, 0.0000, 4.6648, 7.0349, 0.0000, 5.7624, 6.1740, 0.0000, 6.5659, 4.9980, 0.0000, 6.8600, -4.9980, 0.0000, 6.8600, -6.1740, 0.0000, 6.5659, -7.0349, 0.0000, 5.7624, -7.3500, 0.0000, 4.6648, -7.3500, 0.0000, -4.6648, -7.0349, 0.0000, -5.7624, -6.1740, 0.0000, -6.5659, -4.9980, 0.0000, -6.8600, 4.9980, 0.0000, -6.8600, 6.1740, 0.0000, -6.5659, 7.0349, 0.0000, -5.7624, 7.3500, 0.0000, -4.6648, 7.3500, -4.8000, 4.6648, 7.0349, -4.8000, 5.7624, 6.1740, -4.8000, 6.5659, 4.9980, -4.8000, 6.8600, -4.9980, -4.8000, 6.8600, -6.1740, -4.8000, 6.5659, -7.0349, -4.8000, 5.7624, -7.3500, -4.8000, 4.6648, -7.3500, -4.8000, -4.6648, -7.0349, -4.8000, -5.7624, -6.1740, -4.8000, -6.5659, -4.9980, -4.8000, -6.8600, 4.9980, -4.8000, -6.8600, 6.1740, -4.8000, -6.5659, 7.0349, -4.8000, -5.7624, 7.3500, -4.8000, -4.6648)
 
-[sub_resource type="SphereMesh" id="cloud_mesh"]
-material = SubResource("cloud_mat")
-radial_segments = 16
-rings = 8
+[sub_resource type="CylinderShape3D" id="Pad"]
+radius = 2.04
+height = 0.88
 
-[sub_resource type="StandardMaterial3D" id="ice_mat"]
-transparency = 1
-albedo_color = Color(0.7, 0.88, 1, 0.82)
-metallic = 0.2
-roughness = 0.05
-rim_enabled = true
-rim = 0.4
+[sub_resource type="ConvexPolygonShape3D" id="Bank5"]
+points = PackedVector3Array(6.3700, 0.0000, 3.3320, 6.0969, 0.0000, 4.1160, 5.3508, 0.0000, 4.6899, 4.3316, 0.0000, 4.9000, -4.3316, 0.0000, 4.9000, -5.3508, 0.0000, 4.6899, -6.0969, 0.0000, 4.1160, -6.3700, 0.0000, 3.3320, -6.3700, 0.0000, -3.3320, -6.0969, 0.0000, -4.1160, -5.3508, 0.0000, -4.6899, -4.3316, 0.0000, -4.9000, 4.3316, 0.0000, -4.9000, 5.3508, 0.0000, -4.6899, 6.0969, 0.0000, -4.1160, 6.3700, 0.0000, -3.3320, 6.3700, -8.2000, 3.3320, 6.0969, -8.2000, 4.1160, 5.3508, -8.2000, 4.6899, 4.3316, -8.2000, 4.9000, -4.3316, -8.2000, 4.9000, -5.3508, -8.2000, 4.6899, -6.0969, -8.2000, 4.1160, -6.3700, -8.2000, 3.3320, -6.3700, -8.2000, -3.3320, -6.0969, -8.2000, -4.1160, -5.3508, -8.2000, -4.6899, -4.3316, -8.2000, -4.9000, 4.3316, -8.2000, -4.9000, 5.3508, -8.2000, -4.6899, 6.0969, -8.2000, -4.1160, 6.3700, -8.2000, -3.3320)
 
-[sub_resource type="BoxShape3D" id="Ice1_shape"]
-size = Vector3(11.892, 0.14, 16.06)
+[sub_resource type="ConvexPolygonShape3D" id="Bank6"]
+points = PackedVector3Array(2.9400, 0.0000, 0.0000, 2.7162, 0.0000, 1.1251, 2.0789, 0.0000, 2.0789, 1.1251, 0.0000, 2.7162, 0.0000, 0.0000, 2.9400, -1.1251, 0.0000, 2.7162, -2.0789, 0.0000, 2.0789, -2.7162, 0.0000, 1.1251, -2.9400, 0.0000, 0.0000, -2.7162, 0.0000, -1.1251, -2.0789, 0.0000, -2.0789, -1.1251, 0.0000, -2.7162, -0.0000, 0.0000, -2.9400, 1.1251, 0.0000, -2.7162, 2.0789, 0.0000, -2.0789, 2.7162, 0.0000, -1.1251, 2.9400, -9.1000, 0.0000, 2.7162, -9.1000, 1.1251, 2.0789, -9.1000, 2.0789, 1.1251, -9.1000, 2.7162, 0.0000, -9.1000, 2.9400, -1.1251, -9.1000, 2.7162, -2.0789, -9.1000, 2.0789, -2.7162, -9.1000, 1.1251, -2.9400, -9.1000, 0.0000, -2.7162, -9.1000, -1.1251, -2.0789, -9.1000, -2.0789, -1.1251, -9.1000, -2.7162, -0.0000, -9.1000, -2.9400, 1.1251, -9.1000, -2.7162, 2.0789, -9.1000, -2.0789, 2.7162, -9.1000, -1.1251)
 
-[sub_resource type="BoxMesh" id="Ice1_mesh"]
-material = SubResource("ice_mat")
-size = Vector3(11.892, 0.14, 16.06)
+[sub_resource type="ConvexPolygonShape3D" id="Bank7"]
+points = PackedVector3Array(3.2340, 0.0000, 0.0000, 2.9878, 0.0000, 1.2376, 2.2868, 0.0000, 2.2868, 1.2376, 0.0000, 2.9878, 0.0000, 0.0000, 3.2340, -1.2376, 0.0000, 2.9878, -2.2868, 0.0000, 2.2868, -2.9878, 0.0000, 1.2376, -3.2340, 0.0000, 0.0000, -2.9878, 0.0000, -1.2376, -2.2868, 0.0000, -2.2868, -1.2376, 0.0000, -2.9878, -0.0000, 0.0000, -3.2340, 1.2376, 0.0000, -2.9878, 2.2868, 0.0000, -2.2868, 2.9878, 0.0000, -1.2376, 3.2340, -12.1500, 0.0000, 2.9878, -12.1500, 1.2376, 2.2868, -12.1500, 2.2868, 1.2376, -12.1500, 2.9878, 0.0000, -12.1500, 3.2340, -1.2376, -12.1500, 2.9878, -2.2868, -12.1500, 2.2868, -2.9878, -12.1500, 1.2376, -3.2340, -12.1500, 0.0000, -2.9878, -12.1500, -1.2376, -2.2868, -12.1500, -2.2868, -1.2376, -12.1500, -2.9878, -0.0000, -12.1500, -3.2340, 1.2376, -12.1500, -2.9878, 2.2868, -12.1500, -2.2868, 2.9878, -12.1500, -1.2376)
 
-[sub_resource type="Curve3D" id="RailMain_curve"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 14.35, -73.3, 0.5, 0.3583, 3.45, -0.5, -0.3583, -3.45, 0, 13.6, -84, 1, 0.4, 3, -1, -0.4, -3, -3, 12.2, -94, 0.5, 0.4333, 4, -0.5, -0.4333, -4, -6, 11.2, -102, 0, 0.5, 5.3333, 0, -0.5, -5.3333, -6, 9.6, -118, 0, 0.3667, 4.6667, 0, -0.3667, -4.6667, -6, 8.2, -134, 0, 0.0333, 2.8333, 0, -0.0333, -2.8333, -6, 7.4, -146, 0, 0, 0, 0, 0, 0, -6, 8, -151),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 8
+[sub_resource type="ConvexPolygonShape3D" id="Bank8"]
+points = PackedVector3Array(6.8600, 0.0000, 3.9984, 6.5659, 0.0000, 4.9392, 5.7624, 0.0000, 5.6279, 4.6648, 0.0000, 5.8800, -4.6648, 0.0000, 5.8800, -5.7624, 0.0000, 5.6279, -6.5659, 0.0000, 4.9392, -6.8600, 0.0000, 3.9984, -6.8600, 0.0000, -3.9984, -6.5659, 0.0000, -4.9392, -5.7624, 0.0000, -5.6279, -4.6648, 0.0000, -5.8800, 4.6648, 0.0000, -5.8800, 5.7624, 0.0000, -5.6279, 6.5659, 0.0000, -4.9392, 6.8600, 0.0000, -3.9984, 6.8600, -11.8000, 3.9984, 6.5659, -11.8000, 4.9392, 5.7624, -11.8000, 5.6279, 4.6648, -11.8000, 5.8800, -4.6648, -11.8000, 5.8800, -5.7624, -11.8000, 5.6279, -6.5659, -11.8000, 4.9392, -6.8600, -11.8000, 3.9984, -6.8600, -11.8000, -3.9984, -6.5659, -11.8000, -4.9392, -5.7624, -11.8000, -5.6279, -4.6648, -11.8000, -5.8800, 4.6648, -11.8000, -5.8800, 5.7624, -11.8000, -5.6279, 6.5659, -11.8000, -4.9392, 6.8600, -11.8000, -3.9984)
 
-[sub_resource type="Curve3D" id="RailLeft_curve"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -8.6, 11, -104, 0, 0.4667, 5, 0, -0.4667, -5, -8.6, 9.6, -118, 0, 0.3667, 4.6667, 0, -0.3667, -4.6667, -8.6, 8.2, -134, 0, 0.0333, 2.8333, 0, -0.0333, -2.8333, -8.6, 7.4, -146, 0, 0, 0, 0, 0, 0, -8.6, 8, -151),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
-}
-point_count = 5
+[sub_resource type="BoxShape3D" id="Plank9"]
+size = Vector3(5.00000, 1.00000, 8.41477)
 
-[sub_resource type="Curve3D" id="RailRight_curve"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -3.4, 11, -104, 0, 0.4667, 5, 0, -0.4667, -5, -3.4, 9.6, -118, 0, 0.3667, 4.6667, 0, -0.3667, -4.6667, -3.4, 8.2, -134, 0, 0.0333, 2.8333, 0, -0.0333, -2.8333, -3.4, 7.4, -146, 0, 0, 0, 0, 0, 0, -3.4, 8, -151),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
-}
-point_count = 5
+[sub_resource type="ConvexPolygonShape3D" id="Bank10"]
+points = PackedVector3Array(7.8400, 0.0000, 3.3320, 7.5039, 0.0000, 4.1160, 6.5856, 0.0000, 4.6899, 5.3312, 0.0000, 4.9000, -5.3312, 0.0000, 4.9000, -6.5856, 0.0000, 4.6899, -7.5039, 0.0000, 4.1160, -7.8400, 0.0000, 3.3320, -7.8400, 0.0000, -3.3320, -7.5039, 0.0000, -4.1160, -6.5856, 0.0000, -4.6899, -5.3312, 0.0000, -4.9000, 5.3312, 0.0000, -4.9000, 6.5856, 0.0000, -4.6899, 7.5039, 0.0000, -4.1160, 7.8400, 0.0000, -3.3320, 7.8400, -13.3000, 3.3320, 7.5039, -13.3000, 4.1160, 6.5856, -13.3000, 4.6899, 5.3312, -13.3000, 4.9000, -5.3312, -13.3000, 4.9000, -6.5856, -13.3000, 4.6899, -7.5039, -13.3000, 4.1160, -7.8400, -13.3000, 3.3320, -7.8400, -13.3000, -3.3320, -7.5039, -13.3000, -4.1160, -6.5856, -13.3000, -4.6899, -5.3312, -13.3000, -4.9000, 5.3312, -13.3000, -4.9000, 6.5856, -13.3000, -4.6899, 7.5039, -13.3000, -4.1160, 7.8400, -13.3000, -3.3320)
 
-[sub_resource type="BoxShape3D" id="Ice2_shape"]
-size = Vector3(7, 0.14, 15.8)
+[sub_resource type="ConvexPolygonShape3D" id="Bank11"]
+points = PackedVector3Array(5.8800, 0.0000, 0.0000, 5.4324, 0.0000, 2.2502, 4.1578, 0.0000, 4.1578, 2.2502, 0.0000, 5.4324, 0.0000, 0.0000, 5.8800, -2.2502, 0.0000, 5.4324, -4.1578, 0.0000, 4.1578, -5.4324, 0.0000, 2.2502, -5.8800, 0.0000, 0.0000, -5.4324, 0.0000, -2.2502, -4.1578, 0.0000, -4.1578, -2.2502, 0.0000, -5.4324, -0.0000, 0.0000, -5.8800, 2.2502, 0.0000, -5.4324, 4.1578, 0.0000, -4.1578, 5.4324, 0.0000, -2.2502, 5.8800, -13.3000, 0.0000, 5.4324, -13.3000, 2.2502, 4.1578, -13.3000, 4.1578, 2.2502, -13.3000, 5.4324, 0.0000, -13.3000, 5.8800, -2.2502, -13.3000, 5.4324, -4.1578, -13.3000, 4.1578, -5.4324, -13.3000, 2.2502, -5.8800, -13.3000, 0.0000, -5.4324, -13.3000, -2.2502, -4.1578, -13.3000, -4.1578, -2.2502, -13.3000, -5.4324, -0.0000, -13.3000, -5.8800, 2.2502, -13.3000, -5.4324, 4.1578, -13.3000, -4.1578, 5.4324, -13.3000, -2.2502)
 
-[sub_resource type="BoxMesh" id="Ice2_mesh"]
-material = SubResource("ice_mat")
-size = Vector3(7, 0.14, 15.8)
+[sub_resource type="ConvexPolygonShape3D" id="Bank12"]
+points = PackedVector3Array(7.8400, 0.0000, 3.9984, 7.5039, 0.0000, 4.9392, 6.5856, 0.0000, 5.6279, 5.3312, 0.0000, 5.8800, -5.3312, 0.0000, 5.8800, -6.5856, 0.0000, 5.6279, -7.5039, 0.0000, 4.9392, -7.8400, 0.0000, 3.9984, -7.8400, 0.0000, -3.9984, -7.5039, 0.0000, -4.9392, -6.5856, 0.0000, -5.6279, -5.3312, 0.0000, -5.8800, 5.3312, 0.0000, -5.8800, 6.5856, 0.0000, -5.6279, 7.5039, 0.0000, -4.9392, 7.8400, 0.0000, -3.9984, 7.8400, -13.8000, 3.9984, 7.5039, -13.8000, 4.9392, 6.5856, -13.8000, 5.6279, 5.3312, -13.8000, 5.8800, -5.3312, -13.8000, 5.8800, -6.5856, -13.8000, 5.6279, -7.5039, -13.8000, 4.9392, -7.8400, -13.8000, 3.9984, -7.8400, -13.8000, -3.9984, -7.5039, -13.8000, -4.9392, -6.5856, -13.8000, -5.6279, -5.3312, -13.8000, -5.8800, 5.3312, -13.8000, -5.8800, 6.5856, -13.8000, -5.6279, 7.5039, -13.8000, -4.9392, 7.8400, -13.8000, -3.9984)
+
+[sub_resource type="ConvexPolygonShape3D" id="Bank13"]
+points = PackedVector3Array(6.8600, 0.0000, 3.3320, 6.5659, 0.0000, 4.1160, 5.7624, 0.0000, 4.6899, 4.6648, 0.0000, 4.9000, -4.6648, 0.0000, 4.9000, -5.7624, 0.0000, 4.6899, -6.5659, 0.0000, 4.1160, -6.8600, 0.0000, 3.3320, -6.8600, 0.0000, -3.3320, -6.5659, 0.0000, -4.1160, -5.7624, 0.0000, -4.6899, -4.6648, 0.0000, -4.9000, 4.6648, 0.0000, -4.9000, 5.7624, 0.0000, -4.6899, 6.5659, 0.0000, -4.1160, 6.8600, 0.0000, -3.3320, 6.8600, -17.1500, 3.3320, 6.5659, -17.1500, 4.1160, 5.7624, -17.1500, 4.6899, 4.6648, -17.1500, 4.9000, -4.6648, -17.1500, 4.9000, -5.7624, -17.1500, 4.6899, -6.5659, -17.1500, 4.1160, -6.8600, -17.1500, 3.3320, -6.8600, -17.1500, -3.3320, -6.5659, -17.1500, -4.1160, -5.7624, -17.1500, -4.6899, -4.6648, -17.1500, -4.9000, 4.6648, -17.1500, -4.9000, 5.7624, -17.1500, -4.6899, 6.5659, -17.1500, -4.1160, 6.8600, -17.1500, -3.3320)
+
+[sub_resource type="ConvexPolygonShape3D" id="Bank14"]
+points = PackedVector3Array(2.9400, 0.0000, 0.0000, 2.7162, 0.0000, 1.1251, 2.0789, 0.0000, 2.0789, 1.1251, 0.0000, 2.7162, 0.0000, 0.0000, 2.9400, -1.1251, 0.0000, 2.7162, -2.0789, 0.0000, 2.0789, -2.7162, 0.0000, 1.1251, -2.9400, 0.0000, 0.0000, -2.7162, 0.0000, -1.1251, -2.0789, 0.0000, -2.0789, -1.1251, 0.0000, -2.7162, -0.0000, 0.0000, -2.9400, 1.1251, 0.0000, -2.7162, 2.0789, 0.0000, -2.0789, 2.7162, 0.0000, -1.1251, 2.9400, -17.8000, 0.0000, 2.7162, -17.8000, 1.1251, 2.0789, -17.8000, 2.0789, 1.1251, -17.8000, 2.7162, 0.0000, -17.8000, 2.9400, -1.1251, -17.8000, 2.7162, -2.0789, -17.8000, 2.0789, -2.7162, -17.8000, 1.1251, -2.9400, -17.8000, 0.0000, -2.7162, -17.8000, -1.1251, -2.0789, -17.8000, -2.0789, -1.1251, -17.8000, -2.7162, -0.0000, -17.8000, -2.9400, 1.1251, -17.8000, -2.7162, 2.0789, -17.8000, -2.0789, 2.7162, -17.8000, -1.1251)
+
+[sub_resource type="ConvexPolygonShape3D" id="Bank15"]
+points = PackedVector3Array(5.8800, 0.0000, 3.9984, 5.6279, 0.0000, 4.9392, 4.9392, 0.0000, 5.6279, 3.9984, 0.0000, 5.8800, -3.9984, 0.0000, 5.8800, -4.9392, 0.0000, 5.6279, -5.6279, 0.0000, 4.9392, -5.8800, 0.0000, 3.9984, -5.8800, 0.0000, -3.9984, -5.6279, 0.0000, -4.9392, -4.9392, 0.0000, -5.6279, -3.9984, 0.0000, -5.8800, 3.9984, 0.0000, -5.8800, 4.9392, 0.0000, -5.6279, 5.6279, 0.0000, -4.9392, 5.8800, 0.0000, -3.9984, 5.8800, -20.7000, 3.9984, 5.6279, -20.7000, 4.9392, 4.9392, -20.7000, 5.6279, 3.9984, -20.7000, 5.8800, -3.9984, -20.7000, 5.8800, -4.9392, -20.7000, 5.6279, -5.6279, -20.7000, 4.9392, -5.8800, -20.7000, 3.9984, -5.8800, -20.7000, -3.9984, -5.6279, -20.7000, -4.9392, -4.9392, -20.7000, -5.6279, -3.9984, -20.7000, -5.8800, 3.9984, -20.7000, -5.8800, 4.9392, -20.7000, -5.6279, 5.6279, -20.7000, -4.9392, 5.8800, -20.7000, -3.9984)
+
+[sub_resource type="BoxShape3D" id="Plank16"]
+size = Vector3(5.00000, 1.00000, 9.33100)
+
+[sub_resource type="ConvexPolygonShape3D" id="Bank17"]
+points = PackedVector3Array(8.8200, 0.0000, 3.9984, 8.4419, 0.0000, 4.9392, 7.4088, 0.0000, 5.6279, 5.9976, 0.0000, 5.8800, -5.9976, 0.0000, 5.8800, -7.4088, 0.0000, 5.6279, -8.4419, 0.0000, 4.9392, -8.8200, 0.0000, 3.9984, -8.8200, 0.0000, -3.9984, -8.4419, 0.0000, -4.9392, -7.4088, 0.0000, -5.6279, -5.9976, 0.0000, -5.8800, 5.9976, 0.0000, -5.8800, 7.4088, 0.0000, -5.6279, 8.4419, 0.0000, -4.9392, 8.8200, 0.0000, -3.9984, 8.8200, -22.0000, 3.9984, 8.4419, -22.0000, 4.9392, 7.4088, -22.0000, 5.6279, 5.9976, -22.0000, 5.8800, -5.9976, -22.0000, 5.8800, -7.4088, -22.0000, 5.6279, -8.4419, -22.0000, 4.9392, -8.8200, -22.0000, 3.9984, -8.8200, -22.0000, -3.9984, -8.4419, -22.0000, -4.9392, -7.4088, -22.0000, -5.6279, -5.9976, -22.0000, -5.8800, 5.9976, -22.0000, -5.8800, 7.4088, -22.0000, -5.6279, 8.4419, -22.0000, -4.9392, 8.8200, -22.0000, -3.9984)
+
+[sub_resource type="ConvexPolygonShape3D" id="Bank18"]
+points = PackedVector3Array(2.4500, 0.0000, 0.0000, 2.2635, 0.0000, 0.9376, 1.7324, 0.0000, 1.7324, 0.9376, 0.0000, 2.2635, 0.0000, 0.0000, 2.4500, -0.9376, 0.0000, 2.2635, -1.7324, 0.0000, 1.7324, -2.2635, 0.0000, 0.9376, -2.4500, 0.0000, 0.0000, -2.2635, 0.0000, -0.9376, -1.7324, 0.0000, -1.7324, -0.9376, 0.0000, -2.2635, -0.0000, 0.0000, -2.4500, 0.9376, 0.0000, -2.2635, 1.7324, 0.0000, -1.7324, 2.2635, 0.0000, -0.9376, 2.4500, -21.7000, 0.0000, 2.2635, -21.7000, 0.9376, 1.7324, -21.7000, 1.7324, 0.9376, -21.7000, 2.2635, 0.0000, -21.7000, 2.4500, -0.9376, -21.7000, 2.2635, -1.7324, -21.7000, 1.7324, -2.2635, -21.7000, 0.9376, -2.4500, -21.7000, 0.0000, -2.2635, -21.7000, -0.9376, -1.7324, -21.7000, -1.7324, -0.9376, -21.7000, -2.2635, -0.0000, -21.7000, -2.4500, 0.9376, -21.7000, -2.2635, 1.7324, -21.7000, -1.7324, 2.2635, -21.7000, -0.9376)
+
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("m22")
+
+[sub_resource type="PlaneMesh" id="Bay"]
+size = Vector2(640, 640)
+material = SubResource("Water")
 
 [node name="Level04" type="Node3D"]
-script = ExtResource("1_level")
+script = ExtResource("m0")
 level_title = "Livello 4 · La Calotta Polare"
+next_level = "res://levels/level_05.tscn"
+guided_route = true
+time_limit = 270.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Air")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, 0.3536, -0.3536, 0, 0.7071, 0.7071, 0.5, -0.6124, 0.6124, 0, 30, 0)
-light_energy = 1.05
-light_color = Color(0.95, 0.97, 1, 1)
-shadow_enabled = true
-directional_shadow_max_distance = 70.0
+rotation = Vector3(-0.88,-0.56,0)
+light_energy = 1.28
+directional_shadow_max_distance = 38.0
 
-[node name="HUD" parent="." instance=ExtResource("3_hud")]
+[node name="HUD" parent="." instance=ExtResource("m1")]
+
+[node name="Player" parent="." instance=ExtResource("m2")]
+position = Vector3(0.00000, 0.12000, 0.00000)
+kill_height = -4.15
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
-kill_height = -14.0
+[node name="Scenery" type="Node3D" parent="."]
 
-[node name="Snowfall" type="CPUParticles3D" parent="."]
-amount = 700
-script = ExtResource("5_snow")
+[node name="Gameplay" type="Node3D" parent="."]
 
-[node name="Terrain" type="Node3D" parent="."]
-script = ExtResource("4_autocol")
+[node name="Follow" type="Area3D" parent="Gameplay"]
+position = Vector3(12.00000, 5.00000, -72.00000)
+script = ExtResource("m3")
+size = Vector3(180, 62, 260)
+pitch_degrees = -31.0
+distance = 10.4
 
-[node name="Ice" type="Node3D" parent="."]
+[node name="StartGate" type="Node3D" parent="Scenery"]
+position = Vector3(0.00000, 0.00000, -3.00000)
+script = ExtResource("m4")
 
-[node name="Rails" type="Node3D" parent="."]
+[node name="GlacierGate" parent="Scenery/StartGate" instance=ExtResource("m5")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.93000, 0.93000, 0.93000)
+
+[node name="Ki_CampoBase" type="Node3D" parent="."]
+
+[node name="Pack" type="StaticBody3D" parent="Ki_CampoBase"]
+position = Vector3(0.00000, 0.00000, -2.00000)
+
+[node name="FloeBank" parent="Ki_CampoBase/Pack" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.50000, 0.63158, 1.40000)
+
+[node name="Hull" type="CollisionShape3D" parent="Ki_CampoBase/Pack"]
+shape = SubResource("Bank3")
+
+[node name="SnowFir" parent="Scenery" instance=ExtResource("m7")]
+position = Vector3(-4.30000, 0.00000, -2.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.08000, 1.08000, 1.08000)
+
+[node name="SnowFir2" parent="Scenery" instance=ExtResource("m7")]
+position = Vector3(-5.30000, 0.00000, -0.70000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.63000, 0.63000, 0.63000)
+
+[node name="Penguins" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(4.40000, 0.00000, -1.50000)
+rotation = Vector3(0.00000, -0.55000, 0.00000)
+scale = Vector3(0.82000, 0.82000, 0.82000)
+
+[node name="WeatherLab" parent="Scenery" instance=ExtResource("m9")]
+position = Vector3(-5.00000, 0.00000, -5.00000)
+rotation = Vector3(0.00000, 0.34000, 0.00000)
+scale = Vector3(0.78000, 0.78000, 0.78000)
+
+[node name="Shuttle" type="AnimatableBody3D" parent="Ki_CampoBase"]
+position = Vector3(0.00000, 0.00000, -12.60000)
+script = ExtResource("m10")
+offset = Vector3(0.00000, 2.90000, 0.00000)
+duration = 2.4
+
+[node name="IceLift" parent="Ki_CampoBase/Shuttle" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
+
+[node name="Contact" type="CollisionShape3D" parent="Ki_CampoBase/Shuttle"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
+
+[node name="Pack2" type="StaticBody3D" parent="Ki_CampoBase"]
+position = Vector3(0.00000, 3.40000, -21.00000)
+
+[node name="FloeBank2" parent="Ki_CampoBase/Pack2" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.30000, 1.07895, 1.00000)
+
+[node name="Hull2" type="CollisionShape3D" parent="Ki_CampoBase/Pack2"]
+shape = SubResource("Bank5")
+
+[node name="Checkpoint" parent="Gameplay" instance=ExtResource("m12")]
+position = Vector3(0.00000, 3.43000, -20.00000)
+
+[node name="SnowFir3" parent="Scenery" instance=ExtResource("m7")]
+position = Vector3(4.00000, 3.40000, -22.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 1.20000, 1.20000)
 
-[node name="Decor" type="Node3D" parent="."]
+[node name="Coin" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(0.00000, 0.91000, -5.00000)
 
-[node name="Coins" type="Node3D" parent="."]
+[node name="Coin2" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(0.00000, 0.91000, -8.00000)
 
-[node name="Blocks" type="Node3D" parent="."]
+[node name="Coin3" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(0.00000, 3.81000, -12.60000)
 
-[node name="Obstacles" type="Node3D" parent="."]
+[node name="Coin4" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(0.00000, 4.31000, -17.00000)
 
-[node name="Enemies" type="Node3D" parent="."]
+[node name="Coin5" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-3.00000, 4.31000, -21.00000)
 
-[node name="Pickups" type="Node3D" parent="."]
+[node name="Sho_Cresta" type="Node3D" parent="."]
 
-[node name="Clouds" type="Node3D" parent="."]
+[node name="Traverse" type="Area3D" parent="Gameplay"]
+position = Vector3(-21.00000, 8.00000, -21.00000)
+script = ExtResource("m14")
+size = Vector3(36.00000, 24.00000, 9.00000)
+camera_distance = 15.0
+camera_pitch_degrees = -10.0
+camera_fov = 43.0
+camera_height = 1.4
+recenter_on_exit = false
 
-[node name="Signs" type="Node3D" parent="."]
+[node name="Pack3" type="StaticBody3D" parent="Sho_Cresta"]
+position = Vector3(-11.00000, 4.30000, -21.00000)
 
-[node name="Block1" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -6.246)
+[node name="FloeDisc" parent="Sho_Cresta/Pack3" instance=ExtResource("m15")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.60000, 1.19737, 0.60000)
 
-[node name="Block2" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, -2.082)
+[node name="Hull3" type="CollisionShape3D" parent="Sho_Cresta/Pack3"]
+shape = SubResource("Bank6")
 
-[node name="Block3" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, 2.082)
+[node name="Shuttle2" type="AnimatableBody3D" parent="Sho_Cresta"]
+position = Vector3(-18.00000, 4.30000, -21.00000)
+script = ExtResource("m10")
+offset = Vector3(0.00000, 2.80000, 0.00000)
+duration = 2.4
 
-[node name="Block4" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6.246, -2, 6.246)
+[node name="IceLift2" parent="Sho_Cresta/Shuttle2" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="Block5" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -6.246)
+[node name="Contact2" type="CollisionShape3D" parent="Sho_Cresta/Shuttle2"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Block6" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, -2.082)
+[node name="Pack4" type="StaticBody3D" parent="Sho_Cresta"]
+position = Vector3(-25.20000, 7.35000, -21.00000)
 
-[node name="Block7" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 2.082)
+[node name="FloeDisc2" parent="Sho_Cresta/Pack4" instance=ExtResource("m15")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.66000, 1.59868, 0.66000)
 
-[node name="Block8" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, -2, 6.246)
+[node name="Hull4" type="CollisionShape3D" parent="Sho_Cresta/Pack4"]
+shape = SubResource("Bank7")
 
-[node name="Block9" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -6.246)
+[node name="Skate" type="StaticBody3D" parent="Sho_Cresta" groups=["slippery"]]
+position = Vector3(-32.80000, 7.21000, -21.00000)
 
-[node name="Block10" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, -2.082)
+[node name="IceLift3" parent="Sho_Cresta/Skate" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="Block11" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 2.082)
+[node name="Contact3" type="CollisionShape3D" parent="Sho_Cresta/Skate"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Block12" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, -2, 6.246)
+[node name="Pack5" type="StaticBody3D" parent="Sho_Cresta"]
+position = Vector3(-43.00000, 7.00000, -21.00000)
 
-[node name="Block13" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -6.246)
+[node name="FloeBank3" parent="Sho_Cresta/Pack5" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.40000, 1.55263, 1.20000)
 
-[node name="Block14" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, -2.082)
+[node name="Hull5" type="CollisionShape3D" parent="Sho_Cresta/Pack5"]
+shape = SubResource("Bank8")
 
-[node name="Block15" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, 2.082)
+[node name="Penguins2" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(-48.00000, 7.00000, -20.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.88000, 0.88000, 0.88000)
 
-[node name="Block16" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.246, -2, 6.246)
+[node name="Star" parent="Gameplay" instance=ExtResource("m16")]
+position = Vector3(-18.00000, 9.15000, -21.00000)
 
-[node name="Sign1" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -6.5)
-billboard = 1
-text = "LA CALOTTA POLARE"
-font_size = 80
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
+[node name="Coin6" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-6.00000, 4.31000, -21.00000)
 
-[node name="HitBlock1" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.1, -2)
-kind = 1
+[node name="Coin7" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-11.00000, 5.21000, -21.00000)
 
-[node name="HitBlock2" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.1, -2)
-kind = 0
+[node name="Coin8" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-18.00000, 7.31000, -21.00000)
 
-[node name="HitBlock3" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -2)
-kind = 2
+[node name="Coin9" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-25.00000, 8.26000, -21.00000)
 
-[node name="HitBlock4" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.1, -2)
-kind = 0
-coins = 5
+[node name="Coin10" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-32.80000, 8.12000, -21.00000)
 
-[node name="HitBlock5" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.1, -2)
-kind = 1
+[node name="Coin11" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-39.00000, 7.91000, -21.00000)
 
-[node name="Livella" parent="Pickups" instance=ExtResource("o_weapon")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
+[node name="Coin12" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-43.00000, 7.91000, -25.00000)
 
-[node name="Coin1" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.8, 4)
+[node name="Ten_Bivio" type="Node3D" parent="."]
 
-[node name="Coin2" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.8, 1.3333)
+[node name="Ramp" type="StaticBody3D" parent="Ten_Bivio"]
+position = Vector3(-43.00000, 7.75000, -31.00000)
+rotation = Vector3(0.17922, 0.00000, 0.00000)
 
-[node name="Coin3" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.8, -1.3333)
+[node name="SkiBridge" parent="Ten_Bivio/Ramp" instance=ExtResource("m17")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.05185)
 
-[node name="Coin4" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.8, -4)
+[node name="Surface" type="CollisionShape3D" parent="Ten_Bivio/Ramp"]
+position = Vector3(0.00000, -0.50000, 0.00000)
+shape = SubResource("Plank9")
 
-[node name="Walker1" parent="Enemies" instance=ExtResource("e_walker")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -5.5)
-routine = 1
-routine_distance = 4.0
+[node name="Pack6" type="StaticBody3D" parent="Ten_Bivio"]
+position = Vector3(-43.00000, 8.50000, -40.00000)
 
-[node name="Snowman1" parent="Decor" instance=ExtResource("o_snowman")]
-transform = Transform3D(0.9211, 0, -0.3894, 0, 1, 0, 0.3894, 0, 0.9211, -6.2, 0, -5.8)
+[node name="FloeBank4" parent="Ten_Bivio/Pack6" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.60000, 1.75000, 1.00000)
 
-[node name="Snowman2" parent="Decor" instance=ExtResource("o_snowman")]
-transform = Transform3D(0.8253, 0, 0.5646, 0, 1, 0, -0.5646, 0, 0.8253, 6.6, 0, 5.6)
+[node name="Hull6" type="CollisionShape3D" parent="Ten_Bivio/Pack6"]
+shape = SubResource("Bank10")
 
-[node name="Deco1" parent="Decor" instance=ExtResource("k_pine")]
-transform = Transform3D(0.1926, 0, -2.1916, 0, 2.2, 0, 2.1916, 0, 0.1926, -7.2, 0, 7)
+[node name="Checkpoint2" parent="Gameplay" instance=ExtResource("m12")]
+position = Vector3(-43.00000, 8.53000, -39.00000)
 
-[node name="Deco2" parent="Decor" instance=ExtResource("k_pine")]
-transform = Transform3D(1.7538, 0, -1.3283, 0, 2.2, 0, 1.3283, 0, 1.7538, 7.2, 0, -7)
+[node name="Pack7" type="StaticBody3D" parent="Ten_Bivio"]
+position = Vector3(-47.00000, 8.50000, -53.00000)
 
-[node name="Deco3" parent="Decor" instance=ExtResource("k_pine")]
-transform = Transform3D(-1.7473, 0, -1.3368, 0, 2.2, 0, 1.3368, 0, -1.7473, -7, 0, -1)
+[node name="FloeDisc3" parent="Ten_Bivio/Pack7" instance=ExtResource("m15")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 1.75000, 1.20000)
 
-[node name="Deco4" parent="Decor" instance=ExtResource("k_pine_small")]
-transform = Transform3D(1.1245, 0, -1.654, 0, 2, 0, 1.654, 0, 1.1245, -3.5, 0, 7.2)
+[node name="Hull7" type="CollisionShape3D" parent="Ten_Bivio/Pack7"]
+shape = SubResource("Bank11")
 
-[node name="Deco5" parent="Decor" instance=ExtResource("k_pine_small")]
-transform = Transform3D(1.8279, 0, -0.8117, 0, 2, 0, 0.8117, 0, 1.8279, 3, 0, 7)
+[node name="Sweeper" parent="Gameplay" instance=ExtResource("m18")]
+position = Vector3(-47.00000, 8.50000, -53.00000)
+degrees_per_second = -67
 
-[node name="Deco6" parent="Decor" instance=ExtResource("k_pine_small")]
-transform = Transform3D(-1.6297, 0, -1.1593, 0, 2, 0, 1.1593, 0, -1.6297, 7.4, 0, 1)
+[node name="Shuttle3" type="AnimatableBody3D" parent="Ten_Bivio"]
+position = Vector3(-38.00000, 8.50000, -49.00000)
+script = ExtResource("m10")
+offset = Vector3(0.00000, 0.00000, -2.00000)
+duration = 2.4
 
-[node name="Block17" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, 1.5, -4.164)
+[node name="IceLift4" parent="Ten_Bivio/Shuttle3" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="Block18" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 10.41, -2.5, -4.164)
+[node name="Contact4" type="CollisionShape3D" parent="Ten_Bivio/Shuttle3"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Star1" parent="Pickups" instance=ExtResource("o_star")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.41, 5.5, -4.165)
+[node name="Shuttle4" type="AnimatableBody3D" parent="Ten_Bivio"]
+position = Vector3(-38.00000, 8.60000, -58.00000)
+script = ExtResource("m10")
+offset = Vector3(0.00000, 1.50000, 0.00000)
+duration = 2.4
 
-[node name="Coin5" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 1.5, -4.165)
+[node name="IceLift5" parent="Ten_Bivio/Shuttle4" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="Coin6" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 3, -4.165)
+[node name="Contact5" type="CollisionShape3D" parent="Ten_Bivio/Shuttle4"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Coin7" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 4.5, -4.165)
+[node name="Star2" parent="Gameplay" instance=ExtResource("m16")]
+position = Vector3(-38.00000, 10.15000, -58.00000)
 
-[node name="Sign2" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.2, -1.2)
-billboard = 1
-text = "Accucciati + salto, poi doppio salto ↑"
-font_size = 32
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
+[node name="Pack8" type="StaticBody3D" parent="Ten_Bivio"]
+position = Vector3(-43.00000, 9.00000, -67.00000)
 
-[node name="Coin8" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -7.5)
+[node name="FloeBank5" parent="Ten_Bivio/Pack8" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.60000, 1.81579, 1.20000)
 
-[node name="Coin9" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5778, -9)
+[node name="Hull8" type="CollisionShape3D" parent="Ten_Bivio/Pack8"]
+shape = SubResource("Bank12")
 
-[node name="Coin10" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5778, -10.5)
+[node name="HeartPickup" parent="Gameplay" instance=ExtResource("m19")]
+position = Vector3(-48.00000, 9.80000, -68.00000)
 
-[node name="Coin11" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -12)
+[node name="RescueBoat" parent="Scenery" instance=ExtResource("m20")]
+position = Vector3(-26.00000, -4.31000, -61.00000)
+rotation = Vector3(0.00000, -0.32000, 0.00000)
+scale = Vector3(1.48000, 1.48000, 1.48000)
 
-[node name="Block19" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -25.404)
+[node name="Coin13" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-43.00000, 8.66000, -31.00000)
 
-[node name="Block20" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -21.24)
+[node name="Coin14" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-43.00000, 9.41000, -35.00000)
 
-[node name="Block21" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -17.076)
+[node name="Coin15" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-47.00000, 9.41000, -44.00000)
 
-[node name="Block22" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, -2, -12.912)
+[node name="Coin16" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-38.00000, 9.41000, -44.00000)
 
-[node name="Block23" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -25.404)
+[node name="Coin17" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-49.00000, 9.41000, -51.00000)
 
-[node name="Block24" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -21.24)
+[node name="Coin18" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-49.00000, 9.41000, -55.00000)
 
-[node name="Block25" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -17.076)
+[node name="Coin19" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-47.00000, 9.41000, -58.00000)
 
-[node name="Block26" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, -12.912)
+[node name="Coin20" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-38.00000, 10.01000, -50.00000)
 
-[node name="Block27" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -25.404)
+[node name="Coin21" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-45.00000, 9.91000, -64.00000)
 
-[node name="Block28" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -21.24)
+[node name="Coin22" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-43.00000, 9.91000, -70.00000)
 
-[node name="Block29" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -17.076)
+[node name="Ketsu_Osservatorio" type="Node3D" parent="."]
 
-[node name="Block30" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, -2, -12.912)
+[node name="Shuttle5" type="AnimatableBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-43.00000, 9.00000, -77.00000)
+script = ExtResource("m10")
+offset = Vector3(0.00000, 3.00000, 0.00000)
+duration = 2.4
 
-[node name="Ice1" type="StaticBody3D" parent="Ice" groups=["slippery"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -19.16)
+[node name="IceLift6" parent="Ketsu_Osservatorio/Shuttle5" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ice/Ice1"]
-shape = SubResource("Ice1_shape")
+[node name="Contact6" type="CollisionShape3D" parent="Ketsu_Osservatorio/Shuttle5"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Mesh" type="MeshInstance3D" parent="Ice/Ice1"]
-mesh = SubResource("Ice1_mesh")
+[node name="Pack9" type="StaticBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-43.00000, 12.35000, -86.00000)
 
-[node name="Sweeper1" parent="Obstacles" instance=ExtResource("o_sweeper")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19.16)
-degrees_per_second = 55.0
+[node name="FloeBank6" parent="Ketsu_Osservatorio/Pack9" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.40000, 2.25658, 1.00000)
 
-[node name="Coin12" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.7, -19.16)
+[node name="Hull9" type="CollisionShape3D" parent="Ketsu_Osservatorio/Pack9"]
+shape = SubResource("Bank13")
 
-[node name="Coin13" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4042, 0.7, -16.7558)
+[node name="Checkpoint3" parent="Gameplay" instance=ExtResource("m12")]
+position = Vector3(-43.00000, 12.38000, -85.00000)
 
-[node name="Coin14" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -15.76)
+[node name="Traverse2" type="Area3D" parent="Gameplay"]
+position = Vector3(-24.35000, 16.00000, -86.00000)
+script = ExtResource("m14")
+size = Vector3(31.30000, 24.00000, 9.00000)
+camera_distance = 15.0
+camera_pitch_degrees = -10.0
+camera_fov = 43.0
+camera_height = 1.4
+recenter_on_exit = false
 
-[node name="Coin15" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4042, 0.7, -16.7558)
+[node name="Shuttle6" type="AnimatableBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-32.30000, 12.35000, -86.00000)
+script = ExtResource("m10")
+offset = Vector3(3.00000, 0.00000, 0.00000)
+duration = 2.4
 
-[node name="Coin16" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.7, -19.16)
+[node name="IceLift7" parent="Ketsu_Osservatorio/Shuttle6" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="Coin17" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4042, 0.7, -21.5642)
+[node name="Contact7" type="CollisionShape3D" parent="Ketsu_Osservatorio/Shuttle6"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Coin18" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -22.56)
+[node name="Pack10" type="StaticBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-23.00000, 13.00000, -86.00000)
 
-[node name="Coin19" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4042, 0.7, -21.5642)
+[node name="FloeDisc4" parent="Ketsu_Osservatorio/Pack10" instance=ExtResource("m15")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.60000, 2.34211, 0.60000)
 
-[node name="Sign3" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -11.5)
-billboard = 1
-text = "Ghiaccio: si scivola!"
-font_size = 44
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
+[node name="Hull10" type="CollisionShape3D" parent="Ketsu_Osservatorio/Pack10"]
+shape = SubResource("Bank14")
 
-[node name="Deco7" parent="Decor" instance=ExtResource("k_pine_small")]
-transform = Transform3D(1.7401, 0, 0.9859, 0, 2, 0, -0.9859, 0, 1.7401, -5.4, 0, -26.4)
+[node name="Shuttle7" type="AnimatableBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-16.10000, 13.00000, -86.00000)
+script = ExtResource("m10")
+offset = Vector3(0.00000, 2.70000, 0.00000)
+duration = 2.4
 
-[node name="Deco8" parent="Decor" instance=ExtResource("k_pine_small")]
-transform = Transform3D(0.6234, 0, 1.9003, 0, 2, 0, -1.9003, 0, 0.6234, 5.4, 0, -12)
+[node name="IceLift8" parent="Ketsu_Osservatorio/Shuttle7" instance=ExtResource("m11")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.00000)
 
-[node name="Block31" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2.5, -31.17)
+[node name="Contact8" type="CollisionShape3D" parent="Ketsu_Osservatorio/Shuttle7"]
+position = Vector3(0.00000, -0.44000, 0.00000)
+shape = SubResource("Pad")
 
-[node name="Coin20" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -31.17)
+[node name="Pack11" type="StaticBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-6.00000, 15.90000, -86.00000)
 
-[node name="Block32" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -1, -36.934)
+[node name="FloeBank7" parent="Ketsu_Osservatorio/Pack11" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 2.72368, 1.20000)
 
-[node name="Coin21" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -36.934)
+[node name="Hull11" type="CollisionShape3D" parent="Ketsu_Osservatorio/Pack11"]
+shape = SubResource("Bank15")
 
-[node name="Block33" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.5, -42.698)
+[node name="Ramp2" type="StaticBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-6.00000, 16.55000, -96.50000)
+rotation = Vector3(0.13978, 0.00000, 0.00000)
 
-[node name="Coin22" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, -42.698)
+[node name="SkiBridge2" parent="Ketsu_Osservatorio/Ramp2" instance=ExtResource("m17")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.00000, 1.00000, 1.16638)
 
-[node name="Block34" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, -48.462)
+[node name="Surface2" type="CollisionShape3D" parent="Ketsu_Osservatorio/Ramp2"]
+position = Vector3(0.00000, -0.50000, 0.00000)
+shape = SubResource("Plank16")
 
-[node name="Coin23" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, -48.462)
+[node name="Pack12" type="StaticBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(-6.00000, 17.20000, -107.00000)
 
-[node name="Agent1" parent="Enemies" instance=ExtResource("e_agent")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 8.5, -40)
-routine = 1
-routine_distance = 3.0
-action_radius = 9.0
+[node name="FloeBank8" parent="Ketsu_Osservatorio/Pack12" instance=ExtResource("m6")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.80000, 2.89474, 1.20000)
 
-[node name="Block35" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, 4, -62.55)
+[node name="Hull12" type="CollisionShape3D" parent="Ketsu_Osservatorio/Pack12"]
+shape = SubResource("Bank17")
 
-[node name="Block36" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, 4, -58.386)
+[node name="WeatherLab2" parent="Scenery" instance=ExtResource("m9")]
+position = Vector3(-11.50000, 17.20000, -109.00000)
+rotation = Vector3(0.00000, 0.45000, 0.00000)
+scale = Vector3(1.02000, 1.02000, 1.02000)
 
-[node name="Block37" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.164, 4, -54.222)
+[node name="Penguins3" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(0.00000, 17.20000, -106.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.10000, 1.10000, 1.10000)
 
-[node name="Block38" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 4, -62.55)
+[node name="Pack13" type="StaticBody3D" parent="Ketsu_Osservatorio"]
+position = Vector3(3.30000, 16.90000, -86.00000)
 
-[node name="Block39" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 4, -58.386)
+[node name="FloeDisc5" parent="Ketsu_Osservatorio/Pack13" instance=ExtResource("m15")]
+position = Vector3(0.00000, 0.00000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(0.50000, 2.85526, 0.50000)
 
-[node name="Block40" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 4, -54.222)
+[node name="Hull13" type="CollisionShape3D" parent="Ketsu_Osservatorio/Pack13"]
+shape = SubResource("Bank18")
 
-[node name="Block41" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, 4, -62.55)
+[node name="Star3" parent="Gameplay" instance=ExtResource("m16")]
+position = Vector3(3.30000, 16.93000, -86.00000)
 
-[node name="Block42" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, 4, -58.386)
+[node name="GlacierGate2" parent="Scenery" instance=ExtResource("m5")]
+position = Vector3(-6.00000, 17.20000, -108.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.08000, 1.08000, 1.08000)
 
-[node name="Block43" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.164, 4, -54.222)
+[node name="Goal" parent="Gameplay" instance=ExtResource("m21")]
+position = Vector3(-6.00000, 18.44000, -108.00000)
 
-[node name="Check1" parent="Obstacles" instance=ExtResource("o_check")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 6, -54)
+[node name="Coin23" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-43.00000, 12.71000, -77.00000)
 
-[node name="HitBlock6" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 9.1, -56.5)
-kind = 2
+[node name="Coin24" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-43.00000, 13.26000, -82.00000)
 
-[node name="HitBlock7" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 9.1, -56.5)
-kind = 0
-coins = 3
+[node name="Coin25" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-39.00000, 13.26000, -86.00000)
 
-[node name="Walker2" parent="Enemies" instance=ExtResource("e_walker")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 6, -60)
-routine = 2
-routine_distance = 2.0
+[node name="Coin26" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-31.00000, 14.11000, -86.00000)
 
-[node name="Spring1" parent="Obstacles" instance=ExtResource("o_pad")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -62.6)
+[node name="Coin27" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-23.00000, 13.91000, -86.00000)
 
-[node name="Coin24" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -63.4)
+[node name="Coin28" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-16.00000, 16.31000, -86.00000)
 
-[node name="Coin25" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -64.1333)
+[node name="Coin29" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-9.00000, 16.81000, -86.00000)
 
-[node name="Coin26" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, -64.8667)
+[node name="Coin30" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-1.00000, 16.81000, -86.00000)
 
-[node name="Coin27" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -65.6)
+[node name="Coin31" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-6.00000, 16.81000, -91.00000)
 
-[node name="Sign4" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.6, -60.4)
-billboard = 1
-text = "Molla ↑"
-font_size = 44
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
+[node name="Coin32" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-6.00000, 17.39000, -96.00000)
 
-[node name="Snowman3" parent="Decor" instance=ExtResource("o_snowman")]
-transform = Transform3D(0.9553, 0, 0.2955, 0, 1, 0, -0.2955, 0, 0.9553, 4.5, 6, -63)
+[node name="Coin33" parent="Gameplay" instance=ExtResource("m13")]
+position = Vector3(-6.00000, 18.11000, -102.00000)
 
-[node name="Deco9" parent="Decor" instance=ExtResource("k_tree")]
-transform = Transform3D(0.2093, 0, 2.19, 0, 2.2, 0, -2.19, 0, 0.2093, -5.2, 6, -63.2)
-
-[node name="Block44" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, 12, -72.246)
-
-[node name="Block45" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2.082, 12, -68.082)
-
-[node name="Block46" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, 12, -72.246)
-
-[node name="Block47" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.082, 12, -68.082)
-
-[node name="Sign5" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.2, -67)
-billboard = 1
-text = "BINARI!  Saltaci sopra"
-font_size = 52
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
-
-[node name="Sign6" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.4, -67)
-billboard = 1
-text = "Salto + ← → per cambiare binario"
-font_size = 34
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
-
-[node name="Heart1" parent="Pickups" instance=ExtResource("o_heart")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 15, -68)
-
-[node name="CameraZoneRails" type="Area3D" parent="Rails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 10, -113)
-script = ExtResource("7_camzone")
-size = Vector3(24, 22, 78)
-pitch_degrees = -14.0
-distance = 9.0
-
-[node name="RailMain" type="Path3D" parent="Rails"]
-script = ExtResource("6_rail")
-curve = SubResource("RailMain_curve")
-
-[node name="RailLeft" type="Path3D" parent="Rails"]
-script = ExtResource("6_rail")
-curve = SubResource("RailLeft_curve")
-rail_color = Color(0.75, 0.88, 1, 1)
-
-[node name="RailRight" type="Path3D" parent="Rails"]
-script = ExtResource("6_rail")
-curve = SubResource("RailRight_curve")
-rail_color = Color(0.75, 0.88, 1, 1)
-
-[node name="Coin28" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.144, 14.9892, -76.0728)
-
-[node name="Coin29" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2218, 14.7703, -79.4548)
-
-[node name="Coin30" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1436, 14.5351, -82.5497)
-
-[node name="Coin31" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.408, 14.1552, -86.0768)
-
-[node name="Coin32" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3955, 12.86, -95.041)
-
-[node name="Coin33" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3205, 12.3315, -99.075)
-
-[node name="Coin34" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0963, 11.8987, -102.943)
-
-[node name="Coin35" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 11.1859, -110.005)
-
-[node name="Coin36" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 10.7699, -114.166)
-
-[node name="Coin37" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 10.4, -118)
-
-[node name="Coin38" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 10.0359, -121.953)
-
-[node name="Coin39" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 9.6625, -126.125)
-
-[node name="Coin40" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 11.1859, -110.005)
-
-[node name="Coin41" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 10.7699, -114.166)
-
-[node name="Coin42" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 10.4, -118)
-
-[node name="Coin43" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 10.0359, -121.953)
-
-[node name="Coin44" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 9.6625, -126.125)
-
-[node name="Coin45" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.8341, -136.084)
-
-[node name="Coin46" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.5212, -140.062)
-
-[node name="Coin47" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.2608, -144.112)
-
-[node name="Coin48" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.2797, -147.977)
-
-[node name="Saw1" parent="Obstacles" instance=ExtResource("o_saw")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.1194, 10.2591, -112.082)
-offset = Vector3(0, 0, 0)
-
-[node name="Saw2" parent="Obstacles" instance=ExtResource("o_saw")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.6, 8.5316, -131.024)
-offset = Vector3(0, 0, 0)
-
-[node name="Saw3" parent="Obstacles" instance=ExtResource("o_saw")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.4, 8.5316, -131.024)
-offset = Vector3(0, 0, 0)
-
-[node name="Star2" parent="Pickups" instance=ExtResource("o_star")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5692, 15.3007, -89.9269)
-
-[node name="Agent2" parent="Enemies" instance=ExtResource("e_agent")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 13.5, -112)
-routine = 2
-routine_distance = 3.0
-action_radius = 11.0
-action_height = 8.0
-
-[node name="Block48" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.164, 2, -166.574)
-
-[node name="Block49" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.164, 2, -162.41)
-
-[node name="Block50" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.164, 2, -158.246)
-
-[node name="Block51" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.164, 2, -154.082)
-
-[node name="Block52" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 2, -166.574)
-
-[node name="Block53" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 2, -162.41)
-
-[node name="Block54" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 2, -158.246)
-
-[node name="Block55" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 2, -154.082)
-
-[node name="Block56" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.836, 2, -166.574)
-
-[node name="Block57" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.836, 2, -162.41)
-
-[node name="Block58" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.836, 2, -158.246)
-
-[node name="Block59" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.836, 2, -154.082)
-
-[node name="Check2" parent="Obstacles" instance=ExtResource("o_check")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 4, -154)
-
-[node name="Heart2" parent="Pickups" instance=ExtResource("o_heart")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5, -166.5)
-
-[node name="HitBlock8" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.1, -164.5)
-kind = 1
-
-[node name="HitBlock9" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 7.1, -164.5)
-kind = 0
-
-[node name="HitBlock10" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7.1, -164.5)
-kind = 0
-
-[node name="HitBlock11" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 7.1, -164.5)
-kind = 0
-
-[node name="HitBlock12" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7.1, -164.5)
-kind = 1
-
-[node name="Deco10" parent="Decor" instance=ExtResource("k_pine")]
-transform = Transform3D(0.386, 0, -2.1659, 0, 2.2, 0, 2.1659, 0, 0.386, -11, 4, -167)
-
-[node name="Deco11" parent="Decor" instance=ExtResource("k_pine_small")]
-transform = Transform3D(-1.9471, 0, 0.4569, 0, 2, 0, -0.4569, 0, -1.9471, -0.8, 4, -157.5)
-
-[node name="FallingPlatform1" parent="Obstacles" instance=ExtResource("o_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, -172)
-
-[node name="Coin49" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5, -172)
-
-[node name="FallingPlatform2" parent="Obstacles" instance=ExtResource("o_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -176)
-
-[node name="Coin50" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5, -176)
-
-[node name="FallingPlatform3" parent="Obstacles" instance=ExtResource("o_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, -180)
-
-[node name="Coin51" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5, -180)
-
-[node name="FallingPlatform4" parent="Obstacles" instance=ExtResource("o_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -184)
-
-[node name="Coin52" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5, -184)
-
-[node name="FallingPlatform5" parent="Obstacles" instance=ExtResource("o_fall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4, -188)
-
-[node name="Coin53" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 5, -188)
-
-[node name="Sign7" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7, -170)
-billboard = 1
-text = "Non fermarti!"
-font_size = 48
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
-
-[node name="Block60" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.246, 2, -206.074)
-
-[node name="Block61" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.246, 2, -201.91)
-
-[node name="Block62" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.246, 2, -197.746)
-
-[node name="Block63" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.246, 2, -193.582)
-
-[node name="Block64" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.082, 2, -206.074)
-
-[node name="Block65" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.082, 2, -201.91)
-
-[node name="Block66" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.082, 2, -197.746)
-
-[node name="Block67" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8.082, 2, -193.582)
-
-[node name="Block68" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.918, 2, -206.074)
-
-[node name="Block69" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.918, 2, -201.91)
-
-[node name="Block70" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.918, 2, -197.746)
-
-[node name="Block71" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.918, 2, -193.582)
-
-[node name="Block72" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.246, 2, -206.074)
-
-[node name="Block73" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.246, 2, -201.91)
-
-[node name="Block74" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.246, 2, -197.746)
-
-[node name="Block75" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.246, 2, -193.582)
-
-[node name="Ice2" type="StaticBody3D" parent="Ice" groups=["slippery"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3.95, -199.9)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ice/Ice2"]
-shape = SubResource("Ice2_shape")
-
-[node name="Mesh" type="MeshInstance3D" parent="Ice/Ice2"]
-mesh = SubResource("Ice2_mesh")
-
-[node name="Walker3" parent="Enemies" instance=ExtResource("e_walker")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 4, -196)
-routine = 1
-routine_distance = 4.0
-action_radius = 6.0
-
-[node name="Walker4" parent="Enemies" instance=ExtResource("e_walker")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4, -204)
-routine = 2
-routine_distance = 2.5
-action_radius = 6.0
-
-[node name="Agent3" parent="Enemies" instance=ExtResource("e_agent")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9, -200)
-routine = 1
-routine_distance = 3.0
-action_radius = 9.0
-
-[node name="HitBlock13" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, 7.3, -200)
-kind = 1
-
-[node name="HitBlock14" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 7.3, -200)
-kind = 0
-
-[node name="HitBlock15" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 7.3, -200)
-kind = 0
-coins = 3
-
-[node name="HitBlock16" parent="Blocks" instance=ExtResource("o_block")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 7.3, -200)
-kind = 1
-
-[node name="Coin54" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.8, -193.5)
-
-[node name="Coin55" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.8, -196.625)
-
-[node name="Coin56" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.8, -199.75)
-
-[node name="Coin57" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.8, -202.875)
-
-[node name="Coin58" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.8, -206)
-
-[node name="Tower1" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.42, 4, -201)
-
-[node name="Tower2" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.42, 8, -201)
-
-[node name="Tower3" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3.16, 4, -201)
-
-[node name="Tower4" parent="Terrain" instance=ExtResource("k_tall")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3.16, 8, -201)
-
-[node name="Star3" parent="Pickups" instance=ExtResource("o_star")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.16, 12, -201)
-
-[node name="Coin59" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 6, -201)
-
-[node name="Coin60" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 7.6667, -201)
-
-[node name="Coin61" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 9.3333, -201)
-
-[node name="Coin62" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 11, -201)
-
-[node name="Sign8" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 5.6, -198.4)
-billboard = 1
-text = "Salto a muro ↑"
-font_size = 40
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
-
-[node name="Snowman4" parent="Decor" instance=ExtResource("o_snowman")]
-transform = Transform3D(0.6967, 0, -0.7174, 0, 1, 0, 0.7174, 0, 0.6967, -13.2, 4, -207)
-
-[node name="Deco12" parent="Decor" instance=ExtResource("k_tree")]
-transform = Transform3D(-0.3671, 0, -2.1692, 0, 2.2, 0, 2.1692, 0, -0.3671, -13.4, 4, -192.4)
-
-[node name="Block76" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 3, -210.242)
-
-[node name="Coin63" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.8, -210.242)
-
-[node name="Block77" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 4, -214.406)
-
-[node name="Coin64" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.8, -214.406)
-
-[node name="Block78" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 5, -218.57)
-
-[node name="Coin65" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7.8, -218.57)
-
-[node name="Block79" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 6, -222.734)
-
-[node name="Coin66" parent="Coins" instance=ExtResource("o_coin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.8, -222.734)
-
-[node name="Block80" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.164, 7, -231.066)
-
-[node name="Block81" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10.164, 7, -226.902)
-
-[node name="Block82" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 7, -231.066)
-
-[node name="Block83" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -6, 7, -226.902)
-
-[node name="Block84" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.836, 7, -231.066)
-
-[node name="Block85" parent="Terrain" instance=ExtResource("k_large")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1.836, 7, -226.902)
-
-[node name="Goal" parent="." instance=ExtResource("o_goal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 10.2, -230)
-
-[node name="Deco13" parent="Decor" instance=ExtResource("k_flag")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -11.5, 9, -232.4)
-
-[node name="Deco14" parent="Decor" instance=ExtResource("k_flag")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -0.5, 9, -232.4)
-
-[node name="Deco15" parent="Decor" instance=ExtResource("k_chest")]
-transform = Transform3D(1.8421, 0, -0.7788, 0, 2, 0, 0.7788, 0, 1.8421, -2.4, 9, -226.5)
-
-[node name="Snowman5" parent="Decor" instance=ExtResource("o_snowman")]
-transform = Transform3D(0.9553, 0, -0.2955, 0, 1, 0, 0.2955, 0, 0.9553, -10, 9, -226.5)
-
-[node name="Sign9" type="Label3D" parent="Signs"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 14, -230)
-billboard = 1
-text = "TRAGUARDO"
-font_size = 72
-outline_size = 14
-modulate = Color(0.85, 0.95, 1, 1)
-outline_modulate = Color(0.1, 0.2, 0.4, 1)
-pixel_size = 0.01
-
-[node name="Cloud1" type="Node3D" parent="Clouds"]
-transform = Transform3D(-0.1056, 0, -1.6373, 0, 1.6407, 0, 1.6373, 0, -0.1056, -22.9727, 18.2564, -17.6187)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud1"]
-transform = Transform3D(1.6321, 0, 0, 0, 1.1425, 0, 0, 0, 1.6321, -3.6902, 0.227, 0.5565)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud1"]
-transform = Transform3D(2.4256, 0, 0, 0, 1.6979, 0, 0, 0, 2.4256, -1.2199, -0.3133, 0.254)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud1"]
-transform = Transform3D(2.206, 0, 0, 0, 1.5442, 0, 0, 0, 2.206, 0.306, -0.2222, -0.0634)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud1"]
-transform = Transform3D(1.5072, 0, 0, 0, 1.0551, 0, 0, 0, 1.5072, 2.6346, 0.4655, 0.1143)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud2" type="Node3D" parent="Clouds"]
-transform = Transform3D(-1.2932, 0, -0.7764, 0, 1.5084, 0, 0.7764, 0, -1.2932, 22.875, 26.4804, -26.598)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud2"]
-transform = Transform3D(1.7458, 0, 0, 0, 1.2221, 0, 0, 0, 1.7458, -3.5486, -0.1668, -0.5768)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud2"]
-transform = Transform3D(2.3569, 0, 0, 0, 1.6498, 0, 0, 0, 2.3569, -2.0189, 0.0627, 1.1939)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud2"]
-transform = Transform3D(2.0226, 0, 0, 0, 1.4159, 0, 0, 0, 2.0226, 0.448, 0.3009, -0.8518)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud2"]
-transform = Transform3D(2.2085, 0, 0, 0, 1.546, 0, 0, 0, 2.2085, 1.7664, 0.5135, 0.324)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud2"]
-transform = Transform3D(1.9294, 0, 0, 0, 1.3506, 0, 0, 0, 1.9294, 3.7837, 0.0359, 0.213)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud3" type="Node3D" parent="Clouds"]
-transform = Transform3D(0.1169, 0, 1.2233, 0, 1.2289, 0, -1.2233, 0, 0.1169, -35.182, -13.4455, -33.9245)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud3"]
-transform = Transform3D(2.4345, 0, 0, 0, 1.7042, 0, 0, 0, 2.4345, -3.8779, 0.5346, -0.5018)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud3"]
-transform = Transform3D(1.4308, 0, 0, 0, 1.0016, 0, 0, 0, 1.4308, -1.7429, -0.3174, 1.1147)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud3"]
-transform = Transform3D(1.7428, 0, 0, 0, 1.22, 0, 0, 0, 1.7428, 0.4752, -0.0729, -0.4253)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud3"]
-transform = Transform3D(1.786, 0, 0, 0, 1.2502, 0, 0, 0, 1.786, 1.8529, 0.2519, 0.8673)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud3"]
-transform = Transform3D(2.4434, 0, 0, 0, 1.7104, 0, 0, 0, 2.4434, 4.28, -0.3222, 0.2826)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud4" type="Node3D" parent="Clouds"]
-transform = Transform3D(1.329, 0, -0.0786, 0, 1.3313, 0, 0.0786, 0, 1.329, 14.5923, -5.3437, -41.8473)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud4"]
-transform = Transform3D(1.9457, 0, 0, 0, 1.362, 0, 0, 0, 1.9457, -3.6348, 0.4043, 1.1932)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud4"]
-transform = Transform3D(2.0857, 0, 0, 0, 1.46, 0, 0, 0, 2.0857, -1.6607, -0.1928, 0.9997)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud4"]
-transform = Transform3D(1.5363, 0, 0, 0, 1.0754, 0, 0, 0, 1.5363, -0.1378, 0.3371, 0.2293)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud5" type="Node3D" parent="Clouds"]
-transform = Transform3D(0.5263, 0, 0.8919, 0, 1.0356, 0, -0.8919, 0, 0.5263, -28.3784, -11.1071, -51.235)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud5"]
-transform = Transform3D(2.3286, 0, 0, 0, 1.63, 0, 0, 0, 2.3286, -3.5907, 0.5877, -0.0534)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud5"]
-transform = Transform3D(1.6902, 0, 0, 0, 1.1832, 0, 0, 0, 1.6902, -1.6894, -0.3631, -0.1891)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud5"]
-transform = Transform3D(1.6983, 0, 0, 0, 1.1888, 0, 0, 0, 1.6983, 0.6893, 0.431, -0.0034)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud5"]
-transform = Transform3D(1.438, 0, 0, 0, 1.0066, 0, 0, 0, 1.438, 1.9544, -0.1576, -0.7006)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud6" type="Node3D" parent="Clouds"]
-transform = Transform3D(1.5626, 0, 0.0927, 0, 1.5653, 0, -0.0927, 0, 1.5626, 14.6923, -5.6477, -67.1483)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud6"]
-transform = Transform3D(2.5553, 0, 0, 0, 1.7887, 0, 0, 0, 2.5553, -3.347, 0.4709, 0.5216)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud6"]
-transform = Transform3D(1.4486, 0, 0, 0, 1.014, 0, 0, 0, 1.4486, -1.7125, 0.0301, 1.0318)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud6"]
-transform = Transform3D(2.0868, 0, 0, 0, 1.4607, 0, 0, 0, 2.0868, 0.7441, -0.2345, -0.4891)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud6"]
-transform = Transform3D(1.9655, 0, 0, 0, 1.3758, 0, 0, 0, 1.9655, 2.6007, -0.085, -0.192)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud7" type="Node3D" parent="Clouds"]
-transform = Transform3D(-0.3492, 0, -1.8255, 0, 1.8586, 0, 1.8255, 0, -0.3492, 18.4321, -9.5325, -77.2781)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud7"]
-transform = Transform3D(2.202, 0, 0, 0, 1.5414, 0, 0, 0, 2.202, -3.9555, 0.499, -0.8937)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud7"]
-transform = Transform3D(2.5622, 0, 0, 0, 1.7936, 0, 0, 0, 2.5622, -1.4328, -0.3395, -0.7986)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud7"]
-transform = Transform3D(2.1622, 0, 0, 0, 1.5136, 0, 0, 0, 2.1622, 0.3692, 0.3465, 1.026)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud7"]
-transform = Transform3D(1.6622, 0, 0, 0, 1.1636, 0, 0, 0, 1.6622, 1.7033, 0.5224, -1.1685)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud7"]
-transform = Transform3D(2.4517, 0, 0, 0, 1.7162, 0, 0, 0, 2.4517, 3.7159, 0.4099, 0.6791)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud8" type="Node3D" parent="Clouds"]
-transform = Transform3D(1.0345, 0, 0.8369, 0, 1.3306, 0, -0.8369, 0, 1.0345, -34.6954, -7.9567, -81.977)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud8"]
-transform = Transform3D(2.4983, 0, 0, 0, 1.7488, 0, 0, 0, 2.4983, -3.5604, -0.321, 0.469)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud8"]
-transform = Transform3D(1.5355, 0, 0, 0, 1.0748, 0, 0, 0, 1.5355, -1.5392, -0.143, 0.6579)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud8"]
-transform = Transform3D(1.4497, 0, 0, 0, 1.0148, 0, 0, 0, 1.4497, -0.1203, 0.4791, 0.9721)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud8"]
-transform = Transform3D(1.7563, 0, 0, 0, 1.2294, 0, 0, 0, 1.7563, 2.0469, -0.3253, 1.1037)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud9" type="Node3D" parent="Clouds"]
-transform = Transform3D(1.4534, 0, 0.3126, 0, 1.4867, 0, -0.3126, 0, 1.4534, -32.9604, -11.8967, -95.3698)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud9"]
-transform = Transform3D(1.4926, 0, 0, 0, 1.0448, 0, 0, 0, 1.4926, -3.0842, 0.3984, -0.3219)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud9"]
-transform = Transform3D(2.5995, 0, 0, 0, 1.8197, 0, 0, 0, 2.5995, -1.6841, 0.3112, -0.1338)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud9"]
-transform = Transform3D(2.1543, 0, 0, 0, 1.508, 0, 0, 0, 2.1543, 0.7407, 0.2369, 1.0314)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud10" type="Node3D" parent="Clouds"]
-transform = Transform3D(0.6956, 0, -0.9487, 0, 1.1764, 0, 0.9487, 0, 0.6956, -33.1686, -6.1314, -105.171)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud10"]
-transform = Transform3D(2.4318, 0, 0, 0, 1.7022, 0, 0, 0, 2.4318, -3.7414, 0.5738, -1.1883)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud10"]
-transform = Transform3D(1.6024, 0, 0, 0, 1.1217, 0, 0, 0, 1.6024, -1.4519, -0.279, -0.934)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud10"]
-transform = Transform3D(2.3435, 0, 0, 0, 1.6404, 0, 0, 0, 2.3435, 0.401, 0.1263, 0.0497)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud10"]
-transform = Transform3D(1.8934, 0, 0, 0, 1.3254, 0, 0, 0, 1.8934, 1.9935, -0.1708, -0.767)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud11" type="Node3D" parent="Clouds"]
-transform = Transform3D(-1.8719, 0, -0.3934, 0, 1.9128, 0, 0.3934, 0, -1.8719, -30.8579, -11.1805, -112.088)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud11"]
-transform = Transform3D(1.7668, 0, 0, 0, 1.2367, 0, 0, 0, 1.7668, -3.1325, 0.3868, 0.2712)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud11"]
-transform = Transform3D(1.9305, 0, 0, 0, 1.3513, 0, 0, 0, 1.9305, -1.9593, 0.371, -0.3308)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud11"]
-transform = Transform3D(2.1945, 0, 0, 0, 1.5362, 0, 0, 0, 2.1945, -0.0667, -0.3174, -0.8545)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud11"]
-transform = Transform3D(2.3708, 0, 0, 0, 1.6596, 0, 0, 0, 2.3708, 1.8777, 0.5019, -0.3072)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud11"]
-transform = Transform3D(2.0912, 0, 0, 0, 1.4638, 0, 0, 0, 2.0912, 3.9504, 0.2208, -0.9757)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud12" type="Node3D" parent="Clouds"]
-transform = Transform3D(-1.497, 0, 1.1427, 0, 1.8833, 0, -1.1427, 0, -1.497, -24.2633, -12.4284, -125.78)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud12"]
-transform = Transform3D(2.5393, 0, 0, 0, 1.7775, 0, 0, 0, 2.5393, -3.1702, 0.4011, 0.7374)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud12"]
-transform = Transform3D(2.544, 0, 0, 0, 1.7808, 0, 0, 0, 2.544, -1.9415, 0.1842, -0.0114)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud12"]
-transform = Transform3D(2.0886, 0, 0, 0, 1.462, 0, 0, 0, 2.0886, 0.7379, 0.3603, 1.1243)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud12"]
-transform = Transform3D(1.5402, 0, 0, 0, 1.0781, 0, 0, 0, 1.5402, 2.3516, 0.2754, 0.5885)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud12"]
-transform = Transform3D(2.1414, 0, 0, 0, 1.499, 0, 0, 0, 2.1414, 4.4313, -0.0971, 1.0268)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud13" type="Node3D" parent="Clouds"]
-transform = Transform3D(-0.5697, 0, -1.0905, 0, 1.2304, 0, 1.0905, 0, -0.5697, -35.0406, 21.0968, -135.751)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud13"]
-transform = Transform3D(2.0357, 0, 0, 0, 1.425, 0, 0, 0, 2.0357, -3.5481, 0.4029, 0.0151)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud13"]
-transform = Transform3D(2.5634, 0, 0, 0, 1.7944, 0, 0, 0, 2.5634, -1.7869, 0.0383, 0.2115)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud13"]
-transform = Transform3D(1.7015, 0, 0, 0, 1.1911, 0, 0, 0, 1.7015, 0.6974, 0.0585, 0.1467)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud13"]
-transform = Transform3D(2.3912, 0, 0, 0, 1.6738, 0, 0, 0, 2.3912, 2.1042, -0.0114, -1.133)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud13"]
-transform = Transform3D(2.0136, 0, 0, 0, 1.4095, 0, 0, 0, 2.0136, 4.0582, 0.5651, 0.3134)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud14" type="Node3D" parent="Clouds"]
-transform = Transform3D(-1.6226, 0, -0.2377, 0, 1.6399, 0, 0.2377, 0, -1.6226, 29.2948, 22.8345, -146.221)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud14"]
-transform = Transform3D(2.3335, 0, 0, 0, 1.6335, 0, 0, 0, 2.3335, -3.8513, -0.1617, -0.4819)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud14"]
-transform = Transform3D(2.5375, 0, 0, 0, 1.7763, 0, 0, 0, 2.5375, -1.9367, 0.3904, 0.4337)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud14"]
-transform = Transform3D(2.0566, 0, 0, 0, 1.4396, 0, 0, 0, 2.0566, 0.7593, -0.1377, 0.0585)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud14"]
-transform = Transform3D(1.589, 0, 0, 0, 1.1123, 0, 0, 0, 1.589, 1.7968, -0.3683, -0.4404)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud14"]
-transform = Transform3D(1.5461, 0, 0, 0, 1.0823, 0, 0, 0, 1.5461, 3.6613, 0.5925, -0.5063)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud15" type="Node3D" parent="Clouds"]
-transform = Transform3D(-0.3586, 0, 1.8439, 0, 1.8785, 0, -1.8439, 0, -0.3586, -31.8952, -5.4265, -151.878)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud15"]
-transform = Transform3D(1.8372, 0, 0, 0, 1.286, 0, 0, 0, 1.8372, -3.9974, 0.4805, -0.8261)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud15"]
-transform = Transform3D(1.8943, 0, 0, 0, 1.326, 0, 0, 0, 1.8943, -1.8849, -0.1019, 0.0182)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud15"]
-transform = Transform3D(1.8512, 0, 0, 0, 1.2958, 0, 0, 0, 1.8512, -0.0366, 0.4897, 0.0356)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud15"]
-transform = Transform3D(2.0448, 0, 0, 0, 1.4314, 0, 0, 0, 2.0448, 2.0029, 0.0006, -0.7914)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud15"]
-transform = Transform3D(1.4743, 0, 0, 0, 1.032, 0, 0, 0, 1.4743, 4.5805, -0.1214, 0.4229)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud16" type="Node3D" parent="Clouds"]
-transform = Transform3D(0.1192, 0, -1.0084, 0, 1.0154, 0, 1.0084, 0, 0.1192, -19.6306, -8.5159, -166.568)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud16"]
-transform = Transform3D(1.972, 0, 0, 0, 1.3804, 0, 0, 0, 1.972, -3.2815, -0.2149, 0.7812)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud16"]
-transform = Transform3D(2.5957, 0, 0, 0, 1.817, 0, 0, 0, 2.5957, -1.3935, 0.5212, 1.0491)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud16"]
-transform = Transform3D(1.8553, 0, 0, 0, 1.2987, 0, 0, 0, 1.8553, 0.6475, 0.4338, 0.2093)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud17" type="Node3D" parent="Clouds"]
-transform = Transform3D(1.5565, 0, -0.3709, 0, 1.6001, 0, 0.3709, 0, 1.5565, 17.7978, -5.9255, -178.143)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud17"]
-transform = Transform3D(1.6544, 0, 0, 0, 1.1581, 0, 0, 0, 1.6544, -3.421, 0.4023, 0.2185)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud17"]
-transform = Transform3D(2.3412, 0, 0, 0, 1.6388, 0, 0, 0, 2.3412, -1.6225, 0.4338, 0.7376)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud17"]
-transform = Transform3D(1.5, 0, 0, 0, 1.05, 0, 0, 0, 1.5, 0.036, -0.084, -0.9515)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud17"]
-transform = Transform3D(2.5707, 0, 0, 0, 1.7995, 0, 0, 0, 2.5707, 1.7382, -0.0777, -0.0572)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff5" type="MeshInstance3D" parent="Clouds/Cloud17"]
-transform = Transform3D(2.5462, 0, 0, 0, 1.7824, 0, 0, 0, 2.5462, 4.5283, -0.2229, -1.0964)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud18" type="Node3D" parent="Clouds"]
-transform = Transform3D(1.0377, 0, -1.2201, 0, 1.6017, 0, 1.2201, 0, 1.0377, -18.7404, -10.9725, -184.847)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud18"]
-transform = Transform3D(1.5401, 0, 0, 0, 1.0781, 0, 0, 0, 1.5401, -3.0215, 0.4267, 0.0223)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud18"]
-transform = Transform3D(1.4011, 0, 0, 0, 0.9808, 0, 0, 0, 1.4011, -1.2561, 0.2234, 0.2934)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud18"]
-transform = Transform3D(1.4219, 0, 0, 0, 0.9953, 0, 0, 0, 1.4219, 0.533, -0.3657, -0.0526)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud18"]
-transform = Transform3D(1.5738, 0, 0, 0, 1.1017, 0, 0, 0, 1.5738, 2.0598, 0.4902, 0.5961)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud19" type="Node3D" parent="Clouds"]
-transform = Transform3D(-1.1719, 0, -0.0465, 0, 1.1729, 0, 0.0465, 0, -1.1719, 28.3002, -10.3764, -192.473)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud19"]
-transform = Transform3D(2.3048, 0, 0, 0, 1.6134, 0, 0, 0, 2.3048, -3.1373, -0.1012, 0.4578)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud19"]
-transform = Transform3D(2.3466, 0, 0, 0, 1.6426, 0, 0, 0, 2.3466, -1.3954, 0.0374, -0.7803)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud19"]
-transform = Transform3D(1.4215, 0, 0, 0, 0.9951, 0, 0, 0, 1.4215, 0.687, 0.5318, -0.5377)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud20" type="Node3D" parent="Clouds"]
-transform = Transform3D(0.4335, 0, -1.6957, 0, 1.7503, 0, 1.6957, 0, 0.4335, 30.0482, 22.0956, -202.954)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud20"]
-transform = Transform3D(2.0133, 0, 0, 0, 1.4093, 0, 0, 0, 2.0133, -3.9699, -0.1364, -0.5108)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud20"]
-transform = Transform3D(2.4974, 0, 0, 0, 1.7482, 0, 0, 0, 2.4974, -1.9676, 0.3583, -0.9918)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud20"]
-transform = Transform3D(2.5836, 0, 0, 0, 1.8085, 0, 0, 0, 2.5836, -0.034, -0.3079, -0.6922)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud20"]
-transform = Transform3D(2.5197, 0, 0, 0, 1.7638, 0, 0, 0, 2.5197, 2.3688, 0.4906, -0.0018)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud21" type="Node3D" parent="Clouds"]
-transform = Transform3D(-1.0857, 0, 0.1308, 0, 1.0935, 0, -0.1308, 0, -1.0857, 12.1511, -12.1664, -218.088)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud21"]
-transform = Transform3D(1.5368, 0, 0, 0, 1.0758, 0, 0, 0, 1.5368, -3.0286, -0.1034, 0.1614)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud21"]
-transform = Transform3D(2.1928, 0, 0, 0, 1.5349, 0, 0, 0, 2.1928, -1.193, -0.3243, 0.8323)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud21"]
-transform = Transform3D(1.6151, 0, 0, 0, 1.1306, 0, 0, 0, 1.6151, 0.5183, -0.3728, 0.64)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Cloud22" type="Node3D" parent="Clouds"]
-transform = Transform3D(0.218, 0, 1.7222, 0, 1.7359, 0, -1.7222, 0, 0.218, -22.9956, -8.3176, -227.551)
-
-[node name="Puff1" type="MeshInstance3D" parent="Clouds/Cloud22"]
-transform = Transform3D(2.5835, 0, 0, 0, 1.8085, 0, 0, 0, 2.5835, -3.8376, 0.3554, -1.0812)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff2" type="MeshInstance3D" parent="Clouds/Cloud22"]
-transform = Transform3D(1.4641, 0, 0, 0, 1.0249, 0, 0, 0, 1.4641, -1.9394, 0.5397, 1.0291)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff3" type="MeshInstance3D" parent="Clouds/Cloud22"]
-transform = Transform3D(2.2078, 0, 0, 0, 1.5455, 0, 0, 0, 2.2078, 0.0619, 0.5211, 0.4089)
-mesh = SubResource("cloud_mesh")
-cast_shadow = 0
-
-[node name="Puff4" type="MeshInstance3D" parent="Clouds/Cloud22"]
-transform = Transform3D(1.9926, 0, 0, 0, 1.3948, 0, 0, 0, 1.9926, 2.5469, 0.3978, -0.2585)
-mesh = SubResource("cloud_mesh")
+[node name="Lagoon" type="MeshInstance3D" parent="Scenery"]
+position = Vector3(-22.00000, -4.32000, -55.50000)
+mesh = SubResource("Bay")
 cast_shadow = 0
+
+[node name="IceShelf" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-88.15836, -5.00000, 22.00000)
+rotation = Vector3(0.00000, 1.69450, 0.00000)
+scale = Vector3(2.05264, 2.05264, 2.05264)
+
+[node name="FloeDisc6" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-73.08143, -3.78000, 18.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf2" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-81.22075, -5.00000, 3.00000)
+rotation = Vector3(0.00000, 1.53673, 0.00000)
+scale = Vector3(1.76382, 1.76382, 1.76382)
+
+[node name="FloeDisc7" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-66.65493, -3.78000, -1.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="Penguins4" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(-66.65493, -3.78000, -1.00000)
+rotation = Vector3(0.00000, 0.95000, 0.00000)
+scale = Vector3(1.25000, 1.25000, 1.25000)
+
+[node name="IceShelf3" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-89.46450, -5.00000, -16.00000)
+rotation = Vector3(0.00000, 1.80763, 0.00000)
+scale = Vector3(1.56352, 1.56352, 1.56352)
+
+[node name="FloeDisc8" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-67.61253, -3.78000, -20.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf4" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-86.08987, -5.00000, -35.00000)
+rotation = Vector3(0.00000, 1.71167, 0.00000)
+scale = Vector3(1.91938, 1.91938, 1.91938)
+
+[node name="FloeDisc9" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-64.41785, -3.78000, -39.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf5" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-88.06895, -5.00000, -54.00000)
+rotation = Vector3(0.00000, 1.49202, 0.00000)
+scale = Vector3(1.38485, 1.38485, 1.38485)
+
+[node name="FloeDisc10" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-64.93389, -3.78000, -58.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="Penguins5" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(-64.93389, -3.78000, -58.00000)
+rotation = Vector3(0.00000, 0.95000, 0.00000)
+scale = Vector3(1.25000, 1.25000, 1.25000)
+
+[node name="IceShelf6" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-86.65917, -5.00000, -73.00000)
+rotation = Vector3(0.00000, 1.41676, 0.00000)
+scale = Vector3(1.45610, 1.45610, 1.45610)
+
+[node name="FloeDisc11" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-69.28231, -3.78000, -77.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf7" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-84.66482, -5.00000, -92.00000)
+rotation = Vector3(0.00000, 1.58273, 0.00000)
+scale = Vector3(1.72868, 1.72868, 1.72868)
+
+[node name="FloeDisc12" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-71.01220, -3.78000, -96.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf8" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-89.87978, -5.00000, -111.00000)
+rotation = Vector3(0.00000, 1.61548, 0.00000)
+scale = Vector3(2.07561, 2.07561, 2.07561)
+
+[node name="FloeDisc13" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-70.25885, -3.78000, -115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="Penguins6" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(-70.25885, -3.78000, -115.00000)
+rotation = Vector3(0.00000, 0.95000, 0.00000)
+scale = Vector3(1.25000, 1.25000, 1.25000)
+
+[node name="IceShelf9" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-86.51219, -5.00000, -130.00000)
+rotation = Vector3(0.00000, 1.71234, 0.00000)
+scale = Vector3(1.57679, 1.57679, 1.57679)
+
+[node name="FloeDisc14" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-65.23715, -3.78000, -134.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf10" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-90.32958, -5.00000, -149.00000)
+rotation = Vector3(0.00000, 1.69648, 0.00000)
+scale = Vector3(1.68188, 1.68188, 1.68188)
+
+[node name="FloeDisc15" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-70.93142, -3.78000, -153.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="FloeBank9" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-59.20121, -4.02000, 0.46079)
+rotation = Vector3(0.00000, 0.96298, 0.00000)
+scale = Vector3(0.36277, 0.23000, 0.18938)
+
+[node name="FloeBank10" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-64.25512, -4.02000, -9.96327)
+rotation = Vector3(0.00000, -0.35682, 0.00000)
+scale = Vector3(0.25338, 0.23000, 0.38509)
+
+[node name="FloeBank11" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-70.51729, -4.02000, -19.57928)
+rotation = Vector3(0.00000, 0.84400, 0.00000)
+scale = Vector3(0.26912, 0.23000, 0.33990)
+
+[node name="FloeBank12" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-70.05858, -4.02000, -28.68477)
+rotation = Vector3(0.00000, 1.87342, 0.00000)
+scale = Vector3(0.32320, 0.23000, 0.30173)
+
+[node name="FloeBank13" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-61.63551, -4.02000, -35.25250)
+rotation = Vector3(0.00000, 1.03728, 0.00000)
+scale = Vector3(0.38659, 0.23000, 0.29352)
+
+[node name="FloeBank14" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-63.70378, -4.02000, -45.81370)
+rotation = Vector3(0.00000, 0.09818, 0.00000)
+scale = Vector3(0.51121, 0.23000, 0.16662)
+
+[node name="FloeBank15" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-59.50495, -4.02000, -56.14602)
+rotation = Vector3(0.00000, 1.22068, 0.00000)
+scale = Vector3(0.42324, 0.23000, 0.22009)
+
+[node name="FloeBank16" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-61.16295, -4.02000, -62.09636)
+rotation = Vector3(0.00000, 1.13384, 0.00000)
+scale = Vector3(0.51996, 0.23000, 0.32183)
+
+[node name="FloeBank17" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-59.04451, -4.02000, -70.67149)
+rotation = Vector3(0.00000, -0.60989, 0.00000)
+scale = Vector3(0.49417, 0.23000, 0.39012)
+
+[node name="FloeBank18" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-62.35222, -4.02000, -81.51363)
+rotation = Vector3(0.00000, 1.00583, 0.00000)
+scale = Vector3(0.37668, 0.23000, 0.28903)
+
+[node name="FloeBank19" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-71.06177, -4.02000, -87.62997)
+rotation = Vector3(0.00000, -1.70784, 0.00000)
+scale = Vector3(0.32081, 0.23000, 0.26113)
+
+[node name="FloeBank20" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-69.16365, -4.02000, -97.23236)
+rotation = Vector3(0.00000, 0.72881, 0.00000)
+scale = Vector3(0.49738, 0.23000, 0.23972)
+
+[node name="FloeBank21" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-67.16750, -4.02000, -107.51194)
+rotation = Vector3(0.00000, 1.69678, 0.00000)
+scale = Vector3(0.39666, 0.23000, 0.36095)
+
+[node name="FloeBank22" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(-63.49698, -4.02000, -118.12225)
+rotation = Vector3(0.00000, 1.01880, 0.00000)
+scale = Vector3(0.54740, 0.23000, 0.22190)
+
+[node name="IceShelf11" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(36.17354, -5.00000, 22.00000)
+rotation = Vector3(0.00000, 1.44889, 0.00000)
+scale = Vector3(1.49885, 1.49885, 1.49885)
+
+[node name="FloeDisc16" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(23.33397, -3.78000, 18.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf12" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(46.93986, -5.00000, 3.00000)
+rotation = Vector3(0.00000, 1.33756, 0.00000)
+scale = Vector3(1.38375, 1.38375, 1.38375)
+
+[node name="FloeDisc17" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(26.83433, -3.78000, -1.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="Penguins7" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(26.83433, -3.78000, -1.00000)
+rotation = Vector3(0.00000, -0.95000, 0.00000)
+scale = Vector3(1.25000, 1.25000, 1.25000)
+
+[node name="IceShelf13" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(41.45595, -5.00000, -16.00000)
+rotation = Vector3(0.00000, 1.58374, 0.00000)
+scale = Vector3(1.78817, 1.78817, 1.78817)
+
+[node name="FloeDisc18" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(22.21303, -3.78000, -20.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf14" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(44.83373, -5.00000, -35.00000)
+rotation = Vector3(0.00000, 1.79686, 0.00000)
+scale = Vector3(2.00553, 2.00553, 2.00553)
+
+[node name="FloeDisc19" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(22.85605, -3.78000, -39.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf15" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(44.70134, -5.00000, -54.00000)
+rotation = Vector3(0.00000, 1.37057, 0.00000)
+scale = Vector3(1.99967, 1.99967, 1.99967)
+
+[node name="FloeDisc20" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(26.22251, -3.78000, -58.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="Penguins8" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(26.22251, -3.78000, -58.00000)
+rotation = Vector3(0.00000, -0.95000, 0.00000)
+scale = Vector3(1.25000, 1.25000, 1.25000)
+
+[node name="IceShelf16" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(41.42485, -5.00000, -73.00000)
+rotation = Vector3(0.00000, 1.48768, 0.00000)
+scale = Vector3(1.57580, 1.57580, 1.57580)
+
+[node name="FloeDisc21" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(27.27531, -3.78000, -77.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf17" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(38.04311, -5.00000, -92.00000)
+rotation = Vector3(0.00000, 1.39993, 0.00000)
+scale = Vector3(1.79293, 1.79293, 1.79293)
+
+[node name="FloeDisc22" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(27.54511, -3.78000, -96.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf18" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(40.66520, -5.00000, -111.00000)
+rotation = Vector3(0.00000, 1.55011, 0.00000)
+scale = Vector3(1.35370, 1.35370, 1.35370)
+
+[node name="FloeDisc23" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(23.18205, -3.78000, -115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="Penguins9" parent="Scenery" instance=ExtResource("m8")]
+position = Vector3(23.18205, -3.78000, -115.00000)
+rotation = Vector3(0.00000, -0.95000, 0.00000)
+scale = Vector3(1.25000, 1.25000, 1.25000)
+
+[node name="IceShelf19" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(40.81854, -5.00000, -130.00000)
+rotation = Vector3(0.00000, 1.39554, 0.00000)
+scale = Vector3(2.04308, 2.04308, 2.04308)
+
+[node name="FloeDisc24" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(21.53645, -3.78000, -134.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="IceShelf20" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(46.66966, -5.00000, -149.00000)
+rotation = Vector3(0.00000, 1.61626, 0.00000)
+scale = Vector3(1.87705, 1.87705, 1.87705)
+
+[node name="FloeDisc25" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(23.02416, -3.78000, -153.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.20000, 0.35000, 0.96000)
+
+[node name="FloeBank23" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(19.61586, -4.02000, -2.76201)
+rotation = Vector3(0.00000, -0.82093, 0.00000)
+scale = Vector3(0.44165, 0.23000, 0.37393)
+
+[node name="FloeBank24" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(26.38026, -4.02000, -11.75606)
+rotation = Vector3(0.00000, 0.11556, 0.00000)
+scale = Vector3(0.34830, 0.23000, 0.17808)
+
+[node name="FloeBank25" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(17.19276, -4.02000, -16.41589)
+rotation = Vector3(0.00000, -1.76440, 0.00000)
+scale = Vector3(0.40185, 0.23000, 0.21239)
+
+[node name="FloeBank26" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(26.42033, -4.02000, -27.79961)
+rotation = Vector3(0.00000, 0.56678, 0.00000)
+scale = Vector3(0.24339, 0.23000, 0.20251)
+
+[node name="FloeBank27" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(21.91841, -4.02000, -33.26257)
+rotation = Vector3(0.00000, 0.84131, 0.00000)
+scale = Vector3(0.46552, 0.23000, 0.18857)
+
+[node name="FloeBank28" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(19.87114, -4.02000, -47.36614)
+rotation = Vector3(0.00000, 1.20805, 0.00000)
+scale = Vector3(0.40573, 0.23000, 0.26670)
+
+[node name="FloeBank29" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(21.43620, -4.02000, -55.11936)
+rotation = Vector3(0.00000, 1.84996, 0.00000)
+scale = Vector3(0.39362, 0.23000, 0.29706)
+
+[node name="FloeBank30" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(23.04251, -4.02000, -61.90164)
+rotation = Vector3(0.00000, -0.73998, 0.00000)
+scale = Vector3(0.51265, 0.23000, 0.27415)
+
+[node name="FloeBank31" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(22.94198, -4.02000, -74.18651)
+rotation = Vector3(0.00000, 0.52311, 0.00000)
+scale = Vector3(0.35178, 0.23000, 0.37616)
+
+[node name="FloeBank32" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(19.63480, -4.02000, -80.31105)
+rotation = Vector3(0.00000, 1.16994, 0.00000)
+scale = Vector3(0.31285, 0.23000, 0.16780)
+
+[node name="FloeBank33" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(17.12000, -4.02000, -92.62150)
+rotation = Vector3(0.00000, 1.17742, 0.00000)
+scale = Vector3(0.52513, 0.23000, 0.18790)
+
+[node name="FloeBank34" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(26.48531, -4.02000, -100.43640)
+rotation = Vector3(0.00000, 1.07618, 0.00000)
+scale = Vector3(0.30727, 0.23000, 0.19400)
+
+[node name="FloeBank35" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(21.71556, -4.02000, -106.56966)
+rotation = Vector3(0.00000, -1.68599, 0.00000)
+scale = Vector3(0.28475, 0.23000, 0.26614)
+
+[node name="FloeBank36" parent="Scenery" instance=ExtResource("m6")]
+position = Vector3(23.83509, -4.02000, -114.18725)
+rotation = Vector3(0.00000, -1.69243, 0.00000)
+scale = Vector3(0.38623, 0.23000, 0.35550)
+
+[node name="IceShelf21" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-83.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.95465, 1.95465, 1.95465)
+
+[node name="IceShelf22" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-63.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.30004, 1.30004, 1.30004)
+
+[node name="IceShelf23" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-43.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(2.18850, 2.18850, 2.18850)
+
+[node name="IceShelf24" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-23.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.87517, 1.87517, 1.87517)
+
+[node name="IceShelf25" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(-3.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.46555, 1.46555, 1.46555)
+
+[node name="IceShelf26" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(17.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(2.03684, 2.03684, 2.03684)
+
+[node name="IceShelf27" parent="Scenery" instance=ExtResource("m23")]
+position = Vector3(37.00000, -5.00000, -145.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.74643, 1.74643, 1.74643)
+
+[node name="FloeDisc26" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-69.00000, -3.40000, -18.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.10000, 0.38000, 1.10000)
+
+[node name="WeatherLab3" parent="Scenery" instance=ExtResource("m9")]
+position = Vector3(-69.00000, -3.40000, -18.00000)
+rotation = Vector3(0.00000, 0.60000, 0.00000)
+scale = Vector3(1.40000, 1.40000, 1.40000)
+
+[node name="FloeDisc27" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(22.00000, -3.40000, -87.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.10000, 0.38000, 1.10000)
+
+[node name="WeatherLab4" parent="Scenery" instance=ExtResource("m9")]
+position = Vector3(22.00000, -3.40000, -87.00000)
+rotation = Vector3(0.00000, 0.60000, 0.00000)
+scale = Vector3(1.40000, 1.40000, 1.40000)
+
+[node name="FloeDisc28" parent="Scenery" instance=ExtResource("m15")]
+position = Vector3(-67.00000, -3.40000, -98.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+scale = Vector3(1.10000, 0.38000, 1.10000)
+
+[node name="WeatherLab5" parent="Scenery" instance=ExtResource("m9")]
+position = Vector3(-67.00000, -3.40000, -98.00000)
+rotation = Vector3(0.00000, 0.60000, 0.00000)
+scale = Vector3(1.40000, 1.40000, 1.40000)
