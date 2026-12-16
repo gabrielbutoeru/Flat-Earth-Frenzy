@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled, diffuse_lambert;
-uniform sampler2D atlas : source_color, filter_linear_mipmap;
+uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 varying vec3 local;
 void vertex() {
 	local = VERTEX;
@@ -15,5 +15,5 @@ void fragment() {
 	float beam = smoothstep(-0.15, 0.32, dy) * (1.0 - smoothstep(0.3, 0.81 + max(dy,0.0)*0.63, abs(dx)));
 	float pool = beam * clamp(1.0 - dy*0.124, 0.0, 1.0);
 	ALBEDO = base * vec3(0.78,0.83,0.95);
-	EMISSION = vec3(1.0,0.63,0.23) * (bulb * 1.22 + pool * (base * 0.68 + 0.081));
+	EMISSION = vec3(1.0,0.63,0.23) * (bulb * 1.04 + pool * (base * 0.68 + 0.081));
 }

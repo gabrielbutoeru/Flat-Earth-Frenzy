@@ -4,9 +4,9 @@ Part of the Tinfoil Tim game design documents (`docs/gdd/`). This file covers ev
 
 ## Vision
 
-*Tinfoil Tim* (working title) is a comedic 2.5D mobile platformer for the international market. A conspiracy theorist escapes his mom's basement and crosses 20 worlds, one per conspiracy, and every "truth" he uncovers is more absurd than the last.
+*Tinfoil Tim* (working title) is a comedic 3D mobile platformer with side-view passages for the international market. A conspiracy theorist escapes his mom's basement and crosses 20 worlds, one per conspiracy, and every "truth" he uncovers is more absurd than the last.
 
-**Format.** Side-scrolling routes open into larger, fully navigable 3D spaces. Scripted runs and arena shots keep their own framing. Switching from 3D to 2D is also a story device. When a world turns out to be fake, the camera swings around and shows it's flat cardboard.
+**Format.** Fully navigable 3D routes are the default. Short 2D passages frame precision jumps and focused encounters. Scripted runs and arena shots keep their own framing. Switching from 3D to 2D is also a story device. When a world turns out to be fake, the camera swings around and shows it's flat cardboard.
 
 **Platform.** Mobile first (iOS and Android), landscape, playable offline. A PC/console version comes later, with each level expanded for longer sessions (see Mobile level design).
 
@@ -129,7 +129,7 @@ Tim has a classic platformer moveset, built for touch, plus two tools that grow 
 | Action | Description | Technical notes |
 | --- | --- | --- |
 | Run | Fast acceleration, short braking | Top speed in about 0.2 s |
-| Jump | Height depends on how long the button is held | Coyote time 0.1 s, jump buffer 0.1 s (generous on touch) |
+| Jump | Hold for height. Press again in midair for one extra jump from world 1 onward. Landing restores it. Vehicle hops are separate. | Coyote time 0.1 s, jump buffer 0.1 s (generous on touch) |
 | Slide | Swipe down while running; goes under low obstacles | Slide + jump = long jump |
 | Wall jump | Unlocked in world 2 | Automatic wall grab when Tim touches a wall in the air |
 | Truth Slam | Swipe down in the air (ground pound) | Breaks crates, presses switches, stuns |
@@ -186,7 +186,7 @@ Each death sends Tim back to the last checkpoint, a hand-written "WAKE UP!" sign
 
 ### Camera
 
-- **Side-scrolling 2.5D:** the standard mode, about 70% of levels.
+- **Side-scrolling 2.5D:** short, clearly framed passages inside a primarily 3D course. Ease the player onto the jumping plane before a precision obstacle.
 - **Toward the camera:** escapes and chases in runner style.
 - **3D exploration:** give players room to explore on foot. Use camera-relative movement, free orbit with pitch limits, and a smooth return to side view. Drag in the right-hand look area, use the right stick, Q/E or drag with the right mouse button. Keep the main route playable without rotating.
 - **Flat Reveal:** a story transition in which a 3D place turns out to be a cardboard set and the camera rotates until it looks flat.
@@ -280,6 +280,8 @@ The game should never be easy, but deaths must always feel like the player's fau
 Every level logs attempts, deaths by position and quits. A level whose deaths spike well above its neighbors gets fixed: an unfair spot drives players away, not toward ads.
 
 ### Mobile readability rules
+
+- On foot, neutral input must not initiate movement. When enabled, landing assistance can trim a near miss on the descent toward a walkable surface in the requested direction. Release cancels the correction. Keep joystick drags separate from slide gestures.
 
 - The camera is zoomed so Tim fills about 1/10 of screen height, and hazards are big and high-contrast.
 - No jumps that need pixel precision: platforms have generous edges and the jump buffer forgives late taps.

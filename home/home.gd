@@ -1,5 +1,8 @@
 extends Node
 
+signal graphics_changed
+const PROFILES := ["Auto", "Performance", "Quality"]
+enum Graphics { AUTO, PERFORMANCE, QUALITY }
 const WORLD = preload("res://home/world.tres")
 const BOARD = "res://home/board.tscn"
 const STORY = "res://home/story.tscn"
@@ -8,6 +11,7 @@ var save := ConfigFile.new()
 var file := "user://home_sweet_home.cfg"
 var selected := 0
 var resume_run := false
+var practice_drive := false
 var locale := "en"
 var test := false
 var debug_bypass := false
@@ -54,7 +58,23 @@ func ban() -> void:
 
 func play(index: int, resume: bool) -> void:
 	if not can_attempt() or index > save.get_value("profile","next",0): return
+	practice_drive = false
 	selected = index
 	resume_run = resume
 	Game.change_scene(STORY)
 
+
+func graphics_profile() -> int:
+	return clampi(int(save.get_value("profile","graphics",Graphics.AUTO)),Graphics.AUTO,Graphics.QUALITY)
+
+func light_graphics() -> bool:
+	match graphics_profile():
+		Graphics.QUALITY: return false
+		Graphics.PERFORMANCE: return true
+	return OS.has_feature("mobile") or "--low-spec" in OS.get_cmdline_user_args()
+
+func set_graphics(index: int) -> void:
+	if index<0 or index>=PROFILES.size() or index==graphics_profile(): return
+	save.set_value("profile","graphics",index)
+	flush()
+	graphics_changed.emit()

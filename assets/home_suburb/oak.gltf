@@ -1,150 +1,154 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v4.4.55",
-		"version":"2.0"
-	},
-	"scene":0,
-	"scenes":[
-		{
-			"name":"Scene",
-			"nodes":[
-				0
-			]
-		}
-	],
-	"nodes":[
-		{
-			"mesh":0,
-			"name":"oak"
-		}
-	],
-	"materials":[
-		{
-			"name":"Roundsville",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8399999737739563
-			}
-		}
-	],
-	"meshes":[
-		{
-			"name":"oak",
-			"primitives":[
-				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2,
-						"COLOR_0":3
-					},
-					"indices":4,
-					"material":0
-				}
-			]
-		}
-	],
-	"textures":[
-		{
-			"sampler":0,
-			"source":0
-		}
-	],
-	"images":[
-		{
-			"mimeType":"image/png",
-			"name":"Roundsville",
-			"uri":"Roundsville.png"
-		}
-	],
-	"accessors":[
-		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":1989,
-			"max":[
-				3.2691173553466797,
-				7.671918869018555,
-				2.8009328842163086
-			],
-			"min":[
-				-3.0680503845214844,
-				-0.28999999165534973,
-				-2.6491923332214355
-			],
-			"type":"VEC3"
-		},
-		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":1989,
-			"type":"VEC3"
-		},
-		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":1989,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":1989,
-			"normalized":true,
-			"type":"VEC4"
-		},
-		{
-			"bufferView":4,
-			"componentType":5123,
-			"count":7572,
-			"type":"SCALAR"
-		}
-	],
-	"bufferViews":[
-		{
-			"buffer":0,
-			"byteLength":23868,
-			"byteOffset":0,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":23868,
-			"byteOffset":23868,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":15912,
-			"byteOffset":47736,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":15912,
-			"byteOffset":63648,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":15144,
-			"byteOffset":79560,
-			"target":34963
-		}
-	],
-	"samplers":[
-		{
-			"magFilter":9729,
-			"minFilter":9987
-		}
-	],
-	"buffers":[
-		{
-			"byteLength":94704,
-			"uri":"oak.bin"
-		}
-	]
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.55",
+    "version": "2.0",
+    "extras": {
+      "bakedOcclusion": "COLOR_0",
+      "atlasPixels": 2048
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "oak"
+    }
+  ],
+  "materials": [
+    {
+      "name": "Roundsville",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8399999737739563
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "oak",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "COLOR_0": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Roundsville",
+      "uri": "Roundsville.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 4739,
+      "max": [
+        3.298145294189453,
+        7.672397613525391,
+        2.8044161796569824
+      ],
+      "min": [
+        -3.0016403198242188,
+        -0.28999999165534973,
+        -2.8920388221740723
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 4739,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 4739,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 4739,
+      "normalized": true,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 19728,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 56868,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 56868,
+      "byteOffset": 56868,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37912,
+      "byteOffset": 113736,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37912,
+      "byteOffset": 151648,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 39456,
+      "byteOffset": 189560,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 229016,
+      "uri": "oak.bin"
+    }
+  ]
 }

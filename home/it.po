@@ -102,8 +102,8 @@ msgstr "Salta sull’agente o usa Azione per colpire."
 msgid "Ground pound to wake the herd."
 msgstr "Premi giù in volo per svegliare il gregge."
 
-msgid "Level the slope to stop the rolling balls."
-msgstr "Livella la rampa per fermare le palle."
+msgid "Jump twice over the balls or level the slope."
+msgstr "Usa il doppio salto o livella la rampa per fermare le palle."
 
 msgid "Wake the last two agents to open the garage."
 msgstr "Sveglia gli ultimi due agenti per aprire il garage."
@@ -479,3 +479,43 @@ msgstr "3D · Ruota con il tasto destro o Q / E"
 
 msgid "3D · Right stick to look around"
 msgstr "3D · Ruota con lo stick destro"
+
+msgid "Press Jump again in midair for a double jump."
+msgstr "Premi di nuovo Salto in aria per il doppio salto."
+
+msgid "Graphics quality"
+msgstr "Qualità grafica"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Performance"
+msgstr "Prestazioni"
+
+msgid "Quality"
+msgstr "Qualità"
+
+msgid "Shadows off · Simplified distant models"
+msgstr "Ombre spente · Dettagli ridotti in distanza"
+
+msgid "Shadows on · Detailed models"
+msgstr "Ombre attive · Modelli dettagliati"
+
+
+msgid "Test drive"
+msgstr "Prova auto"
+
+msgid "Car"
+msgstr "Auto"
+
+msgid "Level both shelves. Dodge the agent's charge."
+msgstr "Livella i ripiani. Schiva la carica dell'agente."
+
+msgid "Watch the book club guest. Hide behind the curtains."
+msgstr "Occhio all'ospite del club del libro. Nasconditi dietro le tende."
+
+msgid "Dodge the charge, then swing while the agent rests."
+msgstr "Schiva la carica e colpisci quando l'agente riprende fiato."
+
+msgid "Swipe left, center or right. Jump over cones."
+msgstr "Scorri a sinistra, al centro o a destra. Salta i coni."

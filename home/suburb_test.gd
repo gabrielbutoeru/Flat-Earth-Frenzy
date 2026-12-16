@@ -29,6 +29,7 @@ func goto(i: int) -> void:
 	stage.hud.note.hide()
 
 func position_tim(x: float, z:=0.0) -> void:
+	stage.p._invincible = 3.0
 	stage.p.position=Vector3(x,stage.ground(x)+.07,z)
 	stage.p.velocity=Vector3.ZERO
 	stage.p.reset_physics_interpolation()
@@ -75,6 +76,10 @@ func test() -> void:
 			stage.chase.hide()
 		var x := float([96,114,106,114,31][i])
 		await position_tim(x)
+		stage.hud.note.hide()
+		check(stage.cam.rotation.y<-.65,"automatic turn "+str(i))
+		var initial: float = stage.cam.rotation.y
+		await shot("follow"+str(i))
 		var view = stage.get_viewport().get_visible_rect().size
 		var touch := InputEventScreenTouch.new()
 		touch.index = 3
@@ -84,12 +89,12 @@ func test() -> void:
 		drag.index = 3
 		drag.position = view*Vector2(.79,.40)
 		drag.relative = Vector2(-view.y*.245,view.y*.058)
-		stage.get_viewport().push_input(touch)
-		stage.get_viewport().push_input(drag)
+		stage.get_viewport().push_input(touch,true)
+		stage.get_viewport().push_input(drag,true)
 		touch.pressed = false
-		stage.get_viewport().push_input(touch)
+		stage.get_viewport().push_input(touch,true)
 		await tick(22)
-		check(stage.cam.rotation.y>.65 and stage.cam.rotation.x<-.66 and not stage.p.swiping,"touch orbit "+str(i))
+		check(stage.cam.rotation.y-initial>.65 and stage.cam.rotation.x<-.53 and not stage.p.swiping,"touch orbit "+str(i))
 		var desired: Vector3 = stage.p._camera_relative(Vector2.UP)
 		check(desired.dot(-stage.cam.basis.z.slide(Vector3.UP).normalized())>.999,"relative movement "+str(i))
 		stage.hud.note.hide()
@@ -110,6 +115,12 @@ func test() -> void:
 	await goto(2)
 	await shot("backyard")
 	check(stage.suburb.mesh_cache.size()>=20,"exterior kit")
+	await position_tim(4)
+	await shot("watch")
+	await position_tim(29)
+	await shot("football")
+	await position_tim(50)
+	await shot("dog")
 	await position_tim(26)
 	await shot("shed")
 	await position_tim(66)
@@ -117,7 +128,25 @@ func test() -> void:
 	await shot("veranda")
 	await position_tim(89)
 	await shot("treehouse")
+	await position_tim(98.4)
+	stage.elapsed = 1.31
+	await shot("crosswalk")
+	var life = stage.neighborhood
+	var crossing = stage.d.crossing
+	var first = crossing.cars[0]
+	var impact: float = (crossing.loop*.5-first[2])/first[3]
+	var point := Vector3(crossing.x+crossing.lane,stage.ground(crossing.x),0)
+	check(life.tick(point,impact),"street hitbox")
+	check(not life.tick(point+Vector3.UP*2,impact),"jump clears traffic")
+	stage.p.position = point
+	stage.p._invincible = 0
+	stage.elapsed = impact
+	var accounts: int = home.accounts()
+	await tick(3)
+	check(home.accounts()==accounts-1 and stage.p.position.x<crossing.x-5,"one account and respawn")
 	await position_tim(106)
+	stage.orbit.yaw = deg_to_rad(stage.d.orbit.trail)
+	stage.follow(1)
 	Input.action_press("move_forward")
 	await tick(41)
 	Input.action_release("move_forward")
@@ -127,15 +156,25 @@ func test() -> void:
 	check(not stage.collected.has("health109"),"refill off the main line")
 	await position_tim(109,-2.7)
 	check(stage.collected.has("health109"),"side pickup")
+	stage.orbit.reset()
+	stage.p.carried_axis = 1.0
 	Input.action_press("move_right")
-	for step in 210:
+	for step in 220:
 		await physics_frame
-		if stage.p.position.x>=stage.d.orbit.span[1]+.18: break
+		if stage.p.position.x>=stage.d.orbit.runs[0][1]+.18: break
 	Input.action_release("move_right")
 	print("sample return ",stage.p.position,stage.cam.rotation,stage.p.is_on_floor())
 	await tick(24)
 	Input.action_release("move_right")
-	check(stage.p.position.x>=stage.d.orbit.span[1] and absf(stage.p.position.z)<.001 and absf(stage.cam.rotation.y)<.02 and absf(stage.cam.rotation.x+.21)<.03,"side view restored")
+	check(stage.p.position.x>=stage.d.orbit.runs[0][1] and absf(stage.p.position.z)<.001 and absf(stage.cam.rotation.y)<.02 and absf(stage.cam.rotation.x+.21)<.03,"side view restored")
+	await position_tim(109)
+	stage.p.carried_axis = 0
+	Input.action_press("move_forward")
+	for i in 200:
+		await physics_frame
+		if stage.p.position.x>=121.12: break
+	Input.action_release("move_forward")
+	check(stage.p.position.x>=121 and absf(stage.p.position.z)<.01,"held forward exits orbit")
 	await position_tim(134)
 	await shot("gardenHill")
 	await position_tim(222)
@@ -143,18 +182,37 @@ func test() -> void:
 	await shot("garage")
 	await goto(3)
 	var drive=stage.drive
-	for time in [0.0,6.0,11.44,25.0,35.0,55.0]:
+	for time in [0.0,2.77,6.0,9.0,11.44,25.0,35.0,42.4,55.0,58.4]:
 		drive.clock=time
 		drive.update_camera()
+		stage.hud.note.hide()
 		await shot("avenue"+str(int(time)))
-		var center: float = drive.car.position.z
-		var ok := false
-		for i in 2:
-			var start: float = drive.get_node("Street"+str(i)).position.z
-			if center<=start+8 and center>=start-120: ok=true
-		check(ok,"street coverage")
-	drive.clock=60
+		var slot := floori((-drive.car.position.z+drive.d.street.spacing*.5)/(drive.d.street.spacing*drive.d.street.batch))
+		check(drive.get_node("Street"+str(slot)).visible,"street coverage")
+	drive.start(0)
+	var running = drive.moving[7]
+	drive.clock = running.sec
+	drive.lane = int(running.lane)
+	drive.car.position.x = drive.lane*drive.c.car_gap
 	drive.tick(.001)
+	check(drive.hits==1 and running.spent,"moving car collision")
+	drive.tick(.001)
+	check(drive.hits==1,"one hit per vehicle")
+	drive.start(0)
+	# Full minute at 60 Hz with ordinary lane changes. No invulnerability or jumps.
+	var turns := {282:-1,786:0,912:-1,1128:1,1422:-1,1632:0,1734:1,1958:0,2412:-1,2482:1,2592:0,2682:-1,3031:1,3308:-1,3382:1}
+	stage.cp = 0
+	drive.start(0)
+	for frame in range(3602):
+		if stage.cp>=2: break
+		if turns.has(frame): drive.change(turns[frame]-drive.lane)
+		var old_hits: int = drive.hits
+		drive.tick(1.0/60)
+		if drive.hits!=old_hits: print("sample route hit ",drive.clock)
+	check(stage.cp==2 and drive.hits==0,"continuous drive")
+	if stage.cp<2:
+		drive.clock=60
+		drive.tick(.001)
 	await position_tim(98)
 	stage.hud.note.hide()
 	await shot("country")
@@ -162,7 +220,9 @@ func test() -> void:
 	await shot("depot")
 	current_scene.queue_free()
 	root.get_node("Game").stop_music()
-	await tick(146)
+	for frame in 146:
+		if DisplayServer.get_name()=="headless": OS.delay_msec(15)
+		await physics_frame
 	print("sample failures ",failures)
 	quit(failures)
 

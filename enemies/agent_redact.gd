@@ -108,6 +108,7 @@ static func _fan_mesh(dist: float, half: float) -> ArrayMesh:
 
 ## Il naso si aggancia all'osso della testa (quando lo scheletro è pronto).
 func _attach_nose() -> void:
+	if not is_inside_tree() or _dead: return
 	var sk := _rig.skeleton
 	var idx := sk.find_bone("Head")
 	if idx < 0:
@@ -137,7 +138,7 @@ func _physics_process(delta: float) -> void:
 				speed = patrol_speed
 			if _sees(player):
 				_set_state(State.OCCHIALI)
-				EnemyRoutine.pop_icon(self, "!", 2.3, Color(1.0, 0.3, 0.15))
+				_reaction(true)
 				Sfx.play_at(self, Sfx.tone(900.0, 0.12, 300.0, 0.2))
 		State.OCCHIALI:
 			# Si aggiusta gli occhiali guardandoti, poi parte.
@@ -158,7 +159,7 @@ func _physics_process(delta: float) -> void:
 			speed = charge_speed if ground_ahead(_charge_dir, 0.9) else 0.0
 			if _state_time >= charge_time or speed == 0.0 or (_state_time > 0.15 and is_on_wall()):
 				_set_state(State.FIATONE)
-				EnemyRoutine.pop_icon(self, "?", 2.3, Color(1.0, 0.9, 0.3))
+				_reaction(false)
 		State.FIATONE:
 			if _state_time >= recover_time:
 				_route.resume_from(global_position)
@@ -209,6 +210,10 @@ func _sees(player: Player) -> bool:
 	if flat.length() > 0.8 and fwd.angle_to(flat.normalized()) > deg_to_rad(view_angle):
 		return false
 	return can_see(global_position + Vector3.UP * 1.6, player.global_position + Vector3.UP * 0.9)
+
+
+func _reaction(alerted: bool) -> void:
+	EnemyRoutine.pop_icon(self, "!" if alerted else "?", 2.3, Color(1.0, 0.3, 0.15) if alerted else Color(1.0, 0.9, 0.3))
 
 
 func _set_state(state: State) -> void:

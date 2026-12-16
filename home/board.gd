@@ -16,6 +16,7 @@ const HERO := Vector2(281,296)
 const LEFT := Vector2(45,305)
 const RIGHT := Vector2(1107,305)
 const MAIN := Rect2(902,556,224,70)
+const PRACTICE := Rect2(552,556,174,70)
 const AGAIN := Rect2(735,556,151,70)
 const ARCHIVE := Rect2(13,9,306,57)
 const LANGUAGE := Rect2(1040,9,89,55)
@@ -142,6 +143,7 @@ func hit(q: Vector2) -> String:
 		return ""
 	if q.distance_to(LEFT)<44: return "prev"
 	if q.distance_to(RIGHT)<44: return "next"
+	if world==0 and episode==3 and PRACTICE.has_point(q): return "practice"
 	if MAIN.has_point(q): return "play"
 	if checkpoint() and AGAIN.has_point(q): return "again"
 	for i in 5:
@@ -164,6 +166,13 @@ func click(action: String) -> void:
 		"close": evidence_open = false
 		"prev": page(world-1,-1)
 		"next": page(world+1,1)
+		"practice":
+			if launching or world!=0 or episode!=3: return
+			launching = true
+			Home.selected = 3
+			Home.resume_run = false
+			Home.practice_drive = true
+			Game.change_scene(Home.STORY)
 		"play": launch(checkpoint())
 		"again": launch(false)
 		_:
@@ -351,6 +360,9 @@ func level_print(i: int, delta: Vector2) -> void:
 			draw_rect(Rect2(x+2,48,9,10),MINT if got.proof>j else PAPER)
 	else:
 		draw_colored_polygon(PackedVector2Array([Vector2(33,46),Vector2(44,52),Vector2(51,43),Vector2(59,52),Vector2(70,46),Vector2(66,61),Vector2(37,61)]),RED)
+	if world==0 and i==3:
+		box(Rect2(-74,10,78,27),NIGHT,5)
+		text_at(tr("Car").to_upper(),Vector2(-35,30),18,GOLD,70,true,true)
 	if got.file: draw_circle(Vector2(-10,54),7,RED,true,-1,true)
 	pose()
 
@@ -421,7 +433,12 @@ func bottom_bar() -> void:
 	box(Rect2(26,562,92,55),GOLD if enabled else Color("c5b8a7"),9)
 	text_at("%d-%d"%[world+1,episode+1],Vector2(72,599),28,INK,77,true,true)
 	var title: String = Home.WORLD.levels[episode].title if exists(episode) else MAP.cases[world].levels[episode]
-	text_at(tr(title),Vector2(139,587),32,PAPER,566 if from_save else 715,false,true)
+	var show_car := world==0 and episode==3
+	var width := 401 if show_car else (566 if from_save else 715)
+	text_at(tr(title),Vector2(139,587),29 if show_car else 32,PAPER,width,false,true)
+	if show_car:
+		box(PRACTICE,MINT.lightened(.12) if hover=="practice" else MINT,13)
+		text_at(tr("Test drive"),PRACTICE.get_center()+Vector2(0,7),21,INK,158,true,true)
 	var line := ""
 	if world>0:
 		var req := tr("Complete World %d")%world
@@ -437,7 +454,7 @@ func bottom_bar() -> void:
 		if got.cat: line += "    Crumbs ✓"
 		if got.clue: line += "    "+tr("Clue")+" ✓"
 		if got.recipe: line += "    "+tr("Recipe")+" ✓"
-	text_at(line,Vector2(140,618),19,MINT if enabled else GOLD,571 if from_save else 726)
+	text_at(line,Vector2(140,618),19,MINT if enabled else GOLD,width)
 	if from_save and enabled:
 		box(AGAIN,Color("405b69") if hover=="again" else Color("304250"),13)
 		text_at(tr("Restart"),AGAIN.get_center()+Vector2(0,7),20,PAPER,133,true)
@@ -529,5 +546,3 @@ func dossier() -> void:
 	var message := tr("Mom  ·  Timmy, did you take a jacket? It’s cold out.").split("?")
 	text_at(message[0]+"?",Vector2(752,486),19,INK,303)
 	if message.size()>1: text_at(message[1].strip_edges(),Vector2(752,516),19,INK,303)
-
-

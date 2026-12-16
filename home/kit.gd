@@ -82,6 +82,7 @@ func solid(x: float, top: float, width: float, height: float, thin := false) -> 
 func floor_piece(x: float, top: float, w: float, outside: bool, mode: String) -> void:
 	var h := top+7
 	var surface := solid(x,top,w,h)
+	surface.collision_layer = 9 # Player and camera terrain probe.
 	if outside:
 		(surface.get_child(0).shape as BoxShape3D).size.z = 18.0
 		return
@@ -218,4 +219,3 @@ func prop(kind: String, x: float,y: float,z := 0.0) -> Node3D:
 			part(p,EDGE,0,.65,0,1.3,1.3,1.26)
 			for i in [-1,1]: part(p,WOOD,0,.65,.66,.2,1.67,.1,"b",i*.78)
 	return p
-

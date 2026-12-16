@@ -44,6 +44,10 @@ func _ready() -> void:
 	_on_touch_mode_changed(Game.touch_mode)
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and is_node_ready():
+		_release_all()
+
 func _exit_tree() -> void:
 	_release_all()
 	if get_tree():
@@ -51,7 +55,8 @@ func _exit_tree() -> void:
 
 
 func _on_touch_mode_changed(enabled: bool) -> void:
-	visible = enabled
+	visible = enabled or _pause_panel.visible
+	_canvas.visible = enabled and not _pause_panel.visible
 	if not enabled:
 		_release_all()
 
@@ -88,6 +93,11 @@ func _joy_rest() -> Vector2:
 # --- Input --------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
+	if Home.playing() and not Game.completed and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		if _pause_panel.visible: _close_pause()
+		elif not get_tree().paused: _open_pause()
+		return
 	if not visible or _pause_panel.visible:
 		return
 	if event is InputEventScreenTouch:
@@ -245,6 +255,14 @@ func _process(_delta: float) -> void:
 # --- Pausa ----------------------------------------------------------------------------
 
 func _build_pause_panel() -> void:
+	if Home.playing():
+		var panel := preload("res://home/quality_pause.gd").new()
+		panel.hide()
+		add_child(panel)
+		panel.build(self)
+		_pause_panel = panel
+		_fullscreen_button = panel.fullscreen
+		return
 	_pause_panel = ColorRect.new()
 	_pause_panel.color = Color(INK, 0.86)
 	_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -285,12 +303,18 @@ func _build_pause_panel() -> void:
 func _open_pause() -> void:
 	_release_all()
 	_update_fullscreen_text()
+	if Home.playing(): get_parent().canvas.hide()
+	_canvas.hide()
+	show()
 	_pause_panel.show()
 	get_tree().paused = true
 
 
 func _close_pause() -> void:
 	_pause_panel.hide()
+	if Home.playing(): get_parent().canvas.show()
+	_canvas.visible = Game.touch_mode
+	visible = Game.touch_mode
 	get_tree().paused = false
 
 

@@ -3,16 +3,16 @@ import numpy as np
 from math import pi
 import struct,zlib
 
-CELL=128
-PAD=5
+CELL=256
+PAD=10
 # Horizontal boards, overlapping shingles, hardwood, masonry and garden materials.
 SWATCHES = {
-'sea':'45aaa7','ochre':'ffbd61','lilac':'a081bc','rose':'dc654b','sky':'76b5e0','sage':'9ec57a','latte':'f9e3bc','shed':'b54736',
+'sea':'37bfb5','ochre':'ffbd61','lilac':'a081bc','rose':'dc654b','sky':'76b5e0','sage':'9ec57a','latte':'f9e3bc','shed':'b54736',
 'indigo':'314976','clay':'c55432','slate':'196675','wine':'853749','lead':'3b485b','copper':'d88a49','gable':'f8e9be','tar':'273457',
 'white':'fff4d8','pine':'ab6338','oak':'723c2c','cedar':'d4904d','honey':'ffc55b','aqua':'168686','berry':'c33438','blue':'285575',
-'brick':'bd4b36','stone':'8f8396','base':'af7956','sand':'eed294','soil':'8e4935','paving':'edcda5','asphalt':'47516c','gravel':'bc9262',
-'leaf':'599930','light':'98c743','spruce':'167467','shade':'1e7346','apple':'f16232','amber':'ffae30','plum':'e37091','fern':'51b961',
-'turf':'8fcd4c','lush':'61af50','sod':'80b444','loam':'a65e3b','bark':'73412b','root':'9f5e33','stripe':'ec9646','mulch':'663f38',
+'brick':'bd4b36','stone':'8f8396','base':'af7956','sand':'eed294','soil':'8e4935','paving':'edcda5','asphalt':'56647b','gravel':'bc9262',
+'leaf':'299865','light':'94d844','spruce':'167467','shade':'18706b','apple':'f16232','amber':'ffb737','plum':'e37091','fern':'51b961',
+'turf':'87cf51','lush':'61af50','sod':'80b444','loam':'a65e3b','bark':'73412b','root':'9f5e33','stripe':'ec9646','mulch':'663f38',
 'lamp':'ffda66','glass':'306899','cool':'56cce8','dark':'1e2d4d','steel':'68859b','chrome':'c9ded8','red':'f93435','lemon':'ffbb19',
 'petal':'fffce2','sun':'ff8429','poppy':'ff464b','lupin':'a766dd','stem':'299649','teal':'108695','cream':'fce9ac','ink':'292137'}
 def make(path):
@@ -82,7 +82,41 @@ def make(path):
             value=.94-.26*v+.19*(np.sin(12*u+9*v)>.15)+.15*(np.sin(12*u+9*v)>.91)
             value+=.36*np.exp(-10*((u-.5)**2+(v-.75)**2)) if name=='lamp' else 0
             value-=.26*(np.minimum.reduce([u,v,1-u,1-v])<.055)
+        # Broad strokes and little reflected crescents, borrowed from the polar palette.
+        wave=v+.023*np.sin(12*u+4*v)+.012*np.cos(21*v-5*u)
+        if row==4:
+            value=1.19-.53*v+.061*np.cos(wave*22)+.04*np.sin(8*u-6*v)
+            for _ in range(63):
+                x,y=rng.random(2)
+                r=rng.uniform(.012,.06)
+                value[ellipse(x,y,r,.5*r,-.57)]+=rng.uniform(-.135,.19)
+            value+=.064*(np.cos(wave*22)>.81)
+        if name in ('turf','lush'):
+            value+=.04*np.sin(14*wave+5*u)+.038*np.cos(18*u-14*wave)
+            for j in range(13):
+                x,y=rng.random(2)
+                for k in [-1,1]:
+                    value[ellipse(x+k*.013,y,.007,.024,.72*k)]+=.15
+        if name=='glass':
+            t=(u*.65+v*.54)%1
+            value=1.29-.78*v+.15*(t<.42)+.43*((t>.34)&(t<.399))+.31*((t>.296)&(t<.31))
+            value+=.17*np.cos(9*wave)+.23*np.exp(-((v-.67)*19)**2)
+        if name in ('amber','teal','cream','poppy','lupin','sun','steel','chrome','lemon','dark'):
+            value=1.06-.22*v+.042*np.cos(wave*10)+.071*np.sin(u*4)
+            value+=.18*np.exp(-((wave-.21)*22)**2)+.052*(wave<.23)
+            value-=.12*np.exp(-((v-.91)*12)**2)
+        if row in (0,1):
+            value+=.052*np.sin(5.2*u+3.1*v)+.029*np.cos(7*wave+u*5)
+        if name=='asphalt':
+            value=.89+.074*np.cos(u*6*pi)+.031*np.sin(13*u+wave*4)+rng.normal(0,.032,u.shape)
+            for x in [.254,.315,.68,.745]:
+                value-=.074*np.exp(-((u-x+.01*np.sin(v*4))*62)**2)
         rgb=color*value[...,None]
+        if row==4: rgb+=np.maximum(0,v[...,None]-.45)*[-19,12,68]
+        if name=='glass': rgb+=np.maximum(0,.59-v[...,None])*[15,102,141]
+        if name in ('turf','lush'): rgb+=np.maximum(0,np.cos(6*wave+4*u))[...,None]*[-12,6,25]
+
+
         if row==4: rgb[:,:,0]+=15*(1-v)
         if name=='lamp': rgb[:,:,2]+=58*(1-v)
         atlas[row*CELL:(row+1)*CELL,col*CELL:(col+1)*CELL]=np.pad(np.clip(rgb,0,255).astype('uint8'),((PAD,PAD),(PAD,PAD),(0,0)),mode='edge')

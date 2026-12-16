@@ -84,6 +84,8 @@ def finish(name):
     path=folder/(name+'.gltf')
     js=json.loads(path.read_text())
     assert len(js['meshes'])==1 and js['images'][0]['uri']==atlas.name
+    js['asset']['extras'] = {'bakedOcclusion':'COLOR_0', 'atlasPixels':8*CELL}
+    path.write_text(json.dumps(js,indent=2),encoding='utf8')
     print('MODEL',name,len(mesh.loop_triangles))
     objects.append(obj)
     verts.clear();faces.clear();coords.clear();smooth.clear()
@@ -296,7 +298,7 @@ def outbuilding(name,garage):
 outbuilding('garage',True)
 outbuilding('tool_shed',False)
 def crown(x,y,z,s,c,detail=10):
-    orb((x,y,z),(1.05*s,s*.87,s),c,detail,(.04,rng.random()*tau,.08),.09,6 if detail>=10 else 4)
+    orb((x,y,z),(1.05*s,s*.87,s),c,detail+4,(.04,rng.random()*tau,.08),.064,8 if detail>=10 else 5)
 def oak(autumn):
     lathe(zero,[(-.29,.94,.85),(.36,.477,.44),(1.36,.346,.34),(2.76,.29,.26),(4.5,.16,.13)],'bark',10,ripple=.095)
     for i in range(5):
@@ -313,6 +315,10 @@ def oak(autumn):
     for i in range(8):
         a=tau*i/8
         crown(2.07*cos(a),5.67+.55*sin(i*2),1.9*sin(a),.55,'amber' if autumn else 'light',7)
+    for i in range(19):
+        a=tau*i/19
+        t=1.97+.54*cos(4*a)
+        crown(t*cos(a),4.56+.924*sin(a*3),t*sin(a),.43+.164*cos(i*1.67),'amber' if autumn else 'light',6)
     finish('maple' if autumn else 'oak')
 oak(False)
 oak(True)
@@ -446,38 +452,9 @@ link((0,5.2,.53),(0,5.2,1.72),.086,'blue')
 panel(0,5.11,1.6,.59,.22,1.01,'steel')
 panel(0,4.99,1.6,.44,.095,.85,'lamp')
 finish('lamp_post')
-# Tim's station wagon, used both outside the garage and in the runner.
-panel(0,.66,0,2.13,.53,4.59,'aqua',.16)
-panel(0,1.02,0,2.13,.48,4.48,'teal',.13)
-panel(0,1.59,.357,1.91,.893,3.04,'blue',.119)
-panel(0,2.036,.36,2.025,.16,3.17,'latte',.078)
-for j in [-1,1]:
-    window=1.89 if j>0 else -1.18
-    panel(0,1.61,window,1.77,.68,.054,'glass',.016)
-    panel(0,1.59,window+.037*j,.054,.78,.043,'dark',0)
-    panel(0,.51,2.28*j,2.18,.18,.171,'chrome')
-    panel(0,.82,2.27*j,.73,.285,.054,'dark')
-    panel(0,.81,2.301*j,.54,.206,.04,'lemon')
-    panel(j*.967,1.55,.33,.041,.72,2.84,'glass',0)
-    panel(j*1.065,.97,0,.055,.16,4.25,'lemon',.01)
-    panel(j*1.077,.78,0,.045,.086,4.25,'latte',0)
-    for z in [-.12,.91]:
-        panel(j*.992,1.56,z,.066,.865,.12,'ink')
-        panel(j*1.09,1.126,z-.22,.045,.062,.28,'chrome',0)
-    for i in [-1,1]:
-        for dx,radius,clr in [(1,.456,'ink'),(1.139,.304,'steel'),(1.166,.2,'chrome')]:
-            cyl((j*dx,.471,i*1.415),radius,radius,.238 if dx==1 else .043,clr,16,(0,0,pi/2))
-        panel(j*.788,.911,2.232*i,.446,.423,.127,'dark')
-        panel(j*.788,1,2.303*i,.35,.157,.089,'red' if i>0 else 'lamp')
-        panel(j*.788,.824,2.299*i,.35,.12,.081,'sun')
-    panel(j*.788,2.15,.326,.087,.089,2.55,'steel')
-    panel(0,2.213,j*.71+.31,1.76,.102,.126,'dark')
-    panel(j*1.113,1.43,-.89,.264,.17,.138,'teal')
-    link((j*.81,2.18,1.26),(j*1.04,3.04,1.47),.023,'steel')
-    orb((j*1.04,3.04,1.47),(.074,.074,.074),'red',6,m=4)
-panel(0,2.411,-.03,1.33,.366,1.06,'cedar',.095)
-for i in [-1,1]:panel(i*.41,2.411,-.03,.099,.395,1.085,'oak')
-finish('wagon')
+# Roundsville street kit. All meshes share the same atlas and baked vertex shading.
+import boulevard
+boulevard.build(globals())
 # Partly unrolled sheet with a cardboard core and strips of reflected sky.
 for j,color in enumerate(['steel','chrome','white','chrome','steel','chrome','petal','chrome']):
     a=pi*j/4
