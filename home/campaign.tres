@@ -1,0 +1,253 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://home/map_data.gd" id="s"]
+[ext_resource type="Texture2D" path="res://home/prints/p0.svg" id="p0"]
+[ext_resource type="Texture2D" path="res://home/prints/p1.svg" id="p1"]
+[ext_resource type="Texture2D" path="res://home/prints/p2.svg" id="p2"]
+[ext_resource type="Texture2D" path="res://home/prints/p3.svg" id="p3"]
+[ext_resource type="Texture2D" path="res://home/prints/p4.svg" id="p4"]
+[ext_resource type="Texture2D" path="res://home/prints/p5.svg" id="p5"]
+[ext_resource type="Texture2D" path="res://home/prints/p6.svg" id="p6"]
+[ext_resource type="Texture2D" path="res://home/prints/p7.svg" id="p7"]
+[ext_resource type="Texture2D" path="res://home/prints/p8.svg" id="p8"]
+[ext_resource type="Texture2D" path="res://home/prints/p9.svg" id="p9"]
+[ext_resource type="Texture2D" path="res://home/prints/p10.svg" id="p10"]
+[ext_resource type="Texture2D" path="res://home/prints/p11.svg" id="p11"]
+[ext_resource type="Texture2D" path="res://home/prints/p12.svg" id="p12"]
+[ext_resource type="Texture2D" path="res://home/prints/p13.svg" id="p13"]
+[ext_resource type="Texture2D" path="res://home/prints/p14.svg" id="p14"]
+[ext_resource type="Texture2D" path="res://home/prints/p15.svg" id="p15"]
+[ext_resource type="Texture2D" path="res://home/prints/p16.svg" id="p16"]
+[ext_resource type="Texture2D" path="res://home/prints/p17.svg" id="p17"]
+[ext_resource type="Texture2D" path="res://home/prints/p18.svg" id="p18"]
+[ext_resource type="Texture2D" path="res://home/prints/p19.svg" id="p19"]
+[ext_resource type="Texture2D" path="res://home/prints/p20.svg" id="p20"]
+[ext_resource type="Texture2D" path="res://home/prints/p21.svg" id="p21"]
+[ext_resource type="Texture2D" path="res://home/prints/p22.svg" id="p22"]
+[ext_resource type="Texture2D" path="res://home/prints/p23.svg" id="p23"]
+[ext_resource type="Texture2D" path="res://home/prints/p24.svg" id="p24"]
+[resource]
+script = ExtResource("s")
+gates = {6: 30, 11: 80, 16: 140}
+cases = Array[Dictionary]([
+  {
+    "id": 1,
+    "title": "Home Sweet Home",
+    "levels": [
+      "The Basement",
+      "Upstairs",
+      "Yard and Garage",
+      "Escape from Roundsville",
+      "The Storage Unit"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Secret Lab Z-7",
+    "levels": [
+      "The Globe Factory",
+      "The Vents",
+      "Cloning Wing",
+      "Laser Room",
+      "Central Lab"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "The Moon (Made of Cheese)",
+    "levels": [
+      "Moon Landing",
+      "Swiss Cheese Caves",
+      "Fondue Sea",
+      "The Edge of the Sky",
+      "Soundstage 3"
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Area 51",
+    "levels": [
+      "Escape from the Studio",
+      "The Desert",
+      "The Alien Offices",
+      "Hangar 18",
+      "Management"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Chemtrails",
+    "levels": [
+      "Take-off",
+      "Above the Clouds",
+      "The Trail Factory",
+      "Wing Walk",
+      "The Nebulizer"
+    ]
+  },
+  {
+    "id": 6,
+    "title": "The Bermuda Triangle",
+    "levels": [
+      "Shipwrecked",
+      "Ship Graveyard",
+      "Time Anomaly",
+      "Into the Whirlpool",
+      "Eye of the Storm"
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Atlantis",
+    "levels": [
+      "The Gates of Atlantis",
+      "The Sunken Market",
+      "The Crystal Plant",
+      "The Flooded Library",
+      "The Royal Palace"
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Hollow Earth",
+    "levels": [
+      "The Descent",
+      "Prehistoric Jungle",
+      "The Inner Sun",
+      "Upside-Down Mines",
+      "The King's Lair"
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Alien Pyramids",
+    "levels": [
+      "Shifting Dunes",
+      "Inside the Great Pyramid",
+      "The Generator Hall",
+      "Escape from the Pyramid",
+      "The Sphinx"
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Finland Doesn't Exist",
+    "levels": [
+      "The Sea Where It Should Be",
+      "The Plywood Village",
+      "The Fishing Fleet",
+      "The Fog",
+      "The Paperwork Dreadnought"
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Birds Are Drones",
+    "levels": [
+      "Back in Roundsville",
+      "High-Voltage Lines",
+      "The Park",
+      "The Charging Tower",
+      "The Nest"
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Weather Control",
+    "levels": [
+      "The Antenna Woods",
+      "The Freezing Lake",
+      "The Perfect Storm",
+      "Control Room",
+      "The Forecast Studio"
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Crop Circles",
+    "levels": [
+      "The Countryside",
+      "The Wheat Maze",
+      "Night of Lights",
+      "The Big Picture",
+      "Harvest"
+    ]
+  },
+  {
+    "id": 14,
+    "title": "The Sun Is a Spotlight",
+    "levels": [
+      "The Sun Track",
+      "Solid Shadows",
+      "The Spare Moon Depot",
+      "The Bulb Room",
+      "The Fuse Box"
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Nibiru",
+    "levels": [
+      "Asteroid Field",
+      "Tiny Planets",
+      "The Mirrored Surface",
+      "The Core",
+      "The Console"
+    ]
+  },
+  {
+    "id": 16,
+    "title": "The Lodge",
+    "levels": [
+      "The Secret Entrance",
+      "The Portrait Gallery",
+      "The Initiation",
+      "The Handshake Archive",
+      "The Council Chamber"
+    ]
+  },
+  {
+    "id": 17,
+    "title": "The Archive",
+    "levels": [
+      "The Mail Room",
+      "Pneumatic Post",
+      "The Forgetting Department",
+      "The Endless Files",
+      "Bowles's Office"
+    ]
+  },
+  {
+    "id": 18,
+    "title": "The Made-Up Middle Ages",
+    "levels": [
+      "The Village of Extras",
+      "The Castle Site",
+      "The Scribes' Tower",
+      "The Tournament",
+      "The Chancellery"
+    ]
+  },
+  {
+    "id": 19,
+    "title": "The Ice Wall",
+    "levels": [
+      "Pack Ice",
+      "Penguin Base",
+      "Sled Run",
+      "Scaling the Wall",
+      "The Summit"
+    ]
+  },
+  {
+    "id": 20,
+    "title": "The Dome",
+    "levels": [
+      "The Edge of the World",
+      "Climbing the Dome",
+      "Hall of Keepers",
+      "Control Room",
+      "The Grand Geodesist"
+    ]
+  }
+])
+prints = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8"), ExtResource("p9"), ExtResource("p10"), ExtResource("p11"), ExtResource("p12"), ExtResource("p13"), ExtResource("p14"), ExtResource("p15"), ExtResource("p16"), ExtResource("p17"), ExtResource("p18"), ExtResource("p19"), ExtResource("p20"), ExtResource("p21"), ExtResource("p22"), ExtResource("p23"), ExtResource("p24")])

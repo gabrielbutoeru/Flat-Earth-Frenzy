@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="144" viewBox="0 0 80 72">
+<defs>
+<linearGradient id="sheet" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#f8ffff"/><stop offset=".23" stop-color="#82a2c2"/><stop offset=".48" stop-color="#f8ffff"/><stop offset=".74" stop-color="#a7cae4"/><stop offset="1" stop-color="#607f9c"/></linearGradient>
+<linearGradient id="tube" x1=".42" y1="0" x2=".58" y2="1"><stop stop-color="#9bb6cb"/><stop offset=".26" stop-color="#fff"/><stop offset=".45" stop-color="#e4faff"/><stop offset=".53" stop-color="#7898b9"/><stop offset=".77" stop-color="#37567c"/><stop offset="1" stop-color="#ccf8ff"/></linearGradient>
+</defs>
+<path d="M7 33L57 21Q56 43 75 54L30 68Q11 62 7 33Z" fill="url(#sheet)" stroke="#daefff" stroke-width="2.4"/>
+<path d="M13 44L42 46 31 66Z M42 46L57 32 65 47Z" fill="#ffffff"/>
+<path d="M21 57L42 46 48 61 39 55 31 66Z M65 47L75 54 48 61Z" fill="#91b4d2"/>
+<path d="M16 50L55 38 55 41Z" fill="#fff"/>
+<path d="M17 45C2 45 0 20 12 17L55 5 64 32Z" fill="url(#tube)" stroke="#e0f6ff" stroke-width="2.3"/>
+<g transform="translate(59 19) rotate(-17)">
+<ellipse rx="11" ry="14.5" fill="#f3fbff" stroke="#7894b0" stroke-width="2"/>
+<ellipse rx="7.5" ry="10.8" fill="#c38449"/>
+<ellipse cy="1" rx="5.6" ry="8.1" fill="#3c2a32"/>
+</g>
+<path d="M27 5L29 14 38 16 29 18 27 27 25 18 16 16 25 14Z" fill="white"/>
+</svg>

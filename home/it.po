@@ -1,0 +1,481 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Mom  ·  Timmy, did you take a jacket? It’s cold out."
+msgstr "Mamma  ·  Timmy, hai preso la giacca? Fuori fa freddo."
+
+msgid "Insider404  ·  They know about you. Run!"
+msgstr "Insider404  ·  Sanno di te. Scappa!"
+
+msgid "PAUSED"
+msgstr "PAUSA"
+
+msgid "Resume"
+msgstr "Riprendi"
+
+msgid "Restart level"
+msgstr "Ricomincia"
+
+msgid "Fullscreen"
+msgstr "Schermo intero"
+
+msgid "Exit fullscreen"
+msgstr "Esci da schermo intero"
+
+msgid "Back to map"
+msgstr "Torna alla mappa"
+
+msgid "Checkpoint"
+msgstr "Checkpoint"
+
+msgid "The board"
+msgstr "Bacheca"
+
+msgid "Accounts"
+msgstr "Account"
+
+msgid "Foil"
+msgstr "Stagnola"
+
+msgid "Level complete"
+msgstr "Livello completato"
+
+msgid "Hub unlocked"
+msgstr "Base sbloccata"
+
+msgid "Evidence"
+msgstr "Prove"
+
+msgid "Classified File"
+msgstr "Dossier segreto"
+
+msgid "Insider404  ·  If you want proof, look from above."
+msgstr "Insider404  ·  Se vuoi le prove, guarda dall’alto."
+
+msgid "Secret Lab Z-7   ·   Rocket blueprint"
+msgstr "Secret Lab Z-7   ·   Progetto del razzo"
+
+msgid "Back to bed!"
+msgstr "A letto!"
+
+msgid "User banned"
+msgstr "Utente bannato"
+
+msgid "The Basement"
+msgstr "La cantina"
+
+msgid "Level the gold shelf with Action, then jump."
+msgstr "Raddrizza il ripiano dorato con Azione, poi salta."
+
+msgid "Level two shelves in a row. Watch the router lights."
+msgstr "Livella due ripiani di fila. Occhio alle luci del router."
+
+msgid "Straighten the ironing board under your feet to launch."
+msgstr "Raddrizza l’asse sotto i piedi per farti lanciare."
+
+msgid "Follow the copper pipes to the hatch."
+msgstr "Segui i tubi di rame fino alla botola."
+
+msgid "Upstairs"
+msgstr "Al piano di sopra"
+
+msgid "Use Action near a crooked picture. Slide through the gap."
+msgstr "Usa Azione sui quadri storti. Scivola sotto i mobili."
+
+msgid "Hide in the curtains. Running on striped boards makes noise."
+msgstr "Nasconditi nelle tende. Correre sulle assi a righe fa rumore."
+
+msgid "Wait for Mom to look away. Straighten the pictures."
+msgstr "Aspetta che la mamma si giri. Raddrizza i quadri."
+
+msgid "Climb the stairs to the front door."
+msgstr "Sali le scale fino alla porta."
+
+msgid "Yard and Garage"
+msgstr "Cortile e garage"
+
+msgid "Jump on the agent or use Action to swing."
+msgstr "Salta sull’agente o usa Azione per colpire."
+
+msgid "Ground pound to wake the herd."
+msgstr "Premi giù in volo per svegliare il gregge."
+
+msgid "Level the slope to stop the rolling balls."
+msgstr "Livella la rampa per fermare le palle."
+
+msgid "Wake the last two agents to open the garage."
+msgstr "Sveglia gli ultimi due agenti per aprire il garage."
+
+msgid "Escape from Roundsville"
+msgstr "Fuga da Roundsville"
+
+msgid "Swipe to change lanes. Jump over cones."
+msgstr "Scorri per cambiare corsia. Salta gli ostacoli."
+
+msgid "Three crashes and the van catches you."
+msgstr "Al terzo urto il furgone ti prende."
+
+msgid "Out of gas! Run from the ball."
+msgstr "Benzina finita! Scappa dalla palla."
+
+msgid "Follow the sunrise to the storage units."
+msgstr "Segui l’alba fino ai depositi."
+
+msgid "The Storage Unit"
+msgstr "Il deposito"
+
+msgid "Get inside the storage unit."
+msgstr "Entra nel deposito."
+
+msgid "Dodge the boxes. Hit Bowles while he catches his breath."
+msgstr "Evita le scatole. Colpisci Bowles quando riprende fiato."
+
+msgid "Turn away from the flash or take cover."
+msgstr "Girati o mettiti al riparo dal flash."
+
+msgid "Wake both agents, then wait for the flash."
+msgstr "Sveglia i due agenti e aspetta il flash."
+
+msgid "Conspiracy board"
+msgstr "Bacheca"
+
+msgid "Worlds"
+msgstr "Mondi"
+
+msgid "Clue"
+msgstr "Indizio"
+
+msgid "Recipe"
+msgstr "Ricetta"
+
+msgid "World %02d"
+msgstr "Mondo %02d"
+
+msgid "Act %s"
+msgstr "Atto %s"
+
+msgid "Play"
+msgstr "Gioca"
+
+msgid "Restart"
+msgstr "Ricomincia"
+
+msgid "Replay"
+msgstr "Rigioca"
+
+msgid "Preview"
+msgstr "Anteprima"
+
+msgid "Locked"
+msgstr "Bloccato"
+
+msgid "Complete %d-%d"
+msgstr "Completa %d-%d"
+
+msgid "In development"
+msgstr "In sviluppo"
+
+msgid "Complete World %d"
+msgstr "Completa il mondo %d"
+
+msgid "No accounts"
+msgstr "Account esauriti"
+
+msgid "The Globe Factory"
+msgstr "La fabbrica di globi"
+
+msgid "The Vents"
+msgstr "I condotti"
+
+msgid "Cloning Wing"
+msgstr "Reparto clonazione"
+
+msgid "Laser Room"
+msgstr "La sala dei laser"
+
+msgid "Central Lab"
+msgstr "Laboratorio centrale"
+
+msgid "Moon Landing"
+msgstr "Allunaggio"
+
+msgid "Swiss Cheese Caves"
+msgstr "Le grotte di groviera"
+
+msgid "Fondue Sea"
+msgstr "Il mare di fonduta"
+
+msgid "The Edge of the Sky"
+msgstr "Ai confini del cielo"
+
+msgid "Soundstage 3"
+msgstr "Teatro di posa 3"
+
+msgid "Escape from the Studio"
+msgstr "Fuga dallo studio"
+
+msgid "The Desert"
+msgstr "Il deserto"
+
+msgid "The Alien Offices"
+msgstr "Gli uffici alieni"
+
+msgid "Hangar 18"
+msgstr "Hangar 18"
+
+msgid "Management"
+msgstr "La direzione"
+
+msgid "Take-off"
+msgstr "Decollo"
+
+msgid "Above the Clouds"
+msgstr "Sopra le nuvole"
+
+msgid "The Trail Factory"
+msgstr "La fabbrica di scie"
+
+msgid "Wing Walk"
+msgstr "A spasso sull’ala"
+
+msgid "The Nebulizer"
+msgstr "Il nebulizzatore"
+
+msgid "Shipwrecked"
+msgstr "Naufragio"
+
+msgid "Ship Graveyard"
+msgstr "Il cimitero delle navi"
+
+msgid "Time Anomaly"
+msgstr "Anomalia temporale"
+
+msgid "Into the Whirlpool"
+msgstr "Nel vortice"
+
+msgid "Eye of the Storm"
+msgstr "Nell’occhio del ciclone"
+
+msgid "The Gates of Atlantis"
+msgstr "Le porte di Atlantide"
+
+msgid "The Sunken Market"
+msgstr "Il mercato sommerso"
+
+msgid "The Crystal Plant"
+msgstr "La centrale di cristallo"
+
+msgid "The Flooded Library"
+msgstr "La biblioteca allagata"
+
+msgid "The Royal Palace"
+msgstr "Il palazzo reale"
+
+msgid "The Descent"
+msgstr "La discesa"
+
+msgid "Prehistoric Jungle"
+msgstr "La giungla preistorica"
+
+msgid "The Inner Sun"
+msgstr "Il sole interno"
+
+msgid "Upside-Down Mines"
+msgstr "Le miniere capovolte"
+
+msgid "The King's Lair"
+msgstr "La tana del re"
+
+msgid "Shifting Dunes"
+msgstr "Dune mobili"
+
+msgid "Inside the Great Pyramid"
+msgstr "Dentro la grande piramide"
+
+msgid "The Generator Hall"
+msgstr "La sala dei generatori"
+
+msgid "Escape from the Pyramid"
+msgstr "Fuga dalla piramide"
+
+msgid "The Sphinx"
+msgstr "La sfinge"
+
+msgid "The Sea Where It Should Be"
+msgstr "Il mare al suo posto"
+
+msgid "The Plywood Village"
+msgstr "Il villaggio di compensato"
+
+msgid "The Fishing Fleet"
+msgstr "La flotta di pescherecci"
+
+msgid "The Fog"
+msgstr "La nebbia"
+
+msgid "The Paperwork Dreadnought"
+msgstr "La corazzata burocratica"
+
+msgid "Back in Roundsville"
+msgstr "Di nuovo a Roundsville"
+
+msgid "High-Voltage Lines"
+msgstr "Linee ad alta tensione"
+
+msgid "The Park"
+msgstr "Il parco"
+
+msgid "The Charging Tower"
+msgstr "La torre di ricarica"
+
+msgid "The Nest"
+msgstr "Il nido"
+
+msgid "The Antenna Woods"
+msgstr "Il bosco di antenne"
+
+msgid "The Freezing Lake"
+msgstr "Il lago che gela"
+
+msgid "The Perfect Storm"
+msgstr "La tempesta perfetta"
+
+msgid "Control Room"
+msgstr "Sala di controllo"
+
+msgid "The Forecast Studio"
+msgstr "Lo studio del meteo"
+
+msgid "The Countryside"
+msgstr "La campagna"
+
+msgid "The Wheat Maze"
+msgstr "Il labirinto di grano"
+
+msgid "Night of Lights"
+msgstr "La notte delle luci"
+
+msgid "The Big Picture"
+msgstr "Uno sguardo d’insieme"
+
+msgid "Harvest"
+msgstr "Il raccolto"
+
+msgid "The Sun Track"
+msgstr "Il binario del sole"
+
+msgid "Solid Shadows"
+msgstr "Ombre solide"
+
+msgid "The Spare Moon Depot"
+msgstr "Il deposito di lune di scorta"
+
+msgid "The Bulb Room"
+msgstr "La sala delle lampadine"
+
+msgid "The Fuse Box"
+msgstr "Il quadro dei fusibili"
+
+msgid "Asteroid Field"
+msgstr "Campo di asteroidi"
+
+msgid "Tiny Planets"
+msgstr "Pianeti minuscoli"
+
+msgid "The Mirrored Surface"
+msgstr "La superficie a specchio"
+
+msgid "The Core"
+msgstr "Il nucleo"
+
+msgid "The Console"
+msgstr "La console"
+
+msgid "The Secret Entrance"
+msgstr "L’ingresso segreto"
+
+msgid "The Portrait Gallery"
+msgstr "La galleria dei ritratti"
+
+msgid "The Initiation"
+msgstr "L’iniziazione"
+
+msgid "The Handshake Archive"
+msgstr "L’archivio delle strette di mano"
+
+msgid "The Council Chamber"
+msgstr "La sala del consiglio"
+
+msgid "The Mail Room"
+msgstr "L’ufficio postale"
+
+msgid "Pneumatic Post"
+msgstr "Posta pneumatica"
+
+msgid "The Forgetting Department"
+msgstr "Reparto oblio"
+
+msgid "The Endless Files"
+msgstr "I fascicoli infiniti"
+
+msgid "Bowles's Office"
+msgstr "L’ufficio di Bowles"
+
+msgid "The Village of Extras"
+msgstr "Il villaggio delle comparse"
+
+msgid "The Castle Site"
+msgstr "Il cantiere del castello"
+
+msgid "The Scribes' Tower"
+msgstr "La torre degli scribi"
+
+msgid "The Tournament"
+msgstr "Il torneo"
+
+msgid "The Chancellery"
+msgstr "La cancelleria"
+
+msgid "Pack Ice"
+msgstr "La banchisa"
+
+msgid "Penguin Base"
+msgstr "La base dei pinguini"
+
+msgid "Sled Run"
+msgstr "Corsa in slitta"
+
+msgid "Scaling the Wall"
+msgstr "La scalata del muro"
+
+msgid "The Summit"
+msgstr "La vetta"
+
+msgid "The Edge of the World"
+msgstr "Il bordo del mondo"
+
+msgid "Climbing the Dome"
+msgstr "La scalata della cupola"
+
+msgid "Hall of Keepers"
+msgstr "La sala dei custodi"
+
+msgid "The Grand Geodesist"
+msgstr "Il grande geodeta"
+
+msgid "Debug · unlimited"
+msgstr "Debug · vite infinite"
+
+msgid "Debug · skip wait"
+msgstr "Debug · salta attesa"
+
+msgid "3D · Drag on the right to look around"
+msgstr "3D · Trascina a destra per ruotare la visuale"
+
+msgid "3D · Right drag or Q / E to orbit"
+msgstr "3D · Ruota con il tasto destro o Q / E"
+
+msgid "3D · Right stick to look around"
+msgstr "3D · Ruota con lo stick destro"

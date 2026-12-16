@@ -403,6 +403,10 @@ func hide_loading() -> void:
 
 
 func go_to_menu() -> void:
+	if get_tree().current_scene and get_tree().current_scene.scene_file_path.begins_with("res://home/"):
+		get_tree().paused = false
+		change_scene("res://home/board.tscn")
+		return
 	completed = false
 	var scene := get_tree().current_scene
 	if scene and scene.scene_file_path != MENU_SCENE:
@@ -518,6 +522,8 @@ func _save_progress() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().current_scene and get_tree().current_scene.scene_file_path == "res://home/board.tscn":
+		return
 	var in_menu := get_tree().current_scene != null \
 		and get_tree().current_scene.scene_file_path == MENU_SCENE
 	if in_menu:

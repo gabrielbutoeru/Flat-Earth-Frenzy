@@ -101,9 +101,12 @@ func _input(event: InputEvent) -> void:
 		if role == "joy":
 			_update_joy(event.position)
 		elif role == "look":
-			var rig := get_tree().get_first_node_in_group("camera_rig")
-			if rig:
-				rig.touch_look(event.relative)
+			var stage := get_tree().current_scene
+			if stage and stage.has_method("orbit_drag"):
+				stage.orbit_drag(event.relative)
+			else:
+				var rig := get_tree().get_first_node_in_group("camera_rig")
+				if rig: rig.touch_look(event.relative)
 		_canvas.queue_redraw()
 
 
@@ -255,7 +258,7 @@ func _build_pause_panel() -> void:
 	col.add_theme_constant_override("separation", 16)
 	_pause_panel.add_child(col)
 	var title := Label.new()
-	title.text = "PAUSA"
+	title.text = tr("PAUSED") if Home.playing() else "PAUSA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 56)
 	title.add_theme_color_override("font_color", GOLD)
@@ -263,7 +266,7 @@ func _build_pause_panel() -> void:
 	for item in [["Riprendi", _close_pause], ["Ricomincia il livello", _restart],
 			["Schermo intero", _toggle_fullscreen], ["Torna al menu", _to_menu]]:
 		var b := Button.new()
-		b.text = item[0]
+		b.text = tr(["Resume", "Restart level", "Fullscreen", "Back to map"][col.get_child_count()-1]) if Home.playing() else item[0]
 		b.custom_minimum_size.y = 72
 		b.add_theme_font_size_override("font_size", 30)
 		for state in ["normal","hover","pressed","focus"]:
@@ -297,6 +300,9 @@ func _toggle_fullscreen() -> void:
 
 
 func _update_fullscreen_text() -> void:
+	if Home.playing():
+		_fullscreen_button.text = tr("Exit fullscreen") if Game.is_fullscreen() else tr("Fullscreen")
+		return
 	_fullscreen_button.text = "Esci da schermo intero" if Game.is_fullscreen() else "Schermo intero"
 
 
