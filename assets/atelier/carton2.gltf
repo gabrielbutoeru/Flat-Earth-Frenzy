@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1468,
+      "count": 1804,
       "max": [
-        0.8226097226142883,
+        0.888405978679657,
         1.190999984741211,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.8226097226142883,
-        0,
-        -0.4645000100135803
+        -0.888405978679657,
+        -0.00923999398946762,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1468,
+      "count": 1804,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1468,
+      "count": 1804,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1468,
+      "count": 1804,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 3024,
+      "count": 3528,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 17616,
+      "byteLength": 21648,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 17616,
-      "byteOffset": 17616,
+      "byteLength": 21648,
+      "byteOffset": 21648,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 11744,
-      "byteOffset": 35232,
+      "byteLength": 14432,
+      "byteOffset": 43296,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 11744,
-      "byteOffset": 46976,
+      "byteLength": 14432,
+      "byteOffset": 57728,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 6048,
-      "byteOffset": 58720,
+      "byteLength": 7056,
+      "byteOffset": 72160,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 64768,
+      "byteLength": 79216,
       "uri": "carton2.bin"
     }
   ]

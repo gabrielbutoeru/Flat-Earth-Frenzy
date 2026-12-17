@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1282,
+      "count": 1618,
       "max": [
-        0.8022055625915527,
+        0.8333649039268494,
         1.4184136390686035,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.8022055625915527,
-        0,
-        -0.4645000100135803
+        -0.8333649039268494,
+        -0.018469996750354767,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1282,
+      "count": 1618,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1282,
+      "count": 1618,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1282,
+      "count": 1618,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 2940,
+      "count": 3444,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 15384,
+      "byteLength": 19416,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 15384,
-      "byteOffset": 15384,
+      "byteLength": 19416,
+      "byteOffset": 19416,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10256,
-      "byteOffset": 30768,
+      "byteLength": 12944,
+      "byteOffset": 38832,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10256,
-      "byteOffset": 41024,
+      "byteLength": 12944,
+      "byteOffset": 51776,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 5880,
-      "byteOffset": 51280,
+      "byteLength": 6888,
+      "byteOffset": 64720,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 57160,
+      "byteLength": 71608,
       "uri": "carton9.bin"
     }
   ]

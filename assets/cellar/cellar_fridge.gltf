@@ -68,7 +68,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1298,
+      "count": 758,
       "max": [
         1.1859999895095825,
         3.7174999713897705,
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1298,
+      "count": 758,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1298,
+      "count": 758,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1298,
+      "count": 758,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 2196,
+      "count": 2916,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 15576,
+      "byteLength": 9096,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 15576,
-      "byteOffset": 15576,
+      "byteLength": 9096,
+      "byteOffset": 9096,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10384,
-      "byteOffset": 31152,
+      "byteLength": 6064,
+      "byteOffset": 18192,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10384,
-      "byteOffset": 41536,
+      "byteLength": 6064,
+      "byteOffset": 24256,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 4392,
-      "byteOffset": 51920,
+      "byteLength": 5832,
+      "byteOffset": 30320,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 56312,
+      "byteLength": 36152,
       "uri": "cellar_fridge.bin"
     }
   ]

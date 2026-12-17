@@ -68,7 +68,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 20414,
+      "count": 21530,
       "max": [
         6.02400016784668,
         13.5,
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 20414,
+      "count": 21530,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 20414,
+      "count": 21530,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 20414,
+      "count": 21530,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 33084,
+      "count": 34440,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 244968,
+      "byteLength": 258360,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 244968,
-      "byteOffset": 244968,
+      "byteLength": 258360,
+      "byteOffset": 258360,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 163312,
-      "byteOffset": 489936,
+      "byteLength": 172240,
+      "byteOffset": 516720,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 163312,
-      "byteOffset": 653248,
+      "byteLength": 172240,
+      "byteOffset": 688960,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 66168,
-      "byteOffset": 816560,
+      "byteLength": 68880,
+      "byteOffset": 861200,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 882728,
+      "byteLength": 930080,
       "uri": "cellar_stacks.bin"
     }
   ]

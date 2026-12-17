@@ -68,11 +68,11 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 8653,
+      "count": 11354,
       "max": [
         1.152000069618225,
-        2.434000015258789,
-        2.254999876022339
+        2.8088290691375732,
+        2.2909998893737793
       ],
       "min": [
         -1.152000069618225,
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 8653,
+      "count": 11354,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 8653,
+      "count": 11354,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 8653,
+      "count": 11354,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 24276,
+      "count": 30120,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 103836,
+      "byteLength": 136248,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 103836,
-      "byteOffset": 103836,
+      "byteLength": 136248,
+      "byteOffset": 136248,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 69224,
-      "byteOffset": 207672,
+      "byteLength": 90832,
+      "byteOffset": 272496,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 69224,
-      "byteOffset": 276896,
+      "byteLength": 90832,
+      "byteOffset": 363328,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 48552,
-      "byteOffset": 346120,
+      "byteLength": 60240,
+      "byteOffset": 454160,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 394672,
+      "byteLength": 514400,
       "uri": "toon_summit.bin"
     }
   ]

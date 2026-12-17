@@ -62,6 +62,7 @@ func follow(level, dt: float, side: Vector3, pitch: float) -> void:
 		reset()
 	elif not level.stopped and not level.get_tree().paused:
 		var stick := Input.get_vector("camera_left","camera_right","camera_up","camera_down")
+		if level.idx==7 and Input.is_key_pressed(KEY_Q): stick.x = 0.
 		adjust(stick*float(tuning.speed)*minf(dt,.05))
 		if t>.75 and not shown_tip and level.tip_time<=0:
 			shown_tip = true

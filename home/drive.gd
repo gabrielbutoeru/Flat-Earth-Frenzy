@@ -49,16 +49,17 @@ func setup_effects() -> void:
 	soot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	soot.vertex_color_use_as_albedo = true
 	soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var puff := SphereMesh.new()
-	puff.radial_segments = 8
-	puff.rings = 4
+	soot.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	soot.albedo_texture = level.art.contact.material.albedo_texture
+	var puff := QuadMesh.new()
+	puff.size = Vector2.ONE*1.28
 	puff.material = soot
 	exhaust = MultiMeshInstance3D.new()
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
 	batch.mesh = puff
-	batch.instance_count = 11
+	batch.instance_count = 24
 	smoke_origins.resize(batch.instance_count)
 	previous_age.resize(batch.instance_count)
 	exhaust.multimesh = batch
@@ -69,8 +70,8 @@ func puff_smoke() -> void:
 	# Sample the tailpipe in world space so the wake trails behind a lane change.
 	var batch := exhaust.multimesh
 	exhaust.position = car.position
-	var nozzle: Vector3 = car.position+shell.transform * Vector3(-.63,.285,2.25)
 	for i in batch.instance_count:
+		var nozzle: Vector3 = car.position+shell.transform * Vector3(-.63 if i%2 else .63,.285,2.25)
 		var age := fposmod(clock*1.94+float(i)/batch.instance_count,1.0)
 		var pos: Vector3 = smoke_origins[i]
 		var reset: bool = previous_age[i]==1. or absf(pos.z-car.position.z)>c.car_speed
@@ -84,7 +85,7 @@ func puff_smoke() -> void:
 		var point := pos+Vector3(sin(i*3.1+age*6.0)*.24*age,age*.93+.09*sin(i*1.7),0)
 		var size := (.28+.76*age)*(1.+.21*sin(i*2.7))
 		batch.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*size),point))
-		batch.set_instance_color(i,Color(.032,.029,.045,.93*(1.-age)))
+		batch.set_instance_color(i,Color(.18,.16,.173,.57*(1.-age)))
 
 func pose_car() -> void:
 	var air: float = jump/c.hop_s

@@ -47,7 +47,7 @@ def bake_light(mesh):
     from mathutils.bvhtree import BVHTree
     tree=BVHTree.FromPolygons(verts,faces)
     colors=mesh.color_attributes.new(name="Contact",type="BYTE_COLOR",domain="POINT")
-    samples=18
+    samples=36
     dirs=[]
     for i in range(samples):
         z=1-(i+.5)*2/samples
@@ -61,7 +61,7 @@ def bake_light(mesh):
             direction=ray if normal.dot(ray)>0 else -ray
             dist=tree.ray_cast(start,direction,1.42)[3]
             if dist!=None:occ+=1-dist/1.42
-        a=min(.64,occ*1.03/samples+.08*max(0.,-normal.z))
+        a=min(.74,occ*1.32/samples+.12*max(0.,-normal.z))
         colors.data[v.index].color=(1-a,1-.94*a,1-.72*a,1)
 def finish(name):
     mesh=bpy.data.meshes.new(name)
@@ -138,7 +138,7 @@ def disk(x,y,z,r,d,col,n=20):
     cyl((x,y,z),r,r,d,col,n,(pi/2,0,0))
 def cable(points,r=.032,c='ink'):
     for a,b in zip(points,points[1:]):link(a,b,r,c,n=8)
-def plush(x,y,z,w,h,d,c,rounding=.14):
+def plush(x,y,z,w,h,d,c,rounding=.14,tilt=0):
     # Rounded rectangular contour, piped seams and a pillowed front.
     rows=[]
     for depth,inset in [(-d*.5,rounding*.4),(-d*.28,0),(.28*d,0),(.469*d,rounding*.38),(.5*d,rounding*.85)]:
@@ -147,14 +147,30 @@ def plush(x,y,z,w,h,d,c,rounding=.14):
             for j in range(5):
                 a=(i+j/4)*pi/2
                 rad=rounding-inset
-                row.append(vertex((x+dx*(w*.5-rounding)+cos(a)*rad,y+dy*(h*.5-rounding)+sin(a)*rad,z+depth)))
+                px=dx*(w*.5-rounding)+cos(a)*rad
+                py=dy*(h*.5-rounding)+sin(a)*rad
+                row.append(vertex((x+cos(tilt)*px-sin(tilt)*py,y+sin(tilt)*px+cos(tilt)*py,z+depth)))
         if rows:
             last=rows[-1]
             for i in range(len(row)):
-                face((last[i-1],last[i],row[i],row[i-1]),c,soft=True)
+                corners=(last[i-1],last[i],row[i],row[i-1])
+                # Keep the weave continuous over eased corners.
+                face(corners,c,[(.5+.43*(verts[k][0]-x)/w+.11*(-verts[k][1]-z)/d,
+                                 .5+.43*(verts[k][2]-y)/h-.12*(-verts[k][1]-z)/d) for k in corners],True)
         rows.append(row)
     face(rows[0][::-1],c)
-    face(rows[-1],c,[(.5+(verts[i][0]-x)/w,.5+(verts[i][2]-y)/h) for i in rows[-1]])
+    # The screen and cushions bow out, with a continuous highlight across the face.
+    bulge=.066 if c=='tv' else .082 if c in ('cushion','denim','ruby','jade') else .013
+    last=rows[-1]
+    for f in (.76,.41):
+        ring=[vertex((x+(verts[k][0]-x)*f,y+(verts[k][2]-y)*f,z+.5*d+bulge*(1-f*f))) for k in rows[-1]]
+        for j in range(len(ring)):
+            ids=(last[j-1],last[j],ring[j],ring[j-1])
+            face(ids,c,[(.5+.94*((verts[k][0]-x)*cos(tilt)+(verts[k][2]-y)*sin(tilt))/w,
+                         .5+.94*((verts[k][2]-y)*cos(tilt)-(verts[k][0]-x)*sin(tilt))/h) for k in ids],True)
+        last=ring
+    face(last,c,[(.5+.94*((verts[k][0]-x)*cos(tilt)+(verts[k][2]-y)*sin(tilt))/w,
+                  .5+.94*((verts[k][2]-y)*cos(tilt)-(verts[k][0]-x)*sin(tilt))/h) for k in last],True)
 def lamp(x,y,z):
     link((x,y,z),(x,7.44,z),.029,'boot')
     cyl((x,y+.175,z),.146,.146,.36,'brass')
@@ -163,14 +179,22 @@ def lamp(x,y,z):
     cyl((x,y-.454,z),.56,.56,.054,'lamp',20)
     orb((x,y-.467,z),(.236,.183,.236),'lamp',14)
 def window(x,y,z):
-    panel(x,y,z,3.54,1.74,.29,'beam')
-    panel(x,y,z+.17,3.27,1.52,.092,'moon')
-    for j in [-1,0,1]:panel(x+j*.854,y,z+.25,.067,1.55,.067,'cedar')
+    panel(x,y,z,3.67,1.88,.27,'walnut')
+    panel(x,y,z+.04,3.54,1.74,.29,'linen')
+    panel(x,y,z+.17,3.27,1.52,.092,'glass')
+    for j in [-1,0,1]:panel(x+j*.854,y,z+.25,.078,1.55,.067,'linen')
+    panel(x,y+.285,z+.25,3.29,.073,.064,'linen')
+    panel(x,y+.93,z+.144,3.814,.124,.446,'oak')
     panel(x,y-.88,z+.21,3.86,.164,.625,'cedar')
 def shell(kind):
     panel(0,1,-.28,12,25,.5,'plaster',0)
+    # Sage tongue-and-groove below a cream clerestory. Trim casts a soft shadow.
+    panel(0,6.14,0,12,2.58,.176,'plaster',0)
+    panel(0,2.32,0,12,5.08,.184,'greenbrick',0)
+    panel(0,4.846,.172,12,.213,.253,'oak')
+    panel(0,4.948,.202,12,.064,.271,'cedar')
     for i in [-1,1]:
-        panel(3*i,3.65,0,6,7.6,.184,'greenbrick' if kind in (0,1,4) else 'brick',0)
+        link((5.68*i,5.74,.34),(4.13*i,7.44,.34),.162,'oak',n=8)
         panel(5.823*i,2,.163,.331,13,.4,'beam')
         panel(5.823*i,2,.384,.139,13,.069,'cedar')
         for y in [.29,3.05,6.51]:
@@ -179,11 +203,18 @@ def shell(kind):
     panel(0,-.415,1.485,12,.84,3.31,'walnut')
     panel(0,-2.16,1.42,12,3,3.14,'beam',0)
     panel(0,.202,.269,12,.327,.352,'oak')
+    panel(0,1.76,.141,12,.121,.135,'cedar')
+    panel(0,1.63,.127,12,.087,.104,'beam')
+    for j in range(12):
+        panel(j-5.5,.949,.132,.066,1.357,.073,'walnut',.016)
     panel(0,7.57,.63,12,.516,1.57,'walnut')
-    for j,c in enumerate(['copper','steel']):
-        y=6.89+j*.339
-        link((-6,y,.47),(6,y,.47),.139,c,n=12)
-        for x in [-4.3,1.3,4.2]:link((x-.11,y,.47),(x+.11,y,.47),.186,'brass',n=10)
+    if kind in (3,6):
+        for j,c in enumerate(['copper','steel']):
+            y=6.89+j*.339
+            link((-6,y,.47),(6,y,.47),.139,c,n=12)
+            for x in [-4.3,1.3,4.2]:link((x-.11,y,.47),(x+.11,y,.47),.186,'brass',n=10)
+    else:
+        window(0,6.04,.271)
     if kind==0:
         lamp(-2.39,6.54,1.54)
         lamp(3.22,5.64,1.42)
@@ -246,8 +277,25 @@ def board():
     for i,j in [(0,5),(0,6),(1,3),(6,2),(2,3),(3,4),(4,5),(1,5),(5,6)]:
         a,b=points[i],points[j]
         cable([a,((a[0]+b[0])*.5,(a[1]+b[1])*.5-.124,.888),b],.029,'pins')
-    for j in range(3):
-        panel(-4.37+j*1.65,.587,1.286,1.47,1.11,1.43,'box')
+    # Each file lives on the little raised sill under Tim's board.
+    box((-4.44,.563,1.283),(1.485,1.019,1.41),'box',(0,-.093,0),.046)
+    for i,(w,c) in enumerate([(1.39,'jade'),(1.33,'wine'),(1.46,'steel')]):
+        y=.211+i*.282
+        box((-2.716,y,1.367),(w,.279,1.006),c,(0,.054*i,0),.043)
+        panel(-2.688,y,1.915+i*.024,.817,.151,.117,'pages')
+        panel(-3.251,y,1.924+i*.049,.072,.191,.107,'brass')
+    # Portable two-speaker cassette radio.
+    plush(-.897,.582,1.441,1.626,.966,.787,'teal',.132)
+    panel(-.897,.874,1.853,1.296,.166,.089,'beam')
+    panel(-.897,.882,1.899,1.146,.079,.047,'lamp')
+    for k in (-1,1):
+        for j,c in enumerate(['shell','boot','steel','ink']):
+            disk(-.897+.486*k,.475,1.874+j*.028,.274-j*.061,.073,c,20)
+        panel(-.897+k*.484,1.163,1.434,.076,.244,.079,'iron')
+    panel(-.897,1.281,1.434,1.034,.095,.102,'boot')
+    panel(-.897,.519,1.913,.352,.297,.077,'boot')
+    panel(-.897,.521,1.963,.277,.107,.041,'glassblue')
+    for j in range(5):panel(-1.188+j*.146,1.096,1.686,.118,.089,.092,'pins' if j==0 else 'shell')
 def computer():
     panel(3.17,1.493,1.84,5.11,.205,2.29,'cedar',.083)
     for x in [1.046,5.342]:
@@ -263,7 +311,7 @@ def computer():
     plush(x,2.736,2.28,2.209,1.606,.197,'boot',.181)
     plush(x-.06,2.769,2.424,1.961,1.361,.115,'crt',.116)
     disk(x+.911,1.891,2.39,.052,.075,'electric')
-    panel(4.699,2.534,1.707,.904,1.856,1.415,'shell',.098)
+    plush(4.699,2.534,1.707,.904,1.856,1.415,'shell',.106)
     for j in range(3):
         panel(4.702,3.223-j*.203,2.449,.727,.169,.071,'iron')
         panel(4.702,3.248-j*.203,2.491,.557,.024,.021,'ink')
@@ -277,6 +325,10 @@ def computer():
     cyl((1.161,1.811,2.36),.192,.216,.44,'ruby',16)
     cyl((1.161,2.036,2.36),.162,.166,.024,'walnut',16)
     for j in range(4):panel(1.22,1.697+.143*j,1.378,.882,.139,.559,'pages')
+    for i in range(8):
+        t=i*pi/8
+        link((.989-.166*sin(t),1.828+.132*cos(t),2.369),
+             (.989-.166*sin(t+pi/8),1.828+.132*cos(t+pi/8),2.369),.039,'ruby')
     for i in range(3):
         cable([(1+i*.36,1.41,1.64),(1.27+i*.32,.681-i*.19,1.64),(2.62,.31-i*.125,1.504),(4.9,1.536,1.504)],.036,'boot')
     for j in range(3):
@@ -290,24 +342,34 @@ def couch(x,c):
         cyl((x+1.97*k,.215,2.4),.098,.124,.41,'walnut')
     plush(x,.486,1.521,4.95,.584,2.02,'wine',.24)
     for k in [-1,1]:
-        plush(x+1.075*k,1.498,1.028,2.146,1.799,1.001,c,.271)
+        plush(x+1.075*k,1.498,1.028,2.146,1.839,1.001,c,.332)
         plush(x+1.072*k,.89,2.035,2.125,.563,1.574,c,.217)
-        plush(x+2.378*k,1.069,1.681,.64,1.414,2.188,c,.294)
-        for j in [-1,1]:disk(x+1.078*k+j*.443,1.845,1.541,.053,.059,'wine')
-    box((x-1.357,1.611,1.964),(.944,.943,.33),'cushion',(0,.04,.255),.139)
-    box((x+1.479,1.68,1.899),(.994,.961,.33),'denim',(-.195,0,-.219),.149)
+        plush(x+2.378*k,1.069,1.681,.64,1.414,2.188,c,.302)
+        for j in [-1,1]:disk(x+1.078*k+j*.443,1.845,1.612,.073,.073,'wine')
+    plush(x-1.39,1.638,1.851,1.002,.976,.519,'cushion',.184,.206)
+    plush(x+1.4,1.653,1.838,1.082,1.027,.503,'denim',.174,-.218)
     for k in [-1,1]:
-        panel(x+1.072*k,.794,2.823,1.844,.033,.031,'linen',.009)
-        for j in [-1,1]:disk(x+1.078*k+j*.443,1.51,1.551,.045,.041,'brass')
-    panel(x,.056,2.911,5.83,.061,2.03,'rug')
+        link((x+1.072*k-.91,.776,2.878),(x+1.072*k+.91,.776,2.878),.026,'wine',n=8)
+        for j in [-1,1]:disk(x+1.078*k+j*.443,1.51,1.621,.045,.041,'brass')
+    # Keep all corners of the rug on the plinth above a change in floor height.
+    panel(x,.056,2.19,5.83,.061,1.839,'rug')
+    panel(x,-.211,3.093,5.84,.388,.327,'walnut',.04)
+    panel(x,-.033,3.151,5.89,.081,.271,'cedar')
 def tv(x):
-    panel(x,.592,1.682,3.422,1.12,1.928,'walnut',.09)
-    panel(x,.682,2.652,3.181,.689,.077,'beam')
+    plush(x,.592,1.682,3.472,1.12,1.928,'walnut',.129)
+    panel(x,1.135,1.66,3.544,.104,2.104,'cedar')
+    for k in (-1,1):
+        panel(x+.765*k,.653,2.691,1.449,.751,.085,'beam')
+    plush(x+.763,.653,2.748,1.256,.59,.109,'walnut',.051)
+    panel(x+.315,.658,2.821,.042,.31,.05,'brass')
+    for j in range(10):
+        panel(x+.429+j*.091,.65,2.826,.036,.401,.034,'beam',.008)
     for j in range(4):
-        panel(x-.727,.429+.169*j,2.698,1.187,.142,.08,['wine','box','jade','gold'][j])
+        panel(x-.727,.403+.158*j,2.774,1.187,.142,.08,['wine','box','jade','gold'][j])
     plush(x,2.321,1.477,3.415,2.395,1.723,'oak',.244)
-    plush(x-.26,2.362,2.338,2.565,2.034,.239,'boot',.201)
-    plush(x-.26,2.37,2.483,2.353,1.809,.178,'tv',.218)
+    plush(x-.26,2.362,2.302,2.669,2.151,.327,'beam',.273)
+    plush(x-.26,2.37,2.432,2.486,1.953,.164,'steel',.261)
+    plush(x-.26,2.37,2.526,2.353,1.809,.189,'tv',.287)
     panel(x+1.272,2.307,2.362,.487,1.998,.132,'beam')
     for j in range(2):
         disk(x+1.281,2.994-.471*j,2.479,.192,.172,'brass')
@@ -329,40 +391,51 @@ def plumbing(x,y,z,side):
     for j in [0,1]:cyl((x+side*1.53,5.916+.564*j,z),.198,.198,.13,'brass',12)
 def laundry(x):
     plush(x,1.422,1.722,2.856,2.841,2.448,'porcelain',.17)
+    plush(x,.18,1.729,2.861,.306,2.489,'mint',.115)
+    plush(x,2.512,2.904,2.842,.628,.284,'mint',.143)
+    for k in (-1,1):
+        for j in range(3):
+            panel(x+1.423*k,1.332,1.13+.581*j,.025,1.808,.193,'shell',.011)
     for i,(r,c) in enumerate([(1.031,'steel'),(.942,'chrome'),(.77,'glassblue')]):disk(x,1.261,2.99+i*.065,r,.155,c,28)
     # Brushed rim, rubber seal and recessed drum with reflected light.
     disk(x,1.261,3.187,.73,.079,'boot',36)
     disk(x,1.261,3.236,.655,.057,'glassblue',36)
+    orb((x,1.261,3.253),(.639,.64,.097),'glassblue',28,m=14)
     for k in range(10):
         a=.37+.099*k
         box((x+.53*cos(a),1.261+.53*sin(a),3.272),(.036,.054,.011),'chalk',(0,0,a))
-    panel(x+.856,1.264,3.167,.135,.624,.196,'porcelain',.056)
-    for j in range(5):panel(x-.963+j*.115,.219,2.956,.056,.128,.03,'lead')
-    panel(x,2.516,2.974,2.476,.398,.157,'lead')
-    panel(x-.877,2.525,3.073,.416,.253,.061,'chrome')
-    panel(x+.988,2.525,3.074,.391,.181,.045,'ink')
-    for j in range(3):panel(x+.881+.106*j,2.526,3.103,.026,.09,.019,'electric')
+    plush(x+.856,1.264,3.167,.251,.624,.214,'mint',.081)
+    panel(x-.955,1.279,3.103,.156,.574,.158,'chrome',.05)
+    plush(x-.893,2.52,3.073,.747,.391,.121,'linen',.079)
+    panel(x-.893,2.5,3.158,.512,.113,.047,'walnut')
+    for j in range(2):
+        disk(x-.281,2.434+.19*j,3.067,.073,.098,'coral' if j else 'lamp',12)
+        cx=x+.342+j*.612
+        disk(cx,2.52,3.075,.184,.122,'linen')
+        box((cx,2.52,3.158),(.072,.289,.076),'shell',(0,0,-.55*j),.016)
+        for k in range(7):
+            a=.21+.459*k
+            disk(cx+.224*cos(a),2.52+.224*sin(a),3.059,.019,.042,'lead',6)
     lathe((x+.788,2.823,1.456),[(0,.207,.158),(.568,.217,.167),(.711,.123,.119)],'jade',16)
     cyl((x+.788,3.614,1.456),.127,.127,.17,'gold',14)
-    for i in range(3):disk(x+.526*i-.55,2.511,3.049,.135,.124,'chalk' if i!=0 else 'lamp')
     for j in range(3):plush(x-.31,2.987+.261*j,1.917,1.564,.248,.95,['ruby','jade','linen'][j],.117)
 for kind,name in enumerate(['hq','movies','stacks','pipes','washday','parlor','archive']):
     shell(kind)
     if kind==0:board(); computer()
     if kind==1:
-        couch(-2.715,'ruby'); tv(2.941); window(-2.39,4.323,.274)
+        couch(-2.715,'ruby'); tv(2.941)
     if kind==2:
         library(-3.453);library(.005);library(3.582)
     if kind==3:
         for i,x in enumerate([-3.8,0,3.81]):
-            tank(x,1.484,1.144 if i==1 else 1,'enamel' if i!=1 else 'copper')
+            tank(x,1.484,1.144 if i==1 else 1,'porcelain' if i!=1 else 'copper')
             plumbing(x,4.487 if i!=1 else 5.082,1.484,1 if i!=2 else -1)
     if kind==4:
-        laundry(-3.938);laundry(-.961);window(-2.369,4.744,.252);library(2.991,3.843)
+        laundry(-3.938);laundry(-.961)
     if kind==5:
-        tv(-3.478);couch(2.396,'jade');window(2.627,4.451,.27)
+        tv(-3.478);couch(2.396,'ruby')
     if kind==6:
-        library(-3.521); tank(.024,1.581,1.05,'enamel');plumbing(.024,4.643,1.581,1);library(3.62)
+        library(-3.521); tank(.024,1.581,1.05,'porcelain');plumbing(.024,4.643,1.581,1);library(3.62)
     finish('cellar_'+name)
 
 
@@ -447,6 +520,3 @@ for area in bpy.context.screen.areas:
 tex.pack()
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.wm.save_as_mainfile(filepath=str(src/'Cellar.blend'))
-
-
-

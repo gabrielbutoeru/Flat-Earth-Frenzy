@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 6631,
+      "count": 19061,
       "max": [
-        3.6407692432403564,
-        8.086191177368164,
-        3.0295565128326416
+        3.086286783218384,
+        7.175953388214111,
+        2.93125581741333
       ],
       "min": [
-        -3.342806816101074,
+        -2.8714394569396973,
         -0.2199999988079071,
-        -2.9318695068359375
+        -2.7198057174682617
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 6631,
+      "count": 19061,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 6631,
+      "count": 19061,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 6631,
+      "count": 19061,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 21552,
+      "count": 30912,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 79572,
+      "byteLength": 228732,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 79572,
-      "byteOffset": 79572,
+      "byteLength": 228732,
+      "byteOffset": 228732,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 53048,
-      "byteOffset": 159144,
+      "byteLength": 152488,
+      "byteOffset": 457464,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 53048,
-      "byteOffset": 212192,
+      "byteLength": 152488,
+      "byteOffset": 609952,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 43104,
-      "byteOffset": 265240,
+      "byteLength": 61824,
+      "byteOffset": 762440,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 308344,
+      "byteLength": 824264,
       "uri": "maple.bin"
     }
   ]

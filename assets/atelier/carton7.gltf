@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1055,
+      "count": 1391,
       "max": [
-        0.809464156627655,
+        0.8517954349517822,
         1.6356886625289917,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.809464156627655,
-        0,
-        -0.4645000100135803
+        -0.8517954349517822,
+        -9.998679161071777e-06,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1055,
+      "count": 1391,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1055,
+      "count": 1391,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1055,
+      "count": 1391,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 2040,
+      "count": 2544,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 12660,
+      "byteLength": 16692,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 12660,
-      "byteOffset": 12660,
+      "byteLength": 16692,
+      "byteOffset": 16692,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 8440,
-      "byteOffset": 25320,
+      "byteLength": 11128,
+      "byteOffset": 33384,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 8440,
-      "byteOffset": 33760,
+      "byteLength": 11128,
+      "byteOffset": 44512,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 4080,
-      "byteOffset": 42200,
+      "byteLength": 5088,
+      "byteOffset": 55640,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 46280,
+      "byteLength": 60728,
       "uri": "carton7.bin"
     }
   ]

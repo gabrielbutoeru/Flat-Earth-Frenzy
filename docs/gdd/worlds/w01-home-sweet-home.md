@@ -83,6 +83,16 @@ Part of the Tinfoil Tim design documents. Global rules (moveset, level anatomy, 
 - **Globe Ball:** in the yard (level 3) and the tunnel chase (level 4, giant version).
 - **Flash Agent:** only as Bowles's move in the boss.
 
+## Art direction reference for production
+
+Use 1-1 as the lighting and material benchmark for Roundsville. Shapes should read like hand-finished toys with broad, soft highlights and rounded edges. Keep strong local colour on Tim and the foil pickups. Use quieter contrast in the scenery and warm reflected light on downward faces. Keep the same colour hierarchy on Performance with baked contact and window light.
+
+- Basement. Keep the opening at night. Warm headlights through the high windows cast soft-edged shafts onto satin honey oak. Use cream plaster above sage beadboard, matte walnut trim and furniture, red corduroy, checked cushions and convex CRT glass. Reserve teal for the wall accents and the cream washer. Keep the desk and red thread legible on entry.
+- Follow the continuous red runner with gold diamonds to the exit. Break it at the jump pads and resume at the landing. Small woven kilims mark side areas. Suspended platforms have a thick rounded maple top, a graphite base, a narrow cyan inset and a soft shadow below. Alternating ochre and brown slats identify pivoting shelves. Keep the spirit level and the gold edging visible.
+- Garden. Use blue clapboard, raised cream window frames, red painted doors and blue-grey glazing. Shape the maples as overlapping rounded crowns with embossed leaves and the firs as scalloped tiers. Leave a quiet band of lawn behind Tim.
+- Town. Echo the garage trim on store windows. Use sun-warmed pavement, contrasting road markings, muted reflections on car glass and atmospheric depth. Preserve the visibility of signals, pedestrians and traffic.
+- Review the desk, first shelves, garage and avenue at playing distance in both graphics profiles. Avoid noisy highlights, aliasing on narrow edges and repetitive micro-detail.
+
 ## Set dressing
 
 World 1 presentation exception to the general checkpoint sign: a red flag starts low and rises on activation. Restore raised flags on resume. House exits are open thresholds in a continuous end wall. Walk through the opening to leave. Platforms block Tim from above, below and the sides, even while tilted. Keep a clear takeoff beside each step. Offset the launch pads, foil routes, hazards and checkpoint posts along the full depth of the room. Float the small platforms without posts. In the house, branch sideways onto dining tables, full bookcases and wardrobes. Their tops are playable and the furniture is solid where the model fills space. Follow the furniture with suspended shelves. Close wall seams and locally cut away foreground scenery between the camera and Tim, including the apron below each room. Use a steady chase lens and rigid streets without camera-driven bends.

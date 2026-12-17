@@ -68,15 +68,15 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1134,
+      "count": 1168,
       "max": [
-        0.336734801530838,
-        0.31200000643730164,
+        0.46700000762939453,
+        0.3599199950695038,
         0.40400001406669617
       ],
       "min": [
-        -0.31200000643730164,
-        -0.33285313844680786,
+        -0.5080000162124634,
+        -0.44892001152038574,
         -0.40400001406669617
       ],
       "type": "VEC3"
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1134,
+      "count": 1168,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1134,
+      "count": 1168,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1134,
+      "count": 1168,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 3120,
+      "count": 3168,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 13608,
+      "byteLength": 14016,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 13608,
-      "byteOffset": 13608,
+      "byteLength": 14016,
+      "byteOffset": 14016,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9072,
-      "byteOffset": 27216,
+      "byteLength": 9344,
+      "byteOffset": 28032,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9072,
-      "byteOffset": 36288,
+      "byteLength": 9344,
+      "byteOffset": 37376,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 6240,
-      "byteOffset": 45360,
+      "byteLength": 6336,
+      "byteOffset": 46720,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 51600,
+      "byteLength": 53056,
       "uri": "spool.bin"
     }
   ]

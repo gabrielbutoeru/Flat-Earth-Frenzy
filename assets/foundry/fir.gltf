@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 5523,
+      "count": 4792,
       "max": [
-        2.2082793712615967,
-        7.630000114440918,
-        2.170018196105957
+        2.134619951248169,
+        7.5667405128479,
+        2.134619951248169
       ],
       "min": [
-        -2.2516965866088867,
+        -2.134619951248169,
         -0.2199999988079071,
-        -2.1880860328674316
+        -2.134619951248169
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 5523,
+      "count": 4792,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 5523,
+      "count": 4792,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 5523,
+      "count": 4792,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 19752,
+      "count": 9984,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 66276,
+      "byteLength": 57504,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 66276,
-      "byteOffset": 66276,
+      "byteLength": 57504,
+      "byteOffset": 57504,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 44184,
-      "byteOffset": 132552,
+      "byteLength": 38336,
+      "byteOffset": 115008,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 44184,
-      "byteOffset": 176736,
+      "byteLength": 38336,
+      "byteOffset": 153344,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 39504,
-      "byteOffset": 220920,
+      "byteLength": 19968,
+      "byteOffset": 191680,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 260424,
+      "byteLength": 211648,
       "uri": "fir.bin"
     }
   ]

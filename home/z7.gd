@@ -13,12 +13,14 @@ var scientists: Array[Dictionary] = []
 var tubes: Array[Dictionary] = []
 var gates: Array[Dictionary] = []
 var loot: Array[Dictionary] = []
-var trail: Array[Vector3] = []
+var trail: Array[Transform3D] = []
+var replica: CharacterRig
 var copy: Node3D
 var core: Node3D
 var wave: Node3D
 var tail: Node3D
 var fists: Array[Node3D] = []
+var aim_time := 0.
 var timer := 0.
 var punches := 0
 var wave_radius := 0.
@@ -28,17 +30,42 @@ var foot_path := false
 var fan_touched := false
 var clone_hit := false
 var missed := false
+var finishes: Array[ShaderMaterial] = []
+var shade_points: Array[Transform3D] = []
+var moving_shades := {}
 
 func _ready() -> void:
 	super()
 	if stopped: return
 	cam.environment.fog_light_color = Color(["85aec3","497292","588e88","775080","355372"][idx-5])
-	sun.light_color = Color("fff3db")
+	sun.light_color = Color("ffe6bc" if idx==5 else "fff2e4")
+	sun.light_energy = 1.01
+	sun.rotation_degrees = Vector3(-51,-32,0)
+	cam.environment.ambient_light_color = Color("ffe3d2" if idx==5 else "d3deff")
+	cam.environment.ambient_light_energy = .66
+	if idx==5: cam.environment.fog_light_color = Color("edca99")
+	cam.environment.fog_depth_begin = 16.
+	cam.environment.fog_depth_end = 56.
 	p.wall_jump_velocity = cfg.wall_speed
 	p.wall_jump_push = cfg.wall_speed
 	p.wall_slide_speed = c.run*cfg.slide
 	orbit.shown_tip = true
+	fan_touched = collected.has("gust")
+	clone_hit = collected.has("caught")
+	missed = collected.has("miss")
 	if idx==5 and cp==0: Game.show_message(tr("Insider404 · The lab is under the globes."),2.6)
+
+func prepare_copy() -> void:
+	var figure := preload("res://assets/tim_foil/tim_foil.fbx").instantiate() as Node3D
+	figure.transform = p.flip.transform*p.tim.transform
+	copy.add_child(figure)
+	replica = CharacterRig.new()
+	copy.add_child(replica)
+	replica.setup(figure)
+	var film := ShaderMaterial.new()
+	film.shader = preload("res://home/z7_echo.gdshader")
+	for mesh in figure.find_children("*","MeshInstance3D",true,false): mesh.material_override = film
+	replica.play("Idle_A",0.)
 
 func model(key: String, at: Vector3, size := Vector3.ONE, yaw := 0.) -> MeshInstance3D:
 	if not fixtures.has(key):
@@ -50,12 +77,19 @@ func model(key: String, at: Vector3, size := Vector3.ONE, yaw := 0.) -> MeshInst
 		root.free()
 	var v := MeshInstance3D.new()
 	v.mesh = fixtures[key]
-	v.material_override = lab_finish if key in ["floor","globe","step"] else art.active_satin
+	var slot := 0
+	match key:
+		"floor": slot = 1
+		"globe": slot = 2
+		"studio": slot = 3
+		"column","pod","terminal": slot = 4
+		"lamp","meridian","bench","parcels": slot = 5
+	v.material_override = finishes[slot]
 	v.lod_bias = .56 if art.mobile else 1.
 	v.position = at
 	v.scale = size
 	v.rotation.y = yaw
-	v.visibility_range_end = 48
+	v.visibility_range_end = 62 if key in ["wall","studio","floor","lift"] else 41
 	add_child(v)
 	return v
 
@@ -80,8 +114,38 @@ func block(at: Vector3,size: Vector3,tint: String) -> MeshInstance3D:
 	add_child(v)
 	return v
 
+func ground_shade(v: Node3D,y: float,radius: float) -> void:
+	var shadow_mesh: MeshInstance3D
+	if moving_shades.has(v):
+		shadow_mesh = moving_shades[v]
+	else:
+		shadow_mesh = MeshInstance3D.new()
+		shadow_mesh.mesh = art.contact
+		shadow_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(shadow_mesh)
+		moving_shades[v] = shadow_mesh
+	shadow_mesh.position = Vector3(v.position.x,y+.056,v.position.z)
+	shadow_mesh.scale = Vector3(radius,1,radius*.84)
+	shadow_mesh.visible = v.visible
+
+func shadow(at: Vector3,w: float,depth: float) -> void:
+	if at.z>6. and depth_at(at.x)<1.: return
+	shade_points.append(Transform3D(Basis.from_scale(Vector3(w,1,depth)),at+Vector3.UP*.044))
+
+func bake_shadows() -> void:
+	var all := MultiMesh.new()
+	all.transform_format = MultiMesh.TRANSFORM_3D
+	all.mesh = art.contact
+	all.instance_count = shade_points.size()
+	for i in shade_points.size(): all.set_instance_transform(i,shade_points[i])
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = all
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(batch)
+
 func deck(at: Vector3, secret := false) -> void:
 	var v := model("step",at)
+	if not secret: shadow(Vector3(at.x,ground(at.x),at.z),2.32,2.05)
 	solid(at,Vector3(3,.45,2.7))
 	if secret:
 		bridges.append(v)
@@ -92,12 +156,16 @@ func over_vat(x: float) -> bool:
 		if x>pool[0] and x<pool[1]: return true
 	return false
 
+func depth_at(x: float) -> float:
+	return minf(super(x),5.18)
+
 func hall() -> void:
 	var cuts := [-4,d.exit+6]
 	if d.has("level"):
 		var face := Vector3(d.steps[1][0]+.43,2.7,0)
 		solid(face,Vector3(.86,2.7,17))
-		block(face-Vector3.UP*1.35,Vector3(.85,2.7,17),Kit.TEAL)
+		block(face-Vector3.UP*1.35-Vector3.BACK*3.13,Vector3(.85,2.7,10.64),Kit.TEAL)
+		for k in [-1,1]: model("grille",face+Vector3(-.45,-1.34,k*1.97),Vector3.ONE,-PI*.5)
 	for step in d.steps:
 		if step[0]>0: cuts.append(step[0])
 	for pool in d.get("vats",[]):
@@ -108,12 +176,20 @@ func hall() -> void:
 		var w: float = cuts[j]-x
 		var y := ground(x)
 		if over_vat(x+w*.5):
-			block(Vector3(x+w*.5,-1.7,0),Vector3(w,.4,16.9),Kit.MINT)
+			var liquid := block(Vector3(x+w*.5,-1.7,0),Vector3(w,.4,16.9),Kit.MINT)
+			var solution := ShaderMaterial.new()
+			solution.shader = preload("res://home/z7_vat.gdshader")
+			solution.set_shader_parameter("flecks",preload("res://assets/atelier/Z7Grain.png"))
+			liquid.material_override = solution
+			for side in [-1,1]:
+				var rim := block(Vector3(x+w*.5,-.83,side*7.07),Vector3(w,1.66,2.77),Kit.TEAL)
+				rim.layers = 1 << (8 if side<0 else 9)
+				block(Vector3(x+w*.5,.018,side*5.79),Vector3(w,.086,.165),Kit.GOLD).layers = rim.layers
 			continue
 		var count := ceili(w/4.)
 		solid(Vector3(x+w*.5,y,0),Vector3(w,1.3,17))
 		for k in count:
-			model("floor",Vector3(x+(k+.5)*w/count,y,0),Vector3(w/count,1,1))
+			model("floor",Vector3(x+(k+.5)*w/count,y,0),Vector3(w/(4.*count),1,1))
 		for k in [-1,1]:
 			solid(Vector3(x+w*.5,y+9,k*8.46),Vector3(w,11,.4))
 	solid(Vector3(-2,10,0),Vector3(.4,12,17))
@@ -122,28 +198,49 @@ func hall() -> void:
 		var y := ground(x)
 		for k in [-1,1]:
 			var layer := 1 << (8 if k<0 else 9)
-			var wall := model("wall",Vector3(x,y,k*8.6),Vector3.ONE,0 if k<0 else PI)
-			wall.layers = layer
+			var angle := 0. if k<0 else PI
+			var key := "studio" if idx==5 or (idx==7 and x>=84.) else "wall"
+			model(key,Vector3(x,y,k*8.6),Vector3.ONE,angle).layers = layer
 			if y>0:
 				block(Vector3(x,y*.5-2,k*8.61),Vector3(8,y+1,.6),Kit.INK).layers = layer
-			var at := Vector3(x,y,k*6.86)
-			if idx==5 and (j+k)%3!=0:
-				kit.part(kit,Kit.TEAL,x,y+.51,at.z,2.14,1.02,2.14,"c")
-				model("globe",at+Vector3.UP*2.22,Vector3.ONE*1.17,j*.89).layers = layer
+			var at := Vector3(x,y,k*6.92)
+			var bay := posmod(j*3+(1 if k>0 else 0),5)
+			if x>d.exit-1 or d.get("gates",[]).any(func(g): return absf(x-g)<1.9): continue
+			if idx==5:
+				if bay in [0,2,4]:
+					model("meridian",at,Vector3.ONE,angle).layers = layer
+					model("globe",at+Vector3.UP*2.15,Vector3.ONE*1.272,j*.91).layers = layer
+					shadow(at,1.49,1.39)
+				else:
+					model("bench",at,Vector3.ONE,angle).layers = layer
+					shadow(at,3.,1.44)
+				var offset := at+Vector3(3.41,0,0)
+				if bay in [1,2,4]:
+					model("parcels",offset,Vector3.ONE*(.79 if bay==1 else 1.),angle+.14).layers = layer
+					shadow(offset,1.83,1.45)
+				else:
+					var plant: Node3D = art.model("parlor_plant")
+					add_child(plant)
+					plant.position = offset
+					plant.layers = layer
+					shadow(offset,1.03,.96)
+				model("lamp",at+Vector3(0,5.02,-k*.96)).layers = layer
 			elif idx==6:
-				model("fan",at+Vector3.UP*3.9,Vector3.ONE*1.65,PI if k>0 else 0.).layers = layer
-			elif idx==8:
-				for h in 4:
-					block(at+Vector3.UP*(.79+h*1.42),Vector3(1.7,1.38,1.23),Kit.INK).layers = layer
-					block(at+Vector3(0,1.06+h*1.42,-k*.63),Vector3(1.28,.085,.04),Kit.ROSE if h==2 else Kit.MINT).layers = layer
+				var duct := at+Vector3(0,3.83,k*.46)
+				model("rim",duct,Vector3.ONE*1.46,angle).layers = layer
+				model("fan",duct,Vector3.ONE*1.46,angle).layers = layer
+				model("terminal" if bay%2==0 else "parcels",at+Vector3.RIGHT*3.48,Vector3.ONE,angle).layers = layer
+				shadow(at+Vector3.RIGHT*3.48,2.,1.55)
 			else:
-				model("pod",at,Vector3.ONE,-k*PI*.3).layers = layer
+				var machine := "terminal" if idx==8 or bay==1 else "column"
+				if idx==7 and x>=84.: machine = "bench"
+				model(machine,at,Vector3.ONE,angle).layers = layer
+				shadow(at,2.1,1.43)
+				if bay!=1 and x+5<d.exit and not d.get("gates",[]).any(func(g): return absf(x+3.8-g)<2.):
+					model("column" if idx==7 or idx==9 else "pod",at+Vector3.RIGHT*3.8,Vector3.ONE*.86,angle).layers = layer
+					shadow(at+Vector3.RIGHT*3.8,1.72,1.53)
 	var end := Vector3(d.exit+1.,ground(d.exit),0)
-	for k in [-1,1]:
-		block(end+Vector3(0,4,k*5.2),Vector3(1,10,6.6),Kit.TEAL)
-		block(end+Vector3(-.6,2,k*1.95),Vector3(.34,4,.26),Kit.MINT)
-	block(end+Vector3(0,6.54,0),Vector3(1,5,4),Kit.INK)
-	block(end+Vector3(0,2,0),Vector3(.35,4,3.8),"b2f6ff")
+	model("lift",end,Vector3.ONE,-PI*.5)
 	solid(end+Vector3(.64,10,0),Vector3(.5,11,17))
 	for a in d.decks: deck(Vector3(a[0],ground(a[0])+a[2],a[1]))
 	for a in d.get("bridges",[]): deck(Vector3(a[0],.25,a[1]),true)
@@ -155,17 +252,28 @@ func hall() -> void:
 			var at := Vector3(xx,base+7,0)
 			solid(at,Vector3(.96,h if side>0 else 4.65,4.2),true)
 			var mid := at-Vector3.UP*(3.5 if side>0 else 2.325)
-			block(mid,Vector3(.96,7. if side>0 else 4.65,4.2),Kit.TEAL)
-			for j in (11 if side>0 else 7):
-				kit.part(kit,Kit.GOLD,xx,base+6.6-j*.6,2.115,.85,.176,.045,"b",side*.29)
-		block(Vector3(x+5.0,base+2.86,0),Vector3(8,5.7,16.8),Kit.INK)
+			var strip := model("grip",mid)
+			if side<0: strip.scale.y = 4.65/7.
+		block(Vector3(x+5.0,base+2.86,-3.14),Vector3(8,5.7,10.48),Kit.INK)
+		for j in 2:
+			for k in 2: model("grille",Vector3(x+3.03+j*4.,base+1.41+k*2.7,2.14))
 	for a in d.get("fans",[]):
 		var at := Vector3(a[0],ground(a[0])+1.76,-2.61)
+		model("rim",at)
 		fans.append({"v":model("fan",at),"side":a[1]})
 
 func build() -> void:
 	lab_finish.shader = preload("res://home/z7.gdshader")
 	lab_finish.set_shader_parameter("tint",Color(["76a5b8","518397","68ac96","8478ac","446785"][idx-5]))
+	lab_finish.set_shader_parameter("grain_map",preload("res://assets/atelier/Z7Grain.png"))
+	lab_finish.set_shader_parameter("chart",preload("res://assets/atelier/Z7Atlas.png"))
+	lab_finish.set_shader_parameter("atlas",art.SATIN_MAP)
+	lab_finish.set_shader_parameter("workshop",idx==5)
+	if d.has("boss_x"): lab_finish.set_shader_parameter("arena_x",float(d.boss_x)-2.5)
+	for slot in 6:
+		var mat := lab_finish.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("finish",slot)
+		finishes.append(mat)
 	hall()
 	add_child(markers)
 	markers.setup(self)
@@ -178,6 +286,7 @@ func build() -> void:
 		for i in int(a[2]/4):
 			var panel := model("belt",at+Vector3(i*4+2-a[2]*.5,0,0),Vector3.ONE,PI if a[3]>0 else 0.)
 			panel.reparent(group)
+			shadow(Vector3(panel.global_position.x,ground(at.x),at.z),3.7,2.13)
 		var tilt: bool = a[0]==d.get("level",-1)
 		var body := solid(at,Vector3(a[2],.37,3))
 		if tilt:
@@ -185,27 +294,29 @@ func build() -> void:
 			body.rotation.z = .052
 		var balls := []
 		for i in (3 if tilt else 1): balls.append(model("globe",at,Vector3.ONE*.77))
-		belts.append({"row":a,"at":at,"body":body,"v":group,"balls":balls,"tilt":tilt,"off":0.})
+		belts.append({"row":a,"at":at,"body":body,"v":group,"balls":balls,"tilt":tilt,"off":0.,"clock":0.})
 		if tilt and collected.has("steps"): staircase(belts.back())
 	for a in d.get("tubes",[]): tube(Vector3(a[0],ground(a[0]),a[1]),1.)
 	for a in d.get("scientists",[]):
 		var at := Vector3(a[0],0,a[1])
-		var v := kit.prop("agent",at.x,0,at.z)
-		kit.part(v,"edf6fa",0,.93,0,.92,1.12,.62)
+		var v := model("doctor",at)
+		shadow(at,.91,.76)
 		var fin := Node3D.new()
 		v.add_child(fin)
 		for j in 6: kit.part(fin,Kit.MINT,.43+.195*j,.54+.053*j,.18,.51-j*.052,.42-j*.05,.42-j*.05,"o")
 		fin.hide()
 		scientists.append({"v":v,"fin":fin,"bad":a[2]==1})
 	if d.has("clone"):
-		copy = kit.prop("agent",0,0)
-		kit.part(copy,Kit.MINT,0,1.75,0,1.06,.22,1.05,"c")
+		copy = Node3D.new()
+		add_child(copy)
+		prepare_copy.call_deferred()
 		copy.hide()
 	for x in d.get("gates",[]):
 		var at := Vector3(x,ground(x),0)
 		var gun := model("turret",at+Vector3(0,0,-1.46),Vector3.ONE,-PI*.5)
-		var bar := block(at+Vector3.UP*2.65,Vector3(.27,5.3,15.2),Kit.TEAL)
-		for j in 5: kit.part(bar,Kit.ROSE,-.57,-.4+.2*j,0,.16,.017,1)
+		var bar := model("gate",at,Vector3.ONE,-PI*.5)
+		gun.position.x -= .96
+		shadow(at+Vector3(-.96,0,-1.46),1.23,1.21)
 		var beam := block(at,Vector3.ONE,Kit.ROSE)
 		beam.hide()
 		var gate := {"at":at,"v":gun,"door":bar,"body":solid(at+Vector3.UP*6,Vector3(.31,6,16)),"beam":beam,"t":0.,"key":"relay"+str(x)}
@@ -226,6 +337,7 @@ func build() -> void:
 		loot.append({"v":v,"at":v.position,"key":"part","type":"part"})
 	else:
 		build_boss()
+	bake_shadows()
 	kit.bake()
 
 func tube(at: Vector3,size: float) -> void:
@@ -281,7 +393,10 @@ func prizes() -> void:
 				if a.tilt: at.y += clampf((x-a.at.x+1.5)*.49,0,3.8)
 		for sx in d.get("shafts",[]):
 			if x>=sx-5 and x<=sx: at = Vector3(sx-2.2,ground(sx-1)+3.6+(x-sx+3)*.65,0)
-		if over_vat(x): at.y += .45
+		if over_vat(x):
+			at.y += .45
+			for step in d.bridges:
+				if absf(step[0]-x)<=2.: at.z = step[1]
 		var key := "foil"+str(i)
 		if collected.has(key) or absf(x-p.position.x)>31: continue
 		if at.distance_to(p.position+Vector3.UP*.8)<1.17: collect(key)
@@ -341,6 +456,7 @@ func staircase(a: Dictionary) -> void:
 	for i in 3:
 		var at: Vector3 = a.at+Vector3(.41+2.21*i,.81+i*1.13,0)
 		a.balls[i].position = at
+		ground_shade(a.balls[i],a.at.y,1.14)
 		solid(at+Vector3.UP*.71,Vector3(1.47,1.42,1.48))
 
 func factory(dt: float) -> void:
@@ -353,6 +469,7 @@ func factory(dt: float) -> void:
 		if near or (a.tilt and absf(dx)<8.5):
 			exploration.hint = tr(d.tips[2] if a.tilt else "Action · Stop the belt")
 		if a.off>0: continue
+		a.clock += dt
 		if near and p.is_on_floor() and absf(p.position.y-a.at.y)<.48:
 			p.move_and_collide(Vector3.RIGHT*r[3]*dt)
 			if idx==5 and a==belts[0]:
@@ -361,10 +478,11 @@ func factory(dt: float) -> void:
 		elif idx==5 and a==belts[0] and p.is_on_floor(): foot_path = false
 		for i in a.balls.size():
 			var ball: Node3D = a.balls[i]
-			var t := fposmod(elapsed/cfg.globe_s+float(i)/a.balls.size(),1.)
+			var t := fposmod(a.clock/cfg.globe_s+float(i)/a.balls.size(),1.)
 			var off: float = (t-.5)*r[2]*signf(r[3])
 			ball.position = a.at+Vector3(off,.78+maxf(0,1.-t*6.)*3.+(.052*off if a.tilt else 0.),0)
 			ball.rotation.z = -off/.77
+			ground_shade(ball,a.at.y+(.052*off if a.tilt else 0.),.91)
 			if ball.position.distance_to(p.position+Vector3.UP*.58)<1.13:
 				if p.position.y>ball.position.y and p.velocity.y<=0: p.velocity.y = c.jump
 				else: p.take_damage(ball.position)
@@ -380,12 +498,16 @@ func factory(dt: float) -> void:
 			a.to.x = clampf(a.to.x,a.home.x-3.,a.home.x+3.)
 		var u := clampf((t-cfg.squash_s)/.76,0,1)
 		v.scale.y = a.size*(1.-.52*sin(PI*clampf(t/cfg.squash_s,0,1)))
+		ground_shade(v,a.home.y,.67*a.size)
 		v.position = a.from.lerp(a.to,u)+Vector3.UP*sin(u*PI)*1.61
 		if p.position.distance_to(v.position)>.95+a.size*.47: continue
 		if p.velocity.y<0 and p.position.y>v.position.y+.48*a.size:
 			if a.size==1.:
 				for k in [-1,1]: tube(Vector3(v.position.x+k*.79,a.home.y,v.position.z),.56)
 			p.velocity.y = c.jump*.8
+			if moving_shades.has(v):
+				moving_shades[v].queue_free()
+				moving_shades.erase(v)
 			v.queue_free()
 			tubes.erase(a)
 		else: p.take_damage(v.position)
@@ -397,6 +519,7 @@ func air_and_lens(dt: float) -> void:
 		if active and absf(p.position.x-a.v.position.x)<1.9 and not p.is_on_floor():
 			p.move_and_collide(Vector3.RIGHT*a.side*cfg.fan_speed*dt)
 			fan_touched = true
+			collected["gust"] = true
 	if idx!=7: return
 	clarity = clampf(clarity+dt*(-1./cfg.lens_duration_s if lens else 1./cfg.lens_refill_s),0.,1.)
 	if clarity<=0: lens = false
@@ -409,13 +532,17 @@ func air_and_lens(dt: float) -> void:
 		trail.clear()
 		copy.hide()
 		return
-	trail.append(p.position)
+	trail.append(Transform3D(p.model.basis,p.position))
 	var frames := roundi(cfg.clone_s*Engine.physics_ticks_per_second)
 	copy.visible = trail.size()>frames
 	if copy.visible:
-		copy.position = trail.pop_front()
+		var previous := copy.position
+		copy.transform = trail.pop_front()
+		var speed := previous.distance_to(copy.position)/dt
+		replica.play("Jump_Idle" if absf(copy.position.y-previous.y)>.032 else ("Walking_A" if speed>.05 else "Idle_A"),.12)
 		if copy.position.distance_to(p.position)<.86 and p._invincible<=0:
 			clone_hit = true
+			collected["caught"] = true
 			p.take_damage(copy.position)
 
 func unlock(a: Dictionary) -> void:
@@ -444,6 +571,7 @@ func lasers(dt: float) -> void:
 		a.t += dt
 		var t: float = 1.-(cfg.laser_s-a.t)/cfg.aim_s
 		exploration.hint = tr(d.tips[2] if idx==9 else d.tips[0])
+		aim_time = maxf(0.,t)
 		if t>0:
 			ray(a.beam,a.v.position+Vector3.UP,p.position+Vector3.UP,t)
 		if t>=1:
@@ -456,15 +584,17 @@ func lasers(dt: float) -> void:
 				Game.show_message(tr(d.tips[0]),1.5)
 			else:
 				missed = true
+				collected["miss"] = true
 				p.take_damage(a.at)
 
 func build_boss() -> void:
 	centre = Vector3(d.boss_x,ground(d.boss_x),0)
+	shadow(centre,3.86,3.82)
 	boss = model("scales",centre,Vector3.ONE,-PI*.5)
 	for k in [-1,1]:
 		fists.append(model("fist",centre+Vector3(-.72,2.,k*2.15),Vector3.ONE,-PI*.5))
 	core = model("globe",centre+Vector3(-2,.82,0),Vector3.ONE*.76)
-	tail = block(centre+Vector3(-2.66,.35,0),Vector3(4.6,.67,.91),Kit.MINT)
+	tail = model("tail",centre+Vector3(-2.66,.55,0))
 	wave = MeshInstance3D.new()
 	var ring := TorusMesh.new()
 	ring.inner_radius = .962
@@ -537,6 +667,7 @@ func fight(dt: float) -> void:
 	var prep := clampf(1.-timer/wind,0.,1.)
 	for f in fists: f.position.y = centre.y+1.36+3.06*prep
 	if phase==1:
+		aim_time = prep
 		core.visible = timer<wind
 		if core.visible: ray(core,centre+Vector3(-1.,4.51,0),p.position+Vector3.UP,prep)
 	if phase==2:
@@ -587,6 +718,7 @@ func _physics_process(dt: float) -> void:
 	window = maxf(0,window-dt)
 	cooldown = maxf(0,cooldown-dt)
 	exploration.hint = ""
+	aim_time = 0.
 	var x := p.position.x
 	if p.position.y<ground(x)-2.5:
 		retry(true)

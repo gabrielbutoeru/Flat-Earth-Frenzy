@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 2720,
+      "count": 6916,
       "max": [
-        1.9869999885559082,
-        0.017500000074505806,
-        1.221500039100647
+        1.9895000457763672,
+        0.03799999877810478,
+        1.2024999856948853
       ],
       "min": [
-        -1.9869999885559082,
-        -0.32899999618530273,
-        -1.184999942779541
+        -1.9895000457763672,
+        -0.328000009059906,
+        -1.2024999856948853
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 2720,
+      "count": 6916,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 2720,
+      "count": 6916,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 2720,
+      "count": 6916,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 4740,
+      "count": 12504,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 32640,
+      "byteLength": 82992,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 32640,
-      "byteOffset": 32640,
+      "byteLength": 82992,
+      "byteOffset": 82992,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 21760,
-      "byteOffset": 65280,
+      "byteLength": 55328,
+      "byteOffset": 165984,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 21760,
-      "byteOffset": 87040,
+      "byteLength": 55328,
+      "byteOffset": 221312,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9480,
-      "byteOffset": 108800,
+      "byteLength": 25008,
+      "byteOffset": 276640,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 118280,
+      "byteLength": 301648,
       "uri": "levelboard.bin"
     }
   ]

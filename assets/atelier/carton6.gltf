@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1303,
+      "count": 1639,
       "max": [
-        0.8126783967018127,
+        0.8602281808853149,
         1.2970000505447388,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.8126783967018127,
-        0,
-        -0.4645000100135803
+        -0.8602281808853149,
+        -0.00923999398946762,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1303,
+      "count": 1639,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1303,
+      "count": 1639,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1303,
+      "count": 1639,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 3228,
+      "count": 3732,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 15636,
+      "byteLength": 19668,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 15636,
-      "byteOffset": 15636,
+      "byteLength": 19668,
+      "byteOffset": 19668,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10424,
-      "byteOffset": 31272,
+      "byteLength": 13112,
+      "byteOffset": 39336,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10424,
-      "byteOffset": 41696,
+      "byteLength": 13112,
+      "byteOffset": 52448,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 6456,
-      "byteOffset": 52120,
+      "byteLength": 7464,
+      "byteOffset": 65560,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 58576,
+      "byteLength": 73024,
       "uri": "carton6.bin"
     }
   ]

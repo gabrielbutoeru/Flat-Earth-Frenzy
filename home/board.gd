@@ -352,6 +352,54 @@ func hero(delta: Vector2) -> void:
 	tape(HERO+delta+Vector2(138,-152),.52,97)
 	tape(HERO+delta+Vector2(-157,152),.61,88)
 
+func lab_photo(i: int, photo: Rect2) -> void:
+	var c := photo.get_center()
+	var cyan := Color("58caed")
+	var green := Color("158b85")
+	var hot := Color("ff5659")
+	draw_rect(photo,Color(["1b4761","244052","13525b","412246","233459"][i]))
+	for j in 7:
+		draw_line(c+Vector2(-73+23*j,-47),c+Vector2(-73+23*j,47),Color("91dfff29"),1.)
+	match i:
+		0:
+			draw_line(c+Vector2(-20,39),c+Vector2(20,39),GOLD,5.)
+			draw_arc(c,37,-1.14,2.,48,GOLD,4.,true)
+			draw_circle(c,32,cyan,true,-1,true)
+			for k in [Vector2(-15,-12),Vector2(-8,-5),Vector2(-1,11),Vector2(19,-4),Vector2(4,17)]:
+				draw_circle(c+k,10,green,true,-1,true)
+			draw_arc(c,29,3.54,4.35,22,PAPER,2.4,true)
+		1:
+			draw_circle(c,41,INK)
+			draw_arc(c,40,0,TAU,44,cyan,3.,true)
+			for j in 6:
+				var tip := Vector2.RIGHT.rotated(j*TAU/6.)
+				draw_colored_polygon(PackedVector2Array([c,c+tip*27.,c+tip.rotated(.23)*36.,c+tip.rotated(.69)*33.]),PAPER)
+			draw_circle(c,10,GOLD)
+		2:
+			for k in [-1,0,1]:
+				var pos := c+Vector2(42*k,0)
+				box(Rect2(pos-Vector2(17,40),Vector2(34,80)),MINT if k==0 else green,13)
+				draw_circle(pos-Vector2(0,12),11,INK)
+				box(Rect2(pos+Vector2(-9,-5),Vector2(18,30)),INK,7)
+				draw_circle(pos+Vector2(4,-14),3,hot if k==0 else GOLD)
+		3:
+			draw_polyline(PackedVector2Array([c+Vector2(-65,31),c+Vector2(6,-35),c+Vector2(67,21)]),hot,7.,true)
+			draw_line(c+Vector2(-19,-38),c+Vector2(27,-38),PAPER,6.)
+			draw_circle(c+Vector2(-47,14),19,INK)
+			draw_circle(c+Vector2(-47,14),12,hot)
+			draw_circle(c+Vector2(-47,14),5,PAPER)
+		4:
+			for k in [-1,1]:
+				draw_circle(c+Vector2(44*k,13),22,GOLD)
+				draw_circle(c+Vector2(50*k,27),16,hot)
+			draw_circle(c,36,green)
+			for k in [-1,1]:
+				var eye := c+Vector2(k*14,-11)
+				draw_circle(eye,11,GOLD)
+				draw_line(eye-Vector2(0,7),eye+Vector2(0,7),INK,4.)
+			box(Rect2(c+Vector2(-31,0),Vector2(62,23)),MINT,11)
+			for k in [-1,1]: draw_circle(c+Vector2(k*7,9),3,INK)
+
 func level_print(i: int, delta: Vector2) -> void:
 	var center: Vector2 = CENTERS[i]+delta
 	var selected := episode==i
@@ -365,6 +413,8 @@ func level_print(i: int, delta: Vector2) -> void:
 	var photo := Rect2(-74,-60,148,97)
 	if world==0:
 		draw_texture_rect(MAP.prints[20+i],photo,false)
+	elif world==1:
+		lab_photo(i,photo)
 	else:
 		var region := Rect2([0,179,93,0,180][i],[0,20,121,99,114][i],299,196)
 		draw_texture_rect_region(MAP.prints[world],photo,region)

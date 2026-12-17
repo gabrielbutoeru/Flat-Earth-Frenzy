@@ -36,16 +36,16 @@ def grille():
     panel(0,-.41,.389,.635,.098,.086,'gold')
     finish('vent')
     # cross-room utility bulkhead
-    panel(0,5,-.35,21,10,.64,'navy')
+    panel(0,5,-.35,21,10,.64,'cocoa')
     for i in range(-6,7):
         x=i*1.573
-        panel(x,4.92,0,1.548,9.81,.128,'aqua',.053)
-        for j in range(2):panel(x,1.38+3.41*j,.083,1.408,2.584,.109,'navy',.091)
+        panel(x,4.92,0,1.548,9.81,.128,'birch',.053)
+        for j in range(2):panel(x,1.38+3.41*j,.083,1.408,2.584,.109,'cocoa',.091)
         for y in (.215,2.76,5.08):disc(x,y,.155,.067,.039,'brass')
-    for y in (.109,2.88,5.36):panel(0,y,.131,21,.174,.275,'silver')
+    for y in (.109,2.88,5.36):panel(0,y,.131,21,.174,.275,'birch')
     for y in (3.4,3.8):
         link((-10,y,.305),(10,y,.305),.159,'cocoa' if y>3.6 else 'brass',n=12)
-        for x in range(-8,9,2):link((x-.093,y,.305),(x+.093,y,.305),.19,'navy',n=12)
+        for x in range(-8,9,2):link((x-.093,y,.305),(x+.093,y,.305),.19,'cocoa',n=12)
     panel(0,2.303,.254,1.358,.289,.199,'ink')
     panel(0,2.303,.374,1.193,.153,.108,'butter')
     finish('bulkhead')

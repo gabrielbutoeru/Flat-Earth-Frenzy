@@ -2,9 +2,12 @@ extends Node3D
 ## Shared exterior renderer. Meter-scale meshes face +Z and sit on Y = 0.
 # Same UV grid as the first kit. Keep one shared albedo in memory.
 const PRINT = preload("res://assets/foundry/Foundry.png")
-const FOUNDRY := ["engine_room0","engine_room1","catwalk","packing","garage","fir","oak","maple","bank","path","bales"]
+const FOUNDRY := ["engine_room0","engine_room1","catwalk","packing","garage","avenue_oak","fir","oak","maple","bank","path","bales"]
 const ATELIER := ["trestle","library","closet","hanging","luggage","record_console","parlor_plant","cabinet","boostsign","wainscot","velvet","pelmet","divider","ottoman","arcade0","arcade1","arcade2","arcade3","vent","service_duct","bulkhead","minted","entry_wall","entry_leaf","entry_light","pool","folk","bass","drums","keys","dizzy","flashcam","rug0","carton0","rug1","carton1","rug2","carton2","rug3","carton3","rug4","carton4","rug5","carton5","rug6","carton6","rug7","carton7","rug8","carton8","rug9","carton9","porch","shutter","lockers","kilim","keepsakes","billiard","novel","cloche","avenue","crossroads","summit","airboard","levelboard","landing","repeater","sweeper","spool","couch","floor","cooler"]
 const SATIN_MAP = preload("res://assets/atelier/Atelier.png")
+const DETAIL = preload("res://assets/atelier/Marquetry.png")
+var fabric: ShaderMaterial
+var shops: ShaderMaterial
 var road: ShaderMaterial
 var enamel_car := ShaderMaterial.new()
 var satin := ShaderMaterial.new()
@@ -38,16 +41,23 @@ func _init() -> void:
 	interior.set_shader_parameter("atlas",PRINT)
 	material.shader = preload("res://home/glaze.gdshader")
 	material.set_shader_parameter("atlas",PRINT)
+	material.set_shader_parameter("fibres",DETAIL)
 	enamel_car.shader = preload("res://home/motor.gdshader")
 	enamel_car.set_shader_parameter("atlas",SATIN_MAP)
 	satin.shader = preload("res://home/atelier.gdshader")
 	satin.set_shader_parameter("atlas",SATIN_MAP)
+	satin.set_shader_parameter("fibres",DETAIL)
+	fabric = satin.duplicate()
+	fabric.set_shader_parameter("woven",true)
+	shops = satin.duplicate()
+	shops.set_shader_parameter("facade",true)
 	road = satin.duplicate()
 	road.set_shader_parameter("asphalt",true)
 	wall_base = satin.duplicate()
 	wall_base.set_shader_parameter("apron",true)
-	oak_floor = satin.duplicate()
-	oak_floor.set_shader_parameter("flooring",true)
+	oak_floor = ShaderMaterial.new()
+	oak_floor.shader = preload("res://home/parquet.gdshader")
+	oak_floor.set_shader_parameter("fibres",DETAIL)
 	active_satin = satin.duplicate()
 	active_satin.set_shader_parameter("light_on",true)
 	ghost = StandardMaterial3D.new()
@@ -95,6 +105,7 @@ func cellar_finish(key: String) -> ShaderMaterial:
 		finish.shader = preload("res://home/cellar.gdshader")
 		finish.set_shader_parameter("atlas",load("res://assets/cellar/Cellar.png"))
 		finish.set_shader_parameter("room",finish!=enamel)
+		finish.set_shader_parameter("fibres",DETAIL)
 		finish.set_shader_parameter("desk",finish==hq_finish)
 	return finish
 
@@ -138,7 +149,9 @@ func rolls(count: int) -> void:
 	var pile := MultiMeshInstance3D.new()
 	pile.multimesh = tokens
 	pile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pile.material_override = satin
+	var metal := ShaderMaterial.new()
+	metal.shader = preload("res://home/rolled_foil.gdshader")
+	pile.material_override = metal
 	# Collected bundles compact into different slots every tick.
 	pile.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(pile)
@@ -151,7 +164,7 @@ func put(key: String, x: float,y: float,z: float, scale_by := Vector3.ONE, yaw :
 	if street: chunk = 0
 	elif (key=="lawn" and (z>0 or scale_by.x>=20)) or (z>0 and key in ["hills","puff"]):
 		chunk += 4000
-	elif z>0 and key in ["maple","oak","fir","garage","cottage","bungalow","duplex","treehouse","tim_home","tool_shed","lockups","pursuit","hedge","picket","rails","contact","border","daisies"]:
+	elif (z>0 and key in ["maple","oak","fir","garage","cottage","bungalow","duplex","treehouse","tim_home","tool_shed","lockups","pursuit","hedge","picket","rails","contact","border"]) or (z>4. and key=="daisies"):
 		# Never batch near-side scenery with the far side. A hill can extend
 		# several metres past its origin and fill a side-view shot.
 		chunk += 3000
@@ -188,7 +201,7 @@ func bake(host: Node3D) -> void:
 			elif key.begins_with("toon_"):
 				node.material_override = enamel_car
 			elif key in ATELIER:
-				node.material_override = wall_base if key=="wainscot" else oak_floor if key=="floor" else road if key in ["avenue","crossroads"] else satin
+				node.material_override = shops if key.begins_with("arcade") else fabric if key.begins_with("rug") else wall_base if key=="wainscot" else oak_floor if key=="floor" else road if key in ["avenue","crossroads"] else satin
 			elif key=="contact":
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
@@ -274,11 +287,11 @@ func grounds(course: Dictionary, get_floor: Callable) -> void:
 		put(a[0],a[1],y,a[2],Vector3.ONE*a[3],a[4])
 		var radius := Vector3.ZERO
 		match a[0]:
-			"oak","maple","fir","treehouse": radius = Vector3(2.45,1,1.45)
+			"oak","maple","fir","treehouse": radius = Vector3(4.24,1,2.77)
 			"hedge","flower_box","pumpkins": radius = Vector3(2,1,.84)
-			"tim_home","cottage","duplex","bungalow","garage": radius = Vector3(6,1,4.8)
+			"tim_home","cottage","duplex","bungalow","garage": radius = Vector3(9.71,1,6.17)
 			"tool_shed": radius = Vector3(3,1,2.2)
-		if radius!=Vector3.ZERO: put("contact",a[1],y+.016,a[2],radius*a[3],a[4])
+		if radius!=Vector3.ZERO: put("contact",a[1],y+.042,a[2]+radius.z*.251,radius*a[3],a[4])
 	for row in garden.fences:
 		var count := maxi(1,roundi((row[2]-row[1])/4.0))
 		var w := float(row[2]-row[1])/count
@@ -308,7 +321,7 @@ func neighborhood(host: Node3D, layout: Dictionary) -> void:
 				put("lawn",side*27,-.23,z,Vector3(8.8,1,block_size/5.99))
 				if zone>0:
 					put("hills",side*(43+2*(j%3)),-2.8,z,Vector3(1.86,1.43+.22*(j%3),2.1))
-					if j%2==0: put("oak",side*24,0,z-2.8,Vector3.ONE*1.35)
+					if j%2==0: put("avenue_oak",side*24,0,z-2.8,Vector3.ONE*1.35)
 			if j in layout.junctions:
 				put("crossroads",0,0,z)
 				for k in [-1,1]:
@@ -328,6 +341,9 @@ func neighborhood(host: Node3D, layout: Dictionary) -> void:
 					put(key,k*district.offset,0,z,Vector3.ONE,angle)
 					put("contact",k*district.offset,-.018,z,Vector3(6,1,7))
 				if zone==0:
+					if j%layout.tree_interval==0:
+						put("avenue_oak",k*9.31,.048,z+5.88,Vector3.ONE*.62,angle)
+						put("contact",k*9.31,.186,z+5.88,Vector3(2.42,1,1.81))
 					put("arcade"+str(posmod(j*k+2,4)),k*25,0,z,Vector3(1,1.52,1),angle)
 					put("lamp_post",k*7.33,.16,z+4,Vector3.ONE,angle)
 					put("border",k*8.46,0,z-3.1,Vector3.ONE,angle)
@@ -396,6 +412,8 @@ func furnish(course: Dictionary, kit, get_floor: Callable) -> void:
 	bake(self)
 
 func rooms(course: Dictionary, get_floor: Callable) -> void:
+	var shading := preload("res://home/house_shade.gd").new().build(course)
+	oak_floor.set_shader_parameter("contact_map",shading)
 	for n in range(-1,ceili(course.exit/12.0)+2):
 		var x := n*12.0
 		var stage := int(course.cp.filter(func(v):return x>=v).size())
@@ -502,7 +520,7 @@ func route_z(area: Dictionary, x: float) -> float:
 	return 0.0
 
 func ribbon(course: Dictionary, get_floor: Callable) -> void:
-	if course.orbit.has("colors") and not course.has("cartons"):
+	if course.orbit.has("colors") and (course.orbit.has("runner") or not course.has("cartons")):
 		_make_path(course,get_floor,false)
 	if course.has("garden"):
 		_make_path(course,get_floor,true)
@@ -511,6 +529,7 @@ func _make_path(course: Dictionary, get_floor: Callable, yard: bool) -> void:
 	var cloth := ShaderMaterial.new()
 	cloth.shader = preload("res://home/runner.gdshader")
 	cloth.set_shader_parameter("yard",yard)
+	cloth.set_shader_parameter("fibres",DETAIL)
 	if not yard:
 		cloth.set_shader_parameter("felt",Color(course.orbit.colors[0]))
 		cloth.set_shader_parameter("piping",Color(course.orbit.colors[1]))
@@ -527,9 +546,14 @@ func _make_path(course: Dictionary, get_floor: Callable, yard: bool) -> void:
 			if kind=="ramp": end -= 8.04
 		if yard: x = maxf(x,course.garden.span[0])
 		if x>=end: continue
-		var height := float(get_floor.call(x))+(.064 if yard else .027)
+		var height := float(get_floor.call(x))+(.064 if yard else (.014 if course.has("cartons") else .027))
+		var start := x
 		while x<end:
 			var next := minf(end,x+.42)
+			if not yard and course.orbit.has("runner"):
+				if not course.orbit.runner.any(func(span): return x>=span[0] and x<span[1]):
+					x = next
+					continue
 			if yard and absf((x+next)*.5-course.crossing.x)<4.26:
 				x = next
 				continue
@@ -539,6 +563,7 @@ func _make_path(course: Dictionary, get_floor: Callable, yard: bool) -> void:
 				var u := x if j<2 else next
 				var v := -1.0 if j%2==0 else 1.0
 				geo.set_uv(Vector2(u,v))
+				geo.set_uv2(Vector2(u-start,end-u))
 				geo.set_normal(Vector3.UP)
 				geo.add_vertex(Vector3(u,height,(left if j<2 else right)+v*(.98 if yard else 1.32)))
 			x = next

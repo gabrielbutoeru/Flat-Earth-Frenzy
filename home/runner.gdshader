@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, cull_disabled;
 uniform vec3 felt : source_color = vec3(.055,.435,.46);
 uniform vec3 piping : source_color = vec3(.97,.754,.358);
+uniform sampler2D fibres : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform bool yard = false;
 void fragment() {
 	float edge = abs(UV.y);
@@ -12,19 +13,32 @@ void fragment() {
 	float v = abs(fract(UV.x/5.6+.5)-.5)*5.6;
 	float dist = abs(v+edge*1.25-.36);
 	float stitch = 1.-smoothstep(.04,.04+max(.012,fwidth(dist)),dist);
-	float weave = .024*cos(UV.x*41.)*sin(UV.y*79.)*blend;
+	float weave = .325*(texture(fibres,UV*vec2(.414,.53)).b-.5);
 	vec3 cloth = felt*(1.-.24*edge*edge+weave);
-	ALBEDO = mix(cloth,piping,clamp(binding+.55*ticks+.63*stitch,0.,1.)*blend);
+	ALBEDO = mix(cloth,piping,clamp(binding+.55*ticks+.81*stitch,0.,1.)*blend);
+	ALBEDO *= .942+.097*cos(UV.x*.631+UV.y*.417);
+	if (!yard) {
+		float cut=min(UV2.x,UV2.y);
+		float seam=smoothstep(.011,.079,cut);
+		float hem=1.-smoothstep(.012,.036,abs(cut-.116));
+		ALBEDO=mix(ALBEDO,piping,.83*hem*blend);
+		ALBEDO*=.71+.29*seam;
+	}
 	if (yard) {
-		float offset = floor(UV.y+.999)*.56;
-		vec2 tile = vec2(UV.x*.87+offset,UV.y);
-		vec2 lip = abs(fract(tile)-.5);
-		vec2 aa = max(fwidth(tile),vec2(.0001));
-		vec2 mortar = smoothstep(vec2(.471)-aa,vec2(.495)+aa,lip);
-		float light = sin(dot(floor(tile),vec2(23.42,113.41)));
-		float chip = cos(UV.x*21.)*sin(UV.y*42.)*blend;
-		vec3 rock = vec3(.91,.646,.36)*(1.+light*.068+chip*.028-.28*edge*edge);
-		ALBEDO = mix(rock,vec3(.46,.29,.135),max(mortar.x,mortar.y));
+		// Sandstone pavers, with rounded corners and occasional shallow fissures.
+		vec2 tile=vec2(UV.x*.92,UV.y*.5+.5);
+		vec2 uv=fract(tile)-.5;
+		float seed=fract(sin(floor(tile.x)*18.273)*332.153);
+		vec2 q=abs(uv)-vec2(.394,.401);
+		float radius=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.);
+		float aa=max(.002,.57*length(fwidth(tile)));
+		if (radius>.082) discard;
+		float rim=smoothstep(.04-aa,.081+aa,radius);
+		float grain=texture(fibres,UV*.594).g;
+		float crack=abs(uv.x-abs(uv.y-.1)*.243-.031*sin(uv.y*17.)+.171);
+		float score=(1.-smoothstep(.005,.009+aa,crack))*smoothstep(-.097,.38,uv.y)*step(.71,seed);
+		vec3 rock=mix(vec3(.623,.425,.293),vec3(.878,.705,.492),seed);
+		ALBEDO=rock*(.898+.202*grain-.242*score-rim*(.262-.41*uv.y));
 	}
 	ROUGHNESS = .91;
 }

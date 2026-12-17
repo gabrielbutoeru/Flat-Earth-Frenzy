@@ -11,12 +11,12 @@ ink boot wine aqua sage sky coral mint
 glass lead gold chrome glassblue rubber orange chalk
 crt tv moon pins lamp electric tail gauge
 ball globe woodcut clouds stripes arrow stars export""".split()
-colors="""99512d da8950 642e21 ba6040 126869 482538 d9964c 804130
+colors="""995836 d98e58 743c28 ba6040 126869 553025 d9964c 804130
 39405a 236270 324868 b1744d f0ddb3 b87a46 dbbc8d 1979b7
-cd3c4a 148f82 f6bd59 ffac32 664999 f8e1ae b34242 385177
-d33228 c66937 587293 e49e3c 313650 e4c690 e6e6db 1d96ad
-12162b 242740 832742 1fa693 61977b 77c0d8 ee6651 79e0b2
-254e76 3d465d e9a83b cddde7 3783a8 1f2032 f57521 f4dcab
+c74540 258c81 f6bd59 ffac32 664999 f8e1ae b34242 385177
+d33228 c66937 587293 e49e3c 313650 e4c690 f2e4c9 1d96ad
+12162b 242740 832742 1fa693 61977b 77c0d8 ee6651 7cc2b6
+254e76 3d465d e9a83b cddde7 365064 1f2032 f57521 f4dcab
 13546a 223456 307cb7 cf233c ffd25c 66ffff ff3e22 ecd2a2
 142451 2c66ba 965232 fdf1d1 ed8420 fdd661 914e82 358de3""".split()
 SWATCHES=dict(zip(names,colors))
@@ -45,7 +45,7 @@ def make(path):
             for _ in range(72):
                 a,b=rng.random(2)
                 add((abs(uv-b)<.0025)&(abs(u-a)<rng.uniform(.016,.09)),(255,201,125),.16)
-        if name in ['brick','greenbrick']:
+        if name=='brick':
             by=v*7
             bx=(u*5+.5*np.floor(by))%1
             by=by%1
@@ -53,6 +53,16 @@ def make(path):
             add((by>.071)&(by<.118),(241,196,160),.19)
             rgb+=rng.normal(0,4,x.shape)[...,None]
             rgb*=(.73+.27*np.sin(pi*u)**.5)[...,None]
+        if name=='plaster':
+            rgb=[241,213,175]*(.985+.014*np.cos(21*u)+grain*.42)[...,None]
+        if name=='greenbrick':
+            # Periodic wood fibres and soft bevels, one vertical board per repeat.
+            a=(u*12)%1
+            g=np.sin(2*pi*(u*77+.095*np.sin(2*pi*(3*u+v))))
+            rgb=[121,162,140]*(.984+.024*g+.036*np.cos(2*pi*u*12)+grain*.48)[...,None]
+            add(a<.055,(46,74,63),.65)
+            add((a>.055)&(a<.124),(248,224,182),.41)
+            add((abs((u*6)%1-.74)+abs((v*3)%1-.53)*1.44)<.102,(239,222,171),.27)
         if name in ('cork','box','plaster'):
             rgb+=rng.normal(0,12 if name=='cork' else 5,x.shape)[...,None]
             if name=='box':
@@ -72,7 +82,14 @@ def make(path):
         if row==2:
             rgb*= (1+.036*np.sin(345*u)*np.cos(296*v)+.023*np.cos(v*427+u*4))[...,None]
             add((abs(edge-.44)<.005)&((u+v)*18%1>.23),(255,210,137),.74)
-            if name in ('rug','cushion','denim'):
+            if name=='denim':
+                for axis in (u,v):
+                    add((axis*5%1)<.27,(201,211,197),.38)
+                    add(abs(axis*5%1-.365)<.031,(245,174,103),.77)
+            if name=='cushion':
+                add(abs(x)>.31,(189,97,46),.44)
+                add(abs(abs(x)-.27)<.024,(255,220,122),.9)
+            if name=='rug':
                 a,b=(u*6%1)-.5,(v*4%1)-.5
                 d=abs(a)+abs(b)
                 add((d<.34)&(d>.19),(255,222,141),.66)
@@ -94,7 +111,7 @@ def make(path):
                     add((u>.1*j)&(u<.1*j+.099)&(v>rng.uniform(.62,.95)),(20,34,72))
             if name=='tv':
                 add((v*58%1)<.27,(10,19,51),.31)
-                add(abs(y-.08*np.sin(u*8))<.009,(113,237,226),.62)
+                add(abs(y-.072*np.sin(u*19)+.189*np.exp(-((u-.39)*17)**2)-.203*np.exp(-((u-.55)*17)**2))<.009,(152,255,244),.95)
         if name=='gauge':
             a=np.arctan2(y,x)
             radius=np.hypot(x,y)
@@ -118,9 +135,8 @@ def make(path):
             add(abs(y)<.095,(255,211,91))
             add((abs(x)<.29)&(abs(y)<.315-abs(x)*.63),(244,247,217))
             add((abs(x)<.205)&(abs(y)<.232-abs(x)*.71),(253,109,43))
-        rgb+=np.maximum(0,v-.67)[...,None]*[-12,-2,31]
+        rgb+=np.maximum(0,v-.67)[...,None]*[-7,-3,8]
         atlas[row*CELL:(row+1)*CELL,col*CELL:(col+1)*CELL]=np.pad(np.clip(rgb,0,255).astype('uint8'),((PAD,PAD),(PAD,PAD),(0,0)),mode='edge')
     def chunk(t,x):return struct.pack('>I',len(x))+t+x+struct.pack('>I',zlib.crc32(t+x))
     raw=b''.join(b'\0'+row.tobytes() for row in atlas)
     path.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',CELL*8,CELL*8,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw,8))+chunk(b'IEND',b''))
-

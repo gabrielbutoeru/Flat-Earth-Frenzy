@@ -49,6 +49,36 @@ var tip_time := 0.0
 var intro_step := 0
 var lessons := {}
 
+var finish_layer: CanvasLayer
+var ambient_pass: MeshInstance3D
+
+func install_finish() -> void:
+	finish_layer = CanvasLayer.new()
+	finish_layer.layer = -1
+	var panel := ColorRect.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var grade := ShaderMaterial.new()
+	grade.shader = preload("res://home/porcelain.gdshader")
+	grade.set_shader_parameter("tint",Vector3(1.016,1.,.993) if idx<2 else Vector3(1.02,1.013,.993))
+	panel.material = grade
+	add_child(finish_layer)
+	finish_layer.add_child(panel)
+	finish_layer.visible = not art.mobile
+	ambient_pass = MeshInstance3D.new()
+	ambient_pass.name = "ContactShade"
+	var screen := QuadMesh.new()
+	screen.size = Vector2(2,2)
+	var corners := ShaderMaterial.new()
+	corners.shader = preload("res://home/contact_shade.gdshader")
+	corners.render_priority = -100
+	screen.material = corners
+	ambient_pass.mesh = screen
+	ambient_pass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ambient_pass.position.z = -1.
+	cam.add_child(ambient_pass)
+	ambient_pass.visible = not art.mobile
+
 func _ready() -> void:
 	var lab := scene_file_path==Home.LAB_SCENE
 	idx = Home.selected+(5 if lab else 0)
@@ -119,6 +149,27 @@ func _ready() -> void:
 		sun.light_color = Color("ffdfa9")
 		env.ambient_light_color = Color("d3dcff")
 		env.background_color = Color("293852")
+	if not lab:
+		install_finish()
+		sun.shadow_blur = 2.4
+		sun.shadow_normal_bias = 1.08
+		sun.shadow_opacity = .64
+		if idx<2:
+			env.ambient_light_color = Color("ffe6dd")
+			env.ambient_light_energy = .66
+			env.fog_light_color = Color("dfab90")
+			env.fog_depth_begin = 20
+			env.fog_depth_end = 81
+			env.fog_density = .72
+			sun.rotation_degrees = Vector3(-49,-32,0)
+			sun.light_energy = .74
+			sun.light_color = Color("ffe3bc")
+		else:
+			env.ambient_light_energy = .61
+			env.ambient_light_color = Color("e4e6ff")
+			sun.light_color = Color("ffecd3")
+			sun.light_energy = 1.02
+			sun.rotation_degrees = Vector3(-46,-33,0)
 	Home.graphics_changed.connect(apply_graphics)
 	sun.shadow_enabled = not art.mobile
 	cam.environment = env
@@ -161,6 +212,9 @@ func _ready() -> void:
 
 func apply_graphics() -> void:
 	art.set_light_graphics(Home.light_graphics())
+	if finish_layer:
+		finish_layer.visible = not art.mobile
+		ambient_pass.visible = not art.mobile
 	sun.shadow_enabled = not art.mobile
 	art.clear_sightline(p.position,cam.position)
 

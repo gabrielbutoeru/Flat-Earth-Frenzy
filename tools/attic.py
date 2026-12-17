@@ -16,8 +16,8 @@ def build(lib):
 
 def rug(i):
     # Single woven face per stitch. Adjacent stitches share edges, no stacked decals.
-    palette=['aqua coral butter','navy wool gold','rose butter cocoa','cream sky navy',
-             'mint navy wool','cocoa coral wool','sky gold cream','coral mint ink',
+    palette=['aqua coral butter','wool coral gold','coral butter cocoa','cream aqua coral',
+             'coral butter wool','cocoa coral wool','coral gold cream','coral butter cocoa',
              'navy rose butter','butter aqua coral'][i].split()
     case(0,.034,0,5.6,.034,3.36,.043,palette[0],.007)
     for side in (-1,1):
@@ -34,19 +34,28 @@ def rug(i):
                (2 if r<3 else 1 if r in (4,5) else 0),int(abs(y-4)*.5+x//6)%3,
                min(x%6,y%6)%3, (max(x//2,y)//2)%3][i]
             if n<=2:k=[1,2 if (a+b+i)%3 else 0,1][n]
+            elif i in (0,3,9):
+                ring=x+y
+                k=1 if ring==9 or ring==10 else 2 if ring>=8 else 1 if ring>=6 else 2 if ring>=4 else 0
+                if x>10 and y<5:k=2 if x-y>10 else 0
+                if i==9:k=(k+1)%3
             face([grid[a][b],grid[a][b+1],grid[a+1][b+1],grid[a+1][b]],palette[k])
     finish('rug'+str(i))
 
 def carton(i):
     h=.65+.065*(i%4)
-    t=['birch','cocoa','birch','birch','cocoa'][i%5]
+    t='birch'
     accent=['coral','sky','gold','aqua','rose'][i%5]
     case(0,h-.19,0,1.07,h-.22,.84,.025,'cocoa')
     for s in (-1,1):
         panel(0,h*.5,.442*s,1.15,h,.045,t,.01)
         panel(.553*s,h*.5,0,.048,h,.848,t,.01)
-        box((.683*s,h-.046,0),(.29,.034,.834),t,(0,0,-s*(.24+i*.047)),.009)
-        panel(.432*s,h*.51,.47,.073,h,.012,'brass',0)
+        a=.33+i*.042
+        box((.553*s+.179*s*cos(a),h+.179*sin(a),0),(.369,.035,.843),t,(0,0,s*a),.011)
+        box((0,h+.053,.517*s),(1.128,.036,.212),t,(s*-.54,0,0),.009)
+        panel(-.232,h*.142,.471*s,.137,.24,.013,'wool',.005)
+        panel(.178,h-.065,.472*s,.158,.171,.014,'wool',.005)
+        panel(.432*s,h*.51,.47,.032,h,.012,'cocoa',0)
     panel(-.094,h*.47,.478,.48,.221,.016,'wool',.007)
     panel(-.218,h*.47,.489,.137,.146,.012,accent,.004)
     for j in range(2):panel(.002,h*.42+.073*j,.49,.195,.025,.013,'ink',0)

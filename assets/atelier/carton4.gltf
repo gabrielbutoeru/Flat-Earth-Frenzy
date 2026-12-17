@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1602,
+      "count": 1938,
       "max": [
-        0.8182411193847656,
+        0.8754540085792542,
         1.2680000066757202,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.8182411193847656,
-        0,
-        -0.4645000100135803
+        -0.8754540085792542,
+        -0.027699999511241913,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1602,
+      "count": 1938,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1602,
+      "count": 1938,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1602,
+      "count": 1938,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 2988,
+      "count": 3492,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 19224,
+      "byteLength": 23256,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 19224,
-      "byteOffset": 19224,
+      "byteLength": 23256,
+      "byteOffset": 23256,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 12816,
-      "byteOffset": 38448,
+      "byteLength": 15504,
+      "byteOffset": 46512,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 12816,
-      "byteOffset": 51264,
+      "byteLength": 15504,
+      "byteOffset": 62016,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 5976,
-      "byteOffset": 64080,
+      "byteLength": 6984,
+      "byteOffset": 77520,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 70056,
+      "byteLength": 84504,
       "uri": "carton4.bin"
     }
   ]

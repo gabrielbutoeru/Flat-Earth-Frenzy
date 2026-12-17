@@ -68,7 +68,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 3204,
+      "count": 3108,
       "max": [
         1.5,
         0.030000001192092896,
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 3204,
+      "count": 3108,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 3204,
+      "count": 3108,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 3204,
+      "count": 3108,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 8592,
+      "count": 8448,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 38448,
+      "byteLength": 37296,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 38448,
-      "byteOffset": 38448,
+      "byteLength": 37296,
+      "byteOffset": 37296,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 25632,
-      "byteOffset": 76896,
+      "byteLength": 24864,
+      "byteOffset": 74592,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 25632,
-      "byteOffset": 102528,
+      "byteLength": 24864,
+      "byteOffset": 99456,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 17184,
-      "byteOffset": 128160,
+      "byteLength": 16896,
+      "byteOffset": 124320,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 145344,
+      "byteLength": 141216,
       "uri": "trestle.bin"
     }
   ]

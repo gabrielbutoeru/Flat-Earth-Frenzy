@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1734,
+      "count": 2070,
       "max": [
-        0.8257456421852112,
+        0.898992657661438,
         1.1069999933242798,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.8257456421852112,
-        0,
-        -0.4645000100135803
+        -0.898992657661438,
+        -0.027699999511241913,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1734,
+      "count": 2070,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1734,
+      "count": 2070,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1734,
+      "count": 2070,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 3132,
+      "count": 3636,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 20808,
+      "byteLength": 24840,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 20808,
-      "byteOffset": 20808,
+      "byteLength": 24840,
+      "byteOffset": 24840,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 13872,
-      "byteOffset": 41616,
+      "byteLength": 16560,
+      "byteOffset": 49680,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 13872,
-      "byteOffset": 55488,
+      "byteLength": 16560,
+      "byteOffset": 66240,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 6264,
-      "byteOffset": 69360,
+      "byteLength": 7272,
+      "byteOffset": 82800,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 75624,
+      "byteLength": 90072,
       "uri": "carton0.bin"
     }
   ]

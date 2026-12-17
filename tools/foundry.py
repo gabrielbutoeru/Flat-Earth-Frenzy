@@ -64,7 +64,7 @@ def bake_light(mesh):
         a=min(.64,occ*1.03/samples+.08*max(0.,-normal.z))
         t=max(0,min(1,(v.co.z-2.17)/5.2))
         rgb=(1-a,1-.94*a,1-.72*a)
-        if mesh.name in ('oak','maple','fir') and v.co.z>1:
+        if mesh.name in ('oak','maple','fir','avenue_oak') and v.co.z>1:
             low=(.58,.37,.52) if mesh.name=='maple' else (.27,.51,.68)
             rgb=tuple(k*(l+(1-l)*t**.8) for l,k in zip(low,rgb))
         colors.data[v.index].color=(*rgb,1)
@@ -169,9 +169,9 @@ def door(x,y,z,color='berry'):
         panel(x+dx,y+.58,z+.258,.49,.79,.07,'pine')
         panel(x+dx,y+.58,z+.303,.394,.69,.07,color)
     panel(x,y+1.75,z+.28,1.1,.94,.06,'latte')
-    panel(x,y+1.75,z+.32,.94,.79,.03,'lamp',0)
+    panel(x,y+1.75,z+.32,.94,.79,.03,'glass',0)
     for dx in [-.16,.16]:panel(x+dx,y+1.75,z+.35,.045,.85,.04,'white',0)
-    orb((x+.51,y+1.06,z+.35),(.111,.111,.11),'lemon',8,m=4)
+    orb((x+.51,y+1.06,z+.35),(.111,.111,.11),'lemon',16,m=9)
     for j in range(3):panel(x,y-.07-j*.12,z+.39+j*.215,2.18+.23*j,.17,.93,'paving')
 def gable(x,z,w,d,y,h,wall,roof,details=True):
     # Closed front and back, overhanging two-sided pitch and painted fascia.
@@ -225,18 +225,6 @@ def porch(x,y,z,w):
         cyl((x+i*.99,y+2.28,z+.23),.205,.07,.18,'dark',6)
 # A single continuous skin per crown. Raised, folded leaf sprays follow the
 # surface normal. There are no little balls laid inside a larger one.
-def skin(p,t,fir=False):
-    a=p*2*pi
-    if fir:
-        w=(1-t)**.74
-        tier=4.5*t+.044*sin(a*7)+.035*sin(a*11+4*t)
-        r=.038+2.03*w*(.83+.18*cos(tau*tier)+.06*sin(9*a+3*t)+.06*sin(4*a-7*t))
-        return Vector((r*cos(a),.97+t*6.66+.097*w*sin(6*a+8*t),r*sin(a)))
-    phi=(t-.5)*3.096
-    r=cos(phi)
-    q=1+.101*sin(5*a+2*phi)*r+.05*cos(9*a-phi*3)*r+.062*sin(6*phi+2*sin(3*a)*r)+.038*sin(12*phi+sin(a*8)*r*3)
-    return Vector((3.02*r*cos(a)*q+.29*t,4.96+2.71*sin(phi)*q+.14*r*cos(3*a),2.71*r*sin(a)*q))
-
 def spray(center,norm,up,length,c,wide=.37):
     side=norm.cross(up).normalized()
     tip=center+up*length+norm*.098
@@ -247,40 +235,74 @@ def spray(center,norm,up,length,c,wide=.37):
 
 def tree(name,paint):
     fir=name=='fir'
+    distant=name=='avenue_oak'
     lathe(zero,[(-.22,.81,.76),(.16,.56,.52),(.67,.365,.36),(1.72,.274,.261),(3.86,.16,.13)],'bark',16,ripple=.081)
     for i in range(6):
         a=tau*i/6
         link((.14*cos(a),.76,.14*sin(a)),(.96*cos(a),.009,.96*sin(a)),.236,'bark',.075,10)
-        if fir:continue
+        if fir or distant:continue
         joint=(.84*cos(a),2.28+.28*sin(a*3.4),.84*sin(a))
-        link((0,1.35+.35*sin(a*3),0),joint,.219,'bark',.16,12)
+        link((0,1.35+.35*sin(a*3),0),joint,.219,'bark',.16,8)
         for k in [-1,1]:
             link(joint,(1.59*cos(a+k*.38),3.49,1.6*sin(a+k*.38)),.155,'bark',.074,9)
-    n,m=(48,44) if fir else (56,32)
-    rows=[[vertex(skin(i/n,j/m,fir)) for i in range(n)] for j in range(m+1)]
-    for j in range(m):
-        for i in range(n):
-            a=(i+1)%n
-            u=i*8/n%1
-            v=j*4/m%1
-            face((rows[j][i],rows[j+1][i],rows[j+1][a],rows[j][a]),paint[0],[(u,v),(u,v+4/m),(u+8/n,v+4/m),(u+8/n,v)],True)
-    face(rows[0],paint[0])
-    face(rows[-1][::-1],paint[0])
-    for i in range(158 if fir else 206):
-        p=rng.random()
-        t=rng.uniform(.016,.925) if fir else rng.uniform(.097,.9)
-        pos=skin(p,t,fir)
-        along=(skin(p+.002,t,fir)-pos).normalized()
-        up=(skin(p,t+.002,fir)-pos).normalized()
-        nor=up.cross(along).normalized()
-        u=along.cross(nor)
-        for j in [-1,0,1]:
-            axis=(u*(-1 if fir else .76)+along*(j*.92+.31*cos(i))).normalized()
-            spray(pos-nor*.047, nor,axis,rng.uniform(.24,.45),paint[1 if (t+rng.random()*.27)<.81 else 2],.205 if fir else .318)
+    if fir:
+        # Rounded hems with scalloped lower edges on a flared skirt.
+        for j,(y,r,h) in enumerate([(1.07,2.01,3.54),(2.87,1.644,3.12),(4.48,1.19,2.994)]):
+            prev=None
+            for z,w,curl in [(0,.81,.76),(.026,.957,1),(.083,1,1),(.167,.951,.86),(.48,.613,.32),(.89,.152,.04),(1,.039,0)]:
+                row=[]
+                for i in range(48):
+                    angle=tau*i/48
+                    scallop=(.5+.5*cos(angle*8+j*2))
+                    rad=r*w*(1+curl*(.062*scallop-.072*(1-scallop)**4))
+                    row.append(vertex((rad*cos(angle),y+z*h-.397*curl*scallop,rad*sin(angle))))
+                if prev:
+                    for i in range(48):face((prev[i-1],row[i-1],row[i],prev[i]),paint[j],soft=True)
+                else:face(row,paint[j])
+                prev=row
+            face(row[::-1],paint[j])
+        orb((0,7.447,0),(.096,.12,.096),'leaf')
+        for x,y,z,r,c in [(-.52,1.677,1.763,.208,'shade'),(.138,3.588,1.375,.158,'spruce'),(-.25,5.315,.895,.138,'leaf')]:
+            for k in (-1,1):
+                orb((x+.72*r*k,y+.063*k,z),(.691*r,1.357*r,.445*r),c,10,(-.454,0,-.4*k),m=6)
+    else:
+        # Five lower tufts with a sunlit cap. The leaves follow each ellipsoid.
+        def tuft(x,y,z,r,shade,offset):
+            # Raised cap with scalloped leaves, continuous at the silhouette.
+            n=32 if distant else 56
+            prev=None
+            layers=[(-1,.03,0),(-.78,.608,0),(-.46,.878,0),(-.1,.995,0),
+                    (.14,.989,0),(.342,.935,1),(.333,1.006,1),(.406,.989,.94),
+                    (.618,.817,.29),(.841,.564,0),(.967,.265,0),(.999,.039,0)]
+            for j,(dy,w,ruffle) in enumerate(layers):
+                row=[]
+                for i in range(n):
+                    t=i*tau/n
+                    leaf=.5+.5*cos(t*(5 if distant else 8)+offset)
+                    tip=(leaf**.65)*.211+.058*sin(t*3+offset)
+                    radius=r*(w+ruffle*(.048*leaf-.017*(1-leaf)**3))
+                    row.append(vertex((x+radius*cos(t),y+.948*r*(dy-ruffle*tip),z+radius*sin(t))))
+                if prev:
+                    for k in range(n):face((prev[k-1],row[k-1],row[k],prev[k]),shade,soft=j!=6)
+                else:face(row,shade)
+                prev=row
+            face(row[::-1],shade)
+        if distant:
+            tuft(0,4.379,0,2.528,'leaf',0)
+            tuft(-.359,5.6,.182,1.867,'light',.38)
+            finish(name)
+            return
+        for i in range(5):
+            angle=tau*i/5+.285
+            tuft(1.59*cos(angle),4.169+.36*sin(angle*2),1.473*sin(angle),
+                 1.409+.111*cos(angle*3),paint[0],angle)
+        tuft(-.75,5.619,-.348,1.644,paint[1],1.273)
+        tuft(.815,5.706,.547,1.469,paint[2],.473)
     finish(name)
 tree('maple',['apple','amber','lemon'])
-tree('oak',['leaf','fern','light'])
-tree('fir',['spruce','shade','leaf'])
+tree('oak',['shade','leaf','light'])
+tree('fir',['shade','spruce','leaf'])
+tree('avenue_oak',['shade','leaf','light'])
 
 # Ivy trails grow from brackets, leaving glass and doors unobstructed.
 def vine(x,y,z,l):
@@ -300,41 +322,35 @@ def lantern(x,y,z):
     for i in [-1,1]:panel(x+i*.101,y,z+.218,.024,.337,.021,'dark')
 def rivet(x,y,z):
     disc(x,y,z,.043,.039,'chrome',8)
-panel(0,1.993,0,8.6,3.98,4,'sea')
-gable(0,0,8.6,4,3.98,2.14,'sea','indigo')
-# Lap siding and a contrasting glazed round attic vent.
+# Roundsville garage. Projecting casing, five inset crosslight panes and lap boards.
+panel(0,1.993,0,8.6,3.98,4,'sky')
+gable(0,0,8.6,4,3.98,2.14,'sky','indigo')
 for i in [-1,1]:
     panel(i*4.209,2,2,.19,4,.28,'white')
     panel(i*4.21,.23,2.04,.26,.46,.31,'brick')
-for j in range(5):
-    w=6.9-j*1.25
-    panel(0,4.13+.311*j,2.074,w,.29,.082,'aqua')
-for i,c in enumerate(['blue','copper','white','cool']):
-    disc(0,4.782,2.14+.055*i,.628-.065*i,.075,c,32)
-for k in [-1,1]:
-    box((0,4.78,2.354),(.057,.866,.067),'white',(0,0,k*.785))
-panel(-.873,1.754,2.078,5.84,3.505,.201,'blue')
-for j in range(5):
-    y=.368+j*.661
-    panel(-.87,y,2.171,5.535,.645,.19,'white',.055)
-    for i in range(4):
-        x=-2.934+i*1.38
-        panel(x,y,2.278,1.24,.519,.058,'oak' if j==4 else 'cedar')
-        panel(x,y,2.314,1.13,.418,.061,'glass' if j==4 else 'latte')
-        if j==4: panel(x,y,2.367,.045,.434,.049,'white')
-    for i in [-1,1]:
-        panel(-.87+i*2.519,y-.271,2.33,.306,.056,.076,'dark')
-panel(-.87,3.53,2.193,6.03,.168,.455,'white')
-panel(-.87,.966,2.416,.447,.084,.093,'blue')
-door(3.162,.097,2.073,'berry')
-for x in [-3.975,2.204]:
-    lantern(x,2.52,2.207)
-    link((x,3.91,2.134),(x,.169,2.134),.065,'copper',n=10)
-for x in [-3.7,-3.39,-3.14,1.42,1.65,1.9,3.64,3.91]:
-    vine(x,4.057,2.413,rng.randint(3,8))
+for j in range(15):
+    y=.202+j*.38
+    w=8.24 if j<10 else 8.19-(j-9)*1.436
+    panel(0,y,2.022,w,.372,.128,'sky',.023)
+for i,c in enumerate(['blue','white','glass']):
+    disc(0,4.782,2.122+.065*i,[.642,.606,.469][i],.091,c,40)
+panel(0,4.782,2.319,.072,.946,.078,'white')
+panel(0,4.782,2.319,.946,.072,.078,'white')
+panel(-.873,1.754,2.136,5.89,3.505,.201,'blue')
+for j in range(6):
+    y=.289+j*.568
+    panel(-.87,y,2.214,5.517,.562,.167,'latte',.028)
 for i in [-1,1]:
-    box((2.29*i,5.185,2.247),(5.127,.18,.397),'white',(0,0,-.466*i))
-    box((2.29*i,5.287,2.233),(5.273,.106,.483),'indigo',(0,0,-.466*i))
+    panel(-.87+i*2.841,1.756,2.249,.191,3.512,.264,'white')
+panel(-.87,3.53,2.211,6.037,.205,.41,'white')
+panel(-.87,2.655,2.339,5.58,.115,.248,'white')
+for j in range(5):
+    x=-3.027+j*1.078
+    panel(x,3.051,2.322,.98,.638,.095,'white')
+    panel(x,3.051,2.383,.812,.482,.065,'glass')
+    panel(x,3.051,2.426,.055,.497,.055,'white')
+    panel(x,3.051,2.426,.827,.045,.055,'white')
+door(3.162,.097,2.142,'berry')
 finish('garage')
 
 
@@ -482,4 +498,3 @@ for area in bpy.context.screen.areas:
 tex.pack()
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.wm.save_as_mainfile(filepath=str(src/'Foundry.blend'))
-

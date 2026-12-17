@@ -4,6 +4,7 @@ var home
 var stage
 var game
 var failures := 0
+var gallery := "--z7-gallery" in OS.get_cmdline_user_args()
 
 func _initialize() -> void: call_deferred("test")
 
@@ -19,7 +20,7 @@ func shot(id: String) -> void:
 	if stage: stage.hud.note.hide()
 	await tick(3)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0].path_join(id+".png"))
+	root.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0].path_join(("quality_" if gallery else "")+id+".png"))
 	print("tris ",id," ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," draws ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 
 func goto(i: int) -> void:
@@ -42,7 +43,7 @@ func test() -> void:
 	if not home.test:
 		quit(1)
 		return
-	game.set_touch_mode(true)
+	game.set_touch_mode(not gallery)
 	home.language("it",false)
 	home.chapter=1
 	change_scene_to_file(home.BOARD)
@@ -57,18 +58,34 @@ func test() -> void:
 	for i in 5:
 		await goto(i)
 		check(stage.idx==i+5 and stage.practice and home.playing(),"route "+str(i))
-		await place([8,17,8,11,56][i])
+		await place([10,17,8,11,56][i])
+		stage.p._invincible = 0.
+		if gallery:
+			await tick(12)
+			if i==0:
+				stage.orbit.yaw = .208
+				stage.follow(1.)
+				await shot("workshop")
+				stage.orbit.yaw = 0.
+				stage.follow(1.)
 		if i==2: stage.power()
 		if i==3: stage.gates[0].t=2.06
 		await shot("lab"+str(i))
 		if i==0:
-			await place(62.5)
+			await place(61.5)
+			stage.p._invincible = 0.
 			stage.context_action()
 			check(stage.collected.has("steps"),"staircase")
 			await shot("stairs")
 		if i==2:
 			await place(34)
 			await shot("bridge")
+			await place(57.)
+			stage.p._invincible = 3.
+			await tick(65)
+			check(stage.copy.visible and stage.copy.position.distance_to(stage.p.position)<.2,"delayed clone")
+			await place(60.)
+			await shot("clone")
 		if i==3:
 			stage.gates[0].t=2.47
 			stage.power()

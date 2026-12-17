@@ -68,11 +68,11 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 8584,
+      "count": 9092,
       "max": [
         6.02400016784668,
         13.5,
-        3.9260001182556152
+        3.2864999771118164
       ],
       "min": [
         -6.02400016784668,
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 8584,
+      "count": 9092,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 8584,
+      "count": 9092,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 8584,
+      "count": 9092,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 17424,
+      "count": 25824,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 103008,
+      "byteLength": 109104,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 103008,
-      "byteOffset": 103008,
+      "byteLength": 109104,
+      "byteOffset": 109104,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 68672,
-      "byteOffset": 206016,
+      "byteLength": 72736,
+      "byteOffset": 218208,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 68672,
-      "byteOffset": 274688,
+      "byteLength": 72736,
+      "byteOffset": 290944,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 34848,
-      "byteOffset": 343360,
+      "byteLength": 51648,
+      "byteOffset": 363680,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 378208,
+      "byteLength": 415328,
       "uri": "cellar_movies.bin"
     }
   ]

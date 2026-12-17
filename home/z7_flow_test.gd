@@ -68,7 +68,6 @@ func test() -> void:
 	for frame in 190:
 		await physics_frame
 		high = maxf(high,tim.position.y)
-		
 		if frame==13 or press==frame: Input.action_release("jump")
 		if tim._wall_coyote>0 and not Input.is_action_pressed("jump"):
 			print("wall ",tim.position,tim.velocity)

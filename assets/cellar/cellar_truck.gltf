@@ -68,7 +68,7 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 5394,
+      "count": 4854,
       "max": [
         6.561000347137451,
         3.8470001220703125,
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 5394,
+      "count": 4854,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 5394,
+      "count": 4854,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 5394,
+      "count": 4854,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 10944,
+      "count": 11664,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 64728,
+      "byteLength": 58248,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 64728,
-      "byteOffset": 64728,
+      "byteLength": 58248,
+      "byteOffset": 58248,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 43152,
-      "byteOffset": 129456,
+      "byteLength": 38832,
+      "byteOffset": 116496,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 43152,
-      "byteOffset": 172608,
+      "byteLength": 38832,
+      "byteOffset": 155328,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 21888,
-      "byteOffset": 215760,
+      "byteLength": 23328,
+      "byteOffset": 194160,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 237648,
+      "byteLength": 217488,
       "uri": "cellar_truck.bin"
     }
   ]

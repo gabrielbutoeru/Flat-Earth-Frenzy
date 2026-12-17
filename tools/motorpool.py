@@ -68,17 +68,31 @@ def car(name,col,h,top,front,back,a,b,length=1.86):
     if suv:
         # Split, steeply raked hatch, floating lip and roof luggage.
         case(0,1.274,1.876,1.84,.113,.34,.15,col)
-        panel(0,1.078,L+.012,1.258,.243,.047,'sky')
+        panel(0,1.078,L+.012,1.258,.243,.047,'gold')
+        # Raised bumper, inset tail lamps, luggage straps, antenna and trim.
+        case(0,.542,L+.067,1.976,.219,.261,.119,'foil',.049)
+        link((.563,top+.018,.912),(.282,top+.652,.917),.022,'ink')
+        orb((.282,top+.652,.917),(.079,.079,.079),'coral',14,m=8)
+        for k in [-1,1]:
+            case(k*.754,1.193,L+.043,.236,.51,.144,.069,'coral',.047)
+            case(k*.754,1.003,L+.076,.218,.088,.104,.051,'cream')
+            panel(k*.979,.749,.152,.073,.079,2.033,'navy')
+            panel(k*.993,1.104,.522,.063,.071,.202,'foil')
+            for j in [-1,1]:
+                for n in range(6):
+                    ang=n*tau/6
+                    cyl((k*1.126,.441+.173*cos(ang),j*(L-.61)+.173*sin(ang)),.034,.034,.022,'navy',8,(0,0,pi/2))
         panel(0,.925,L+.04,.486,.053,.08,'navy')
         for k in [-1,1]:
             link((k*.62,top-.036,-.32),(k*.62,top-.036,.954),.068,'navy')
             panel(0,top+.036,k*.433+.308,1.48,.078,.115,'foil')
-            panel(k*.722,.908,L+.046,.207,.28,.066,'coral')
+
         case(0,top+.345,.25,1.182,.272,1.314,.18,'aqua',.089)
         case(0,top+.226,.25,1.196,.037,1.33,.18,'butter')
         for k in [-1,1]:panel(k*.37,top+.216,.25,.079,.28,1.343,'brass')
-        link((-.63,.319,L-.3),(-.63,.285,L+.157),.107,'foil',n=12)
-        disc(-.63,.285,L+.163,.078,.02,'ink')
+        for k in [-1,1]:
+            link((k*.63,.319,L-.3),(k*.63,.285,L+.195),.091,'foil',n=16)
+            disc(k*.63,.285,L+.199,.069,.02,'ink')
     if name=='taxi':
         case(0,top+.16,.17,.64,.19,.28,.092,'butter')
     if sport:

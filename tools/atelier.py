@@ -17,6 +17,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 atlas=folder/'Atelier.png'
 make(atlas)
+import marquetry
+marquetry.make(folder/'Marquetry.png')
 tex=bpy.data.images.load(str(atlas))
 mat=bpy.data.materials.new('Atelier')
 mat.use_nodes=True
@@ -166,15 +168,25 @@ def pad(spring):
                 cyl((k*1.41,-.184,j*.788),.186,.151,.117,'mint',16)
         case(0,-.071,0,3.932,.078,2.338,.263,'ink')
     else:
-        case(0,-.093,0,3.938,.236,2.338,.234,'ink')
-        rail(0,-.183,1.173,1.75,'mint')
-    case(0,-.022,0,3.974,.081,2.37,.237,'gold')
-    case(0,0,0,3.707,.038,2.144,.171,'cream' if spring else 'butter',.013)
-    for i in [-1,1]:
-        rail(0,.009,.912*i,3.069,'gold')
-        for j in [-1,1]:
-            cyl((j*1.698,.007,.714*i),.063,.063,.021,'brass',12)
+        case(0,-.107,0,3.938,.221,2.338,.234,'cocoa',.051)
+        for k in (-1,1):
+            panel(0,-.19,1.173*k,1.75,.066,.059,'mint')
+            panel(1.964*k,-.19,0,.051,.066,1.308,'mint')
+        case(0,-.061,0,3.974,.061,2.37,.169,'gold',.021)
+        # Separate eased slats across the direction of travel.
+        for j in range(13):
+            x=(j-6)*.301
+            case(x,0,0,.299,.081,2.322,.064,'butter' if j%2==0 else 'cocoa',.015)
+            for k in (-1,1):cyl((x,.001,1.049*k),.034,.034,.01,'brass',10)
+        case(0,.009,0,1.382,.03,1.093,.218,'gold',.01)
+        case(0,.015,0,1.247,.018,.968,.163,'butter',.006)
     if spring:
+        case(0,-.022,0,3.974,.081,2.37,.237,'gold')
+        case(0,0,0,3.707,.038,2.144,.171,'cream',.013)
+        for i in [-1,1]:
+            rail(0,.009,.912*i,3.069,'gold')
+            for j in [-1,1]:
+                cyl((j*1.698,.007,.714*i),.063,.063,.021,'brass',12)
         case(0,.015,0,1.413,.022,1.43,.68,'aqua',.006)
         for k in (-1,1):
             for j in (-1,1):
@@ -184,8 +196,8 @@ def pad(spring):
                 box((.197*i,.039,.159*k+.062),(.48,.026,.125),'cream',(0,.473*i,0),.012)
     else:
         for i in [-1,1]:
-            case(i*.476,.013,0,.071,.021,.769,.026,'ink')
-        case(0,.014,0,.837,.025,.298,.147,'mint')
+            case(i*.476,.035,0,.071,.021,.769,.026,'ink')
+        case(0,.038,0,.837,.025,.298,.147,'mint')
     finish('airboard' if spring else 'levelboard')
 pad(True)
 pad(False)
@@ -218,15 +230,24 @@ for i in [-1,1]:
     for j in range(3):link((i*.47,.11,.44),(i*(.43+.173*j),.063,1.06-j*.103),.043,'ink')
 finish('sweeper')
 # A soft rolled runner motif on the coin-height collectible.
-for z,r,d,c in [(0,.305,.676,'foil'),(.349,.305,.025,'cream'),(-.349,.305,.025,'cream')]:
+for z,r,d,c in [(0,.305,.676,'foil'),(.349,.305,.025,'silver'),(-.349,.305,.025,'silver')]:
     disc(0,0,z,r,d,c)
 for side in [-1,1]:
-    disc(0,0,.367*side,.211,.028,'silver')
+    disc(0,0,.367*side,.211,.028,'foil')
     disc(0,0,.386*side,.139,.019,'ink')
-    disc(0,0,.397*side,.093,.014,'brass')
+    disc(0,0,.397*side,.093,.014,'cocoa')
 for i in [-1,1]:
-    disc(0,0,.246*i,.312,.063,'silver')
+    disc(0,0,.309*i,.309,.021,'silver')
 box((.258,-.207,0),(.079,.252,.656),'foil',(0,0,-.39),.015)
+# Two tiny four-point glints travel in the same instanced draw as the foil.
+for x,y in [(-.404,.232),(.363,-.321)]:
+    center=vertex((x,y,.318))
+    points=[]
+    for j in range(8):
+        a=j*pi/4
+        r=.028 if j%2 else .104
+        points.append(vertex((x+r*cos(a),y+1.23*r*sin(a),.318)))
+    for j in range(8):face([center,points[j-1],points[j]],'mint')
 finish('spool')
 # Felt-covered bench with turned feet, curved cushions and contrast piping.
 for i in [-1,1]:
@@ -272,6 +293,8 @@ import motorpool
 motorpool.build(globals())
 import z7_kit
 z7_kit.build(globals())
+import z7_finish
+z7_finish.build(globals())
 
 for i,obj in enumerate(objects):
     obj.location=(14*(i%5),-15*(i//5),0)

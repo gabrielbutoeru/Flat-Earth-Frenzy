@@ -55,23 +55,23 @@ def build(lib):
     for y in (.35,1.62,2.96):cyl((1.85,y,0),.094,.5*.188,.39,'gold',12)
     finish('divider')
     # Satin-panelled base of a room. End grain and a continuous brass bead.
-    box((0,-5,-.14),(12,10,.26),'navy')
+    box((0,-5,-.14),(12,10,.26),'cocoa')
     box((0,-.116,.02),(12,.23,.054),'cocoa')
     box((0,-.246,.023),(12,.03,.046),'gold')
     for j in range(8):
-        panel((j-3.5)*1.5,-1.216,.024,1.432,1.741,.057,'ink',.023)
-        panel((j-3.5)*1.5,-1.21,.062,1.314,1.609,.042,'navy',.018)
+        panel((j-3.5)*1.5,-1.216,.024,1.432,1.741,.057,'cocoa',.023)
+        panel((j-3.5)*1.5,-1.21,.062,1.314,1.609,.042,'cocoa',.018)
     finish('wainscot')
     # Cabinet fronts under high landings. Top and bottom follow the two floors.
-    box((0,-.5,.012),(19.64,.998,.032),'ink')
+    box((0,-.5,.012),(19.64,.998,.032),'cocoa')
     for j in range(8):
         x=(j-3.5)*2.445
         panel(x,-.5,.04,2.369,.881,.049,'cocoa',.022)
-        panel(x,-.5,.076,2.208,.805,.045,'aqua',.017)
-        panel(x,-.5,.107,1.951,.709,.041,'navy',.013)
+        panel(x,-.5,.076,2.208,.805,.045,'birch',.017)
+        panel(x,-.5,.107,1.951,.709,.041,'cocoa',.013)
         for k in (-1,1):
-            panel(x+k*1.056,-.5,.104,.032,.751,.022,'butter',0)
-            panel(x,-.5+k*.387,.104,2.121,.009,.022,'butter',0)
+            panel(x+k*1.056,-.5,.104,.032,.751,.022,'brass',0)
+            panel(x,-.5+k*.387,.104,2.121,.009,.022,'brass',0)
         if j in (0,3,4,7):
             panel(x,-.229,.147,.471,.046,.069,'brass',.011)
             panel(x,-.234,.169,.341,.025,.048,'cream',.009)
@@ -87,7 +87,7 @@ def build(lib):
     for k in (-1,1):
         for j in (-1,1):disc(.545*k,.515*j,.116,.048,.045,'butter')
     finish('boostsign')
-    for i,col in enumerate(('aqua','coral','brass','navy')):
+    for i,col in enumerate(('aqua','coral','brass','wool')):
         shop(i,col)
 
 def shop(i,col):
@@ -106,16 +106,16 @@ def shop(i,col):
         for j in range(11):
             x=k*(.722+j*.592)
             box((x,2.978,4.819),(.594,.156,1.427),'cream' if j%2 else col,(.312,0,0),.034)
-            panel(x,2.659,5.476,.59,.229,.101,'cream' if j%2 else col,.046)
+            case(x,2.799,5.472,.585,.318,.183,.081,'cream' if j%2 else col,.067)
     for j in range(6):
         x=(j-2.5)*2.381
-        panel(x,(h+3.46)/2,4.166,1.789,h-4.788,.146,'cream')
-        panel(x,(h+3.46)/2,4.267,1.544,h-5.033,.079,'navy')
-        panel(x,(h+3.46)/2,4.322,.064,h-5.033,.062,'birch')
-        for k in range(1+i%3):
-            y=4.926+1.972*k
-            panel(x,y,4.343,1.64,.077,.088,'birch')
-            panel(x,y-.832,4.362,1.99,.179,.415,'cream')
+        for k in range(2+i%3):
+            y=4.564+1.921*k
+            panel(x,y,4.14,1.523,1.566,.159,'cream')
+            panel(x,y,4.246,1.31,1.377,.075,'sky')
+            panel(x,y,4.299,.071,1.39,.075,'cream')
+            panel(x,y+.168,4.299,1.331,.066,.075,'cream')
+            panel(x,y-.782,4.301,1.719,.146,.414,'cream')
     panel(0,h+.467,-.47,6.1,.781,4.12,'navy')
     # Recessed entrance, layered transom, lit displays and hanging shop clock.
     panel(0,1.347,4.35,1.824,2.704,.31,'cream')
@@ -130,7 +130,9 @@ def shop(i,col):
         panel(k*5.633,.56,4.491,3.027,.158,.324,'cocoa')
         for y in [4.67,6.11]:
             for j in range(3):
-                panel(k*7.44,y,-3.38+j*2.83,.123,.97,1.68,'navy')
+                panel(k*7.416,y,-3.38+j*2.83,.143,1.181,1.692,'cream')
+                panel(k*7.492,y,-3.38+j*2.83,.064,.983,1.516,'sky')
+                panel(k*7.523,y,-3.38+j*2.83,.054,.99,.063,'cream')
                 panel(k*7.497,y-.511,-3.38+j*2.83,.206,.122,1.893,'cream')
     link((3.83,4.185,4.21),(3.83,4.185,5.87),.061,'cocoa')
     for d,r,c in [(.184,.601,'ink'),(.216,.537,'butter'),(.248,.472,'cream')]:

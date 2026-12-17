@@ -2,8 +2,9 @@
 che servono per l'export web senza thread, leggendo lo zip remoto a pezzi
 (richieste HTTP Range): pochi MB invece dell'intero pacchetto da oltre 1 GB.
 
-Uso: python get_web_templates.py <versione> <cartella di destinazione>
+Uso: python get_web_templates.py <versione> <cartella di destinazione> [web|android]
      es. python get_web_templates.py 4.7.2 ~/.local/share/godot/export_templates/4.7.2.stable
+Il terzo argomento sceglie la piattaforma (predefinita: web).
 """
 import io
 import os
@@ -11,7 +12,10 @@ import sys
 import urllib.request
 import zipfile
 
-WANTED = ("web_nothreads_release.zip", "web_nothreads_debug.zip", "version.txt")
+TEMPLATES = {
+    "web": ("web_nothreads_release.zip", "web_nothreads_debug.zip", "version.txt"),
+    "android": ("android_release.apk", "android_debug.apk", "version.txt"),
+}
 
 
 class RemoteFile(io.RawIOBase):
@@ -57,6 +61,7 @@ class RemoteFile(io.RawIOBase):
 
 def main():
     version, dest = sys.argv[1], os.path.expanduser(sys.argv[2])
+    WANTED = TEMPLATES[sys.argv[3] if len(sys.argv) > 3 else "web"]
     url = (f"https://github.com/godotengine/godot/releases/download/{version}-stable/"
            f"Godot_v{version}-stable_export_templates.tpz")
     z = zipfile.ZipFile(io.BufferedReader(RemoteFile(url), buffer_size=1 << 20))

@@ -21,11 +21,9 @@ def bulkhead():
     panel(0,5.91,.824,5.88,.153,.061,'cream')
     finish('z7_wall')
     # Four metre tile with inset channels, marker lamps and amber edge rails
-    panel(0,-.669,0,4,1.26,16.98,'ink')
+    box((0,-.65,0),(4,1.3,17),'foil')
     for k in (-1,1):
-        for j in range(4):
-            panel(0,-.072,(j+.5)*k*2,3.966,.144,1.971,'foil',.043)
-        panel(0,.006,k*5.96,3.94,.014,.112,'butter')
+        panel(0,.006,k*5.96,3.98,.014,.112,'butter')
         panel(0,.004,k*6.25,2.77,.018,.112,'aqua')
         panel(0,.005,k*8.15,3.97,.115,.47,'navy')
     finish('z7_floor')

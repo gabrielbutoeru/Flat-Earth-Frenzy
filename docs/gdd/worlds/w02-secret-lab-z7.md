@@ -170,6 +170,10 @@ world:
     - { id: w02_l5, name: "Central Lab",       world_role: ketsu, type: boss, boss: dr_scales }
 ```
 
+## Art direction
+
+Carry the rounded silhouettes, warm bounce light and readable materials of Tim’s house into Z-7. The public factory feels like a vintage map workshop with honey oak floors, cream and petrol enamel machines, brass meridian rings, folded charts, packing crates and high windows. Deeper levels exchange the wood floor for glazed ceramic tile. Retain the same rolled edges, colored contact shadows and hand-sized details on vents, clone tanks, switchgear and the exosuit. Reserve strong saturated light for interactive parts. Decorative sets stay outside the playable lane and cut away on the camera side.
+
 ## Playable blockout
 
 Use short routes for the first pass, with four beats and three flags per route. Tim can backtrack. A raised freight shutter, floor chevrons and the red flags guide the way. The nozzle, tank, computer and nose cone use automatic pickup at the start of the final beat. The four named parts belong to levels 1–4. The boss awards the Society badge instead of a fifth rocket part.

@@ -812,9 +812,10 @@ levels = Array[Dictionary]([
      0
     ]
    ],
+   "runner": [[3.3,20.35],[30,53.8],[76,106],[114,126],[148,172],[195,236]],
    "colors": [
-    "137071",
-    "ffd88b"
+    "983345",
+    "f4b65d"
    ]
   },
   "start_room": "cellar_hq",
@@ -3386,6 +3387,18 @@ levels = Array[Dictionary]([
      0
     ],
     [
+     "daisies", 219.7, 3.19, 0.79, 10
+    ],
+    [
+     "daisies", 226.3, 3.18, 0.76, -11
+    ],
+    [
+     "daisies", 231.7, 3.35, 0.71, 5
+    ],
+    [
+     "border", 218.2, -3.58, 0.7, 0
+    ],
+    [
      "maple",
      215.12,
      -8.39,
@@ -4717,6 +4730,7 @@ levels = Array[Dictionary]([
   },
   "street": {
    "spacing": 16,
+   "tree_interval": 2,
    "sections": 82,
    "batch": 3,
    "trees": [

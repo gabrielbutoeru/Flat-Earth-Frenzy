@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1733,
+      "count": 2069,
       "max": [
-        0.8243337869644165,
+        0.8939999938011169,
         1.2819830179214478,
-        0.49650001525878906
+        0.6125443577766418
       ],
       "min": [
-        -0.8243337869644165,
-        0,
-        -0.4645000100135803
+        -0.8939999938011169,
+        -0.018469996750354767,
+        -0.6125443577766418
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1733,
+      "count": 2069,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1733,
+      "count": 2069,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1733,
+      "count": 2069,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 5124,
+      "count": 5628,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 20796,
+      "byteLength": 24828,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 20796,
-      "byteOffset": 20796,
+      "byteLength": 24828,
+      "byteOffset": 24828,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 13864,
-      "byteOffset": 41592,
+      "byteLength": 16552,
+      "byteOffset": 49656,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 13864,
-      "byteOffset": 55456,
+      "byteLength": 16552,
+      "byteOffset": 66208,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10248,
-      "byteOffset": 69320,
+      "byteLength": 11256,
+      "byteOffset": 82760,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 79568,
+      "byteLength": 94016,
       "uri": "carton1.bin"
     }
   ]

@@ -68,74 +68,74 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1388,
+      "count": 1234,
       "max": [
-        0.9185028672218323,
-        2.265655040740967,
-        0.6172583103179932
+        0.9850626587867737,
+        2.0910000801086426,
+        0.7773754000663757
       ],
       "min": [
-        -0.7475853562355042,
+        -0.8988080024719238,
         0,
-        -0.6287372708320618
+        -1.0182100534439087
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1388,
+      "count": 1234,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1388,
+      "count": 1234,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1388,
+      "count": 1234,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 4752,
+      "count": 2640,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 16656,
+      "byteLength": 14808,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 16656,
-      "byteOffset": 16656,
+      "byteLength": 14808,
+      "byteOffset": 14808,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 11104,
-      "byteOffset": 33312,
+      "byteLength": 9872,
+      "byteOffset": 29616,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 11104,
-      "byteOffset": 44416,
+      "byteLength": 9872,
+      "byteOffset": 39488,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9504,
-      "byteOffset": 55520,
+      "byteLength": 5280,
+      "byteOffset": 49360,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 65024,
+      "byteLength": 54640,
       "uri": "parlor_plant.bin"
     }
   ]
