@@ -229,6 +229,25 @@ func _on_node_added(node: Node) -> void:
 # Sul web chiede al browser di mettere il gioco a tutto schermo; si esce anche
 # con Esc. Sugli iPhone Safari non lo permette: lì non succede nulla.
 
+## Area dello schermo libera da notch e bordi arrotondati, nelle coordinate
+## della viewport di gioco. Android la dà in pixel fisici: con lo stretch
+## "canvas_items" la viewport copre tutta la finestra, quindi basta scalarla.
+## Se il valore è strano (troppo piccolo o fuori dallo schermo) si usa tutto.
+func safe_rect(item: CanvasItem) -> Rect2:
+	var view := item.get_viewport_rect()
+	if not OS.has_feature("mobile"):
+		return view
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	var window := Vector2(DisplayServer.window_get_size())
+	if not safe.has_area() or window.x <= 0.0 or window.y <= 0.0:
+		return view
+	var ratio := view.size / window
+	var local := view.intersection(Rect2(view.position + safe.position * ratio, safe.size * ratio))
+	if local.size.x < view.size.x * 0.6 or local.size.y < view.size.y * 0.6:
+		return view
+	return local
+
+
 func is_fullscreen() -> bool:
 	var mode := DisplayServer.window_get_mode()
 	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN \

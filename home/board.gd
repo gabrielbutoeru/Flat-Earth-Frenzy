@@ -70,10 +70,8 @@ func _ready() -> void:
 	layout()
 
 func layout() -> void:
-	var safe := Rect2(Vector2.ZERO,size)
-	if OS.has_feature("mobile"):
-		var area := Rect2(DisplayServer.get_display_safe_area())
-		if area.has_area(): safe = safe.intersection(get_screen_transform().affine_inverse()*area)
+	var safe := Rect2(Vector2.ZERO,size).intersection(Game.safe_rect(self))
+	if not safe.has_area(): safe = Rect2(Vector2.ZERO,size)
 	unit = maxf(.01,minf(safe.size.x/BASE.x,safe.size.y/BASE.y))
 	origin = safe.get_center()-BASE*unit*.5
 	queue_redraw()

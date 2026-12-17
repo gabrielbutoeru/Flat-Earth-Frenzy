@@ -71,12 +71,8 @@ func _size() -> Vector2:
 func _buttons() -> Dictionary:
 	var s := _size()
 	var scale := clampf(minf(s.x / 1040.0, s.y / 648.0), 0.49, 1.45)
-	var top := Vector2(s.x,0)
-	if OS.has_feature("mobile"):
-		var safe := Rect2(DisplayServer.get_display_safe_area())
-		if safe.has_area():
-			var bounds := _canvas.get_screen_transform().affine_inverse() * safe
-			top = Vector2(bounds.end.x,bounds.position.y)
+	var bounds := Game.safe_rect(_canvas)
+	var top := Vector2(bounds.end.x,bounds.position.y)
 	return {
 		"jump": [Vector2(s.x * 0.86, s.y * 0.82), 62.0 * scale, "SALTO", "jump"],
 		"attack": [Vector2(s.x * 0.68, s.y * 0.9), 44.0 * scale, "COLPO", "attack"],

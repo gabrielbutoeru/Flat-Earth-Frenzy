@@ -73,11 +73,7 @@ func _ready() -> void:
 	budget = 0.0
 
 func _layout() -> void:
-	var visible_rect := canvas.get_viewport_rect()
-	if OS.has_feature("mobile"):
-		var safe := Rect2(DisplayServer.get_display_safe_area())
-		if safe.has_area():
-			visible_rect = visible_rect.intersection(canvas.get_screen_transform().affine_inverse() * safe)
+	var visible_rect := Game.safe_rect(canvas)
 	k = clampf(minf(visible_rect.size.x / 1040.0, visible_rect.size.y / 648.0), 0.49, 1.45)
 	edge = visible_rect.position + Vector2(22, 18) * k
 	span = (visible_rect.size - Vector2(44, 36) * k) / k

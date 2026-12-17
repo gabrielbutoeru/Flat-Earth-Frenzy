@@ -89,10 +89,8 @@ func build(controls) -> void:
 	arrange()
 
 func arrange() -> void:
-	var area := Rect2(Vector2.ZERO,size)
-	if OS.has_feature("mobile"):
-		var safe := Rect2(DisplayServer.get_display_safe_area())
-		if safe.has_area(): area = area.intersection(get_screen_transform().affine_inverse()*safe)
+	var area := Rect2(Vector2.ZERO,size).intersection(Game.safe_rect(self))
+	if not area.has_area(): area = Rect2(Vector2.ZERO,size)
 	var dims := sheet.get_combined_minimum_size().max(Vector2(414,0))
 	var factor := clampf(minf((area.size.y-32)/dims.y,(area.size.x-32)/dims.x),.25,1.0)
 	sheet.size = dims
