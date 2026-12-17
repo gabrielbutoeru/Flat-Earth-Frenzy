@@ -1,0 +1,154 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.4.55",
+    "version": "2.0",
+    "extras": {
+      "bakedOcclusion": "COLOR_0",
+      "atlasPixels": 1024
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "toon_flash"
+    }
+  ],
+  "materials": [
+    {
+      "name": "Atelier",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.8399999737739563
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "toon_flash",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "COLOR_0": 3
+          },
+          "indices": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Atelier",
+      "uri": "Atelier.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 7745,
+      "max": [
+        1.152000069618225,
+        1.4570000171661377,
+        2.256999969482422
+      ],
+      "min": [
+        -1.152000069618225,
+        0.025000005960464478,
+        -2.190000057220459
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 7745,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 7745,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 7745,
+      "normalized": true,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 22836,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 92940,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 92940,
+      "byteOffset": 92940,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 61960,
+      "byteOffset": 185880,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 61960,
+      "byteOffset": 247840,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 45672,
+      "byteOffset": 309800,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 355472,
+      "uri": "toon_flash.bin"
+    }
+  ]
+}

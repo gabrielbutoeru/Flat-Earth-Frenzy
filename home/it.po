@@ -72,8 +72,8 @@ msgstr "Raddrizza il ripiano dorato con Azione, poi salta."
 msgid "Level two shelves in a row. Watch the router lights."
 msgstr "Livella due ripiani di fila. Occhio alle luci del router."
 
-msgid "Straighten the ironing board under your feet to launch."
-msgstr "Raddrizza l’asse sotto i piedi per farti lanciare."
+msgid "Follow the foil onto the arrow pad. Press Action to launch."
+msgstr "Segui la stagnola fino alle frecce e premi Azione per decollare."
 
 msgid "Follow the copper pipes through the open door."
 msgstr "Segui i tubi di rame e attraversa la porta aperta."
@@ -81,8 +81,8 @@ msgstr "Segui i tubi di rame e attraversa la porta aperta."
 msgid "Upstairs"
 msgstr "Al piano di sopra"
 
-msgid "Use Action near a crooked picture. Slide through the gap."
-msgstr "Usa Azione sui quadri storti. Scivola sotto i mobili."
+msgid "Open the folding screen with Action. Roll beneath the bench."
+msgstr "Apri il paravento con Azione. Rotola sotto la panca."
 
 msgid "Hide in the curtains. Running on striped boards makes noise."
 msgstr "Nasconditi nelle tende. Correre sulle assi a righe fa rumore."
@@ -585,3 +585,149 @@ msgstr "Vicolo cieco · Torna alla grata a sinistra"
 
 msgid "Gold coins unlock skins on the board."
 msgstr "Sblocca le skin in bacheca con le monete d’oro."
+
+
+
+msgid "Action or move · Leave cover"
+msgstr "Azione o movimento · Esci dal nascondiglio"
+
+msgid "Action · Hide from the agent"
+msgstr "Azione · Nasconditi dall’agente"
+
+msgid "Action · Fold the screen away"
+msgstr "Azione · Ripiega il paravento"
+
+msgid "Hold Roll to pass under the bench. Release to jump."
+msgstr "Tieni premuto Giù per rotolare. Rilascia per saltare."
+
+msgid "Action · Launch"
+msgstr "Azione · Decolla"
+
+msgid "Step onto the arrow pad"
+msgstr "Sali sulla pedana con le frecce"
+
+msgid "Action · Level the shelf, then jump"
+msgstr "Azione · Raddrizza il ripiano e salta"
+
+msgid "Lab preview · No progress saved"
+msgstr "Prova Z-7 · Nessun salvataggio"
+
+msgid "Nozzle"
+msgstr "Ugello"
+
+msgid "Fuel tank"
+msgstr "Serbatoio"
+
+msgid "Flight computer"
+msgstr "Computer di bordo"
+
+msgid "Nose cone"
+msgstr "Ogiva"
+
+msgid "Society badge"
+msgstr "Distintivo della Società"
+
+msgid "Ride the belt. Dodge the globes."
+msgstr "Sali sul nastro. Evita i mappamondi."
+
+msgid "Jump on a tube to split it."
+msgstr "Salta sulla provetta per dividerla."
+
+msgid "Action · Level the belt to build steps"
+msgstr "Azione · Livella il nastro per creare gradini"
+
+msgid "Take the part to the freight lift."
+msgstr "Porta il pezzo al montacarichi."
+
+msgid "Touch the striped wall in the air, then jump."
+msgstr "Tocca la parete a strisce in volo e salta."
+
+msgid "Jump between the two walls."
+msgstr "Salta da una parete all’altra."
+
+msgid "Time your jump between gusts."
+msgstr "Salta tra una raffica e l’altra."
+
+msgid "Head for the storage nook."
+msgstr "Vai al deposito."
+
+msgid "Lens"
+msgstr "Lente"
+
+msgid "Reflect"
+msgstr "Rifletti"
+
+msgid "Action · Reveal the lizard"
+msgstr "Azione · Svela il rettiliano"
+
+msgid "Use the Lens to see the platforms."
+msgstr "Usa la lente per vedere le piattaforme."
+
+msgid "Your clone follows one second behind."
+msgstr "Il clone ti segue con un secondo di ritardo."
+
+msgid "Search the archive for the computer."
+msgstr "Cerca il computer nell’archivio."
+
+msgid "Reflect just as the red line fills."
+msgstr "Rifletti quando la linea rossa è piena."
+
+msgid "Return the beam to open the door."
+msgstr "Rimanda il raggio per aprire la porta."
+
+msgid "Wait for the flash before reflecting."
+msgstr "Aspetta il lampo per riflettere."
+
+msgid "One last relay."
+msgstr "Ancora un relè."
+
+msgid "Ride the conveyor into the vents."
+msgstr "Entra nei condotti dal nastro."
+
+msgid "Climb the shaft."
+msgstr "Risali il condotto."
+
+msgid "Reflect the beam at the airlock."
+msgstr "Rifletti il raggio alla chiusa."
+
+msgid "Jump the waves. Stomp the exposed core."
+msgstr "Salta le onde. Balza sul nucleo scoperto."
+
+msgid "Reflect the eye laser."
+msgstr "Rifletti il laser degli occhi."
+
+msgid "Slam onto the trapped tail."
+msgstr "Schianta la coda incastrata."
+
+msgid "Rocket part"
+msgstr "Pezzo del razzo"
+
+msgid "Lens · Q"
+msgstr "Lente · Q"
+
+msgid "Reflect · L"
+msgstr "Rifletti · L"
+
+msgid "Globe Society · Science Department"
+msgstr "Società del Globo · Dipartimento scientifico"
+
+msgid "Insider404 · The lab is under the globes."
+msgstr "Insider404 · Il laboratorio è sotto i mappamondi."
+
+msgid "Jump!"
+msgstr "Salta!"
+
+msgid "Stomp!"
+msgstr "Balza sul nucleo!"
+
+msgid "Slam!"
+msgstr "Schianto!"
+
+msgid "Action · Stop the belt"
+msgstr "Azione · Ferma il nastro"
+
+msgid "Mom’s lasagna · For the department — D."
+msgstr "Lasagne di mamma · Per il dipartimento — D."
+
+msgid "Moon cheese sample"
+msgstr "Campione di formaggio lunare"

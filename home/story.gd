@@ -30,6 +30,8 @@ var attic
 var cover: Array[float] = []
 var lit := {}
 var hidden := false
+var shelters: Array[Dictionary] = []
+var move_to_leave := false
 var exploration := preload("res://home/exploration.gd").new()
 var markers := preload("res://home/waypoints.gd").new()
 var phase := 0
@@ -48,10 +50,11 @@ var intro_step := 0
 var lessons := {}
 
 func _ready() -> void:
-	idx = Home.selected
-	practice = idx==3 and Home.practice_drive
+	var lab := scene_file_path==Home.LAB_SCENE
+	idx = Home.selected+(5 if lab else 0)
+	practice = Home.bypassing() if lab else idx==3 and Home.practice_drive
 	Home.practice_drive = false
-	d = Home.WORLD.levels[idx]
+	d = Home.LAB.levels[Home.selected] if lab else Home.WORLD.levels[idx]
 	Game.completed = false
 	Game.play_music(Game.MUSIC_LEVEL)
 	if not practice and not Home.can_attempt():
@@ -125,7 +128,8 @@ func _ready() -> void:
 	add_child(cam)
 	build()
 	add_child(exploration)
-	exploration.setup(self)
+	if lab: exploration.add_child(exploration.room)
+	else: exploration.setup(self)
 	var instance = preload("res://player/player.tscn").instantiate()
 	instance.set_script(Tim)
 	p = instance
@@ -205,6 +209,7 @@ func build() -> void:
 		kit.floor_piece((l+r)/2,a[1],r-l,true,"")
 		if a.size()>2:
 			var kind: String = a[2]
+			var z: float = d.get("pad_z",{}).get(str(int(l)),0.0)
 			var x := l-(4.0 if kind=="ramp" else 2.0)
 			var y: float = ground(l-1)+(1 if kind=="ramp" else (c.spring_height if kind=="spring" else 2))
 			var visual: Node3D
@@ -216,7 +221,7 @@ func build() -> void:
 			else:
 				visual = art.model("airboard" if kind=="spring" else "levelboard")
 				kit.add_child(visual)
-				visual.position = Vector3(x,y,0)
+				visual.position = Vector3(x,y,z)
 			var angle: float = atan(.25) if kind=="ramp" else deg_to_rad(c.tilt)
 			visual.rotation.z = angle if kind!="spring" else 0
 			var width := 8.24 if kind=="ramp" else 3.97
@@ -228,8 +233,8 @@ func build() -> void:
 			body.position = visual.position
 			shape.position.y = -height*.5
 			body.rotation.z = visual.rotation.z
-			if kind=="spring": spring_lip(x,y)
-			shelves.append({"kind":kind,"x":x,"y":y,"v":visual,"body":body,"angle":angle,"left":0.0,"back":0.0})
+			if kind=="spring": spring_lip(x,y,z)
+			shelves.append({"kind":kind,"x":x,"y":y,"z":z,"v":visual,"body":body,"angle":angle,"left":0.0,"back":0.0})
 	for a in d.ledges:
 		var body := kit.solid(a[0],a[1],a[2],.275,true)
 		body.position.z = a[3] if a.size()>3 else 0
@@ -269,32 +274,39 @@ func build() -> void:
 				prop_list.append({"key":key,"k":k,"v":v,"y":y+extra,"x":x})
 			continue
 		if k in ["cover","crate","low","panel"]:
-			var height := 1.3 if k!="panel" else 5.0
-			var body := kit.solid(x,y+height+(1.1 if k=="low" else 0.0),2 if k=="low" else 1.3,height)
-			var v: Node3D
-			if k in ["crate","cover"]:
-				v = art.model("packing")
-				kit.add_child(v)
-				v.position = Vector3(x,y,0)
-			else:
-				v = art.model("levelboard")
-				kit.add_child(v)
-				if k=="panel":
-					v.rotation.z = PI*.5
-					v.scale = Vector3(1.25,1.3,1.59)
-					v.position = Vector3(x-.18,y+2.5,0)
-				else:
-					v.scale = Vector3(.5,3.8,1.6)
-					v.position = Vector3(x,y+2.4,0)
+			var offset: float = a[3] if a.size()>3 else 0
+			var height := 3.25 if k=="panel" else (.89 if k=="low" else 1.3)
+			var body := kit.solid(x,y+height+(1.09 if k=="low" else 0.0),2.06 if k=="low" else (.38 if k=="panel" else 1.3),height)
+			body.position.z = offset
+			var v := art.model("divider" if k=="panel" else "ottoman" if k=="low" else "packing")
+			kit.add_child(v)
+			v.position = Vector3(x,y,offset)
+			if k=="panel": v.rotation.y = PI*.5
+			if k=="low":
+				for side in [-1,1]:
+					var leg := kit.solid(x,y+1.09,2.0,1.09)
+					leg.position.z = offset+side*1.64
+					leg.get_child(0).shape.size.z = .29
+			elif k=="crate": body.get_child(0).shape.size.z=1.3
 			if k=="cover": cover.append(x)
-			prop_list.append({"key":key,"k":k,"v":v,"body":body,"x":x,"y":y})
+			prop_list.append({"key":key,"k":k,"v":v,"body":body,"x":x,"y":y,"z":offset})
 			continue
 		if k=="noise":
 			kit.part(kit,Kit.GOLD,x,y+.053,0,3,.04,3.54)
 			for j in 6: kit.part(kit,Kit.WOOD,x-1.3+j*.5,y+.089,0,.2,.05,3.54)
 			continue
 		if k=="curtain":
-			art.drape(x,y,-7.56 if depth_at(x)>0 else -2.35)
+			var frame := art.model("pelmet")
+			kit.add_child(frame)
+			frame.position = Vector3(x,y,a[3])
+			var leaves: Array[Node3D] = []
+			for side in [-1,1]:
+				var leaf := art.model("velvet")
+				frame.add_child(leaf)
+				leaf.position.x=side*1.36
+				leaf.scale.x=-side
+				leaves.append(leaf)
+			shelters.append({"pos":frame.position,"leaves":leaves})
 			continue
 		if k=="hay" and suburb:
 			var bales := art.model("bales")
@@ -308,7 +320,7 @@ func build() -> void:
 			basket.position = Vector3(x,y,-1.95)
 			continue
 		if k=="parked" and suburb:
-			var wagon: Node3D = suburb.model("summit")
+			var wagon: Node3D = suburb.model("toon_summit")
 			kit.add_child(wagon)
 			wagon.position = Vector3(x,y,-2.62)
 			wagon.rotation.y = -1.32
@@ -318,7 +330,9 @@ func build() -> void:
 			var props := {"sofa":"couch","fridge":"cooler","poster":"cellar_print","boiler":"cellar_heater","basket":"cellar_hamper"}
 			var item := art.model(props[k])
 			kit.add_child(item)
-			item.position = Vector3(x,y+(1.25 if k=="poster" else 0.0),-7.66 if depth_at(x)>0 else -2.35)
+			var offset: float = a[3] if a.size()>3 else (-7.66 if depth_at(x)>0 else -2.35)
+			item.position = Vector3(x,y+(1.25 if k=="poster" else 0.0),offset)
+			if idx==1 and k in ["basket","sofa"]: shelters.append({"pos":item.position,"leaves":[]})
 			if k=="poster": item.rotation.z = .14
 			continue
 		kit.prop(k,x,y,-7.56 if depth_at(x)>0 else -1.9)
@@ -334,13 +348,13 @@ func build() -> void:
 	kit.bake()
 	art.rolls(64)
 
-func spring_lip(x: float, y: float) -> void:
+func spring_lip(x: float, y: float, z: float) -> void:
 	# A solid approach bevel lets a walking player mount the full-width pad.
 	var rise: float = c.spring_height
 	var run := .82
 	var length := Vector2(run,rise).length()
 	var angle := atan2(rise,run)
-	var at := Vector3(x-1.984-run*.5,y-rise*.5,0)
+	var at := Vector3(x-1.984-run*.5,y-rise*.5,z)
 	var lip := art.model("landing")
 	kit.add_child(lip)
 	lip.scale = Vector3(length/3,.48,.96)
@@ -421,7 +435,7 @@ func pickups() -> void:
 		if trails.has(i): pos = trails[i]
 		else:
 			for item in d.items:
-				if absf(x-item[1])<.94 and item[0] in ["crate","panel","cover","proof","recipe","health","file"]:
+				if absf(x-item[1])<.94 and (item.size()<4 or absf(item[3]-pos.z)<1.9) and item[0] in ["crate","panel","cover","proof","recipe","health","file"]:
 					if item[0]=="panel": pos.x = item[1]-1.12
 					elif item[0] in ["crate","cover"]: pos.y += 1.44
 					elif item.size()<3 or item[2]<1.7: pos.y += 1.12
@@ -436,19 +450,13 @@ func pickups() -> void:
 			for n in range(first+1,i+count): collect("foil"+str(n),false)
 			collect("foil"+str(first))
 	art.tokens.visible_instance_count = used
-	hidden = false
-	for a in d.items:
-		if idx==1 and a[0] in ["basket","curtain","sofa"] and absf(p.position.z+depth_at(a[1]))<1.65 and absf(p.position.x-a[1])<1.38 and Input.is_action_pressed("crouch"):
-			hidden = true
-			failed = true
-	p.model.scale.z = .45 if hidden else 1.0
 	for a in prop_list.duplicate():
 		var dx := absf(p.position.x-a.x)
 		if a.has("body"):
 			if a.k=="panel":
 				var past: bool = (a.x-p.position.x)*(a.x-cam.position.x)<0.0
 				a.v.material_override = art.ghost if past and dx<11 else art.satin
-			if a.k=="crate" and absf(p.position.z)<1.4 and dx<1.1 and (p.is_ground_pounding() or p.weapon_covers(a.v.position+Vector3.UP*.7)):
+			if a.k=="crate" and absf(p.position.z-a.z)<1.4 and dx<1.1 and (p.is_ground_pounding() or p.weapon_covers(a.v.position+Vector3.UP*.7)):
 				a.body.queue_free()
 				a.v.queue_free()
 				prop_list.erase(a)
@@ -469,22 +477,91 @@ func pickups() -> void:
 			a.v.queue_free()
 			prop_list.erase(a)
 
-func context_action() -> bool:
-	if exploration.interact(): return true
+func nearby_shelter() -> Dictionary:
+	if not p.is_on_floor() or p._rolling: return {}
+	for spot in shelters:
+		if p.position.distance_to(spot.pos)<c.hide_radius: return spot
+	return {}
+
+func leave_cover() -> void:
+	hidden = false
+	move_to_leave = false
+	p.model.show()
+	p.cover_grace = c.conceal_s
+
+func update_interactions(dt: float) -> void:
+	var nearby := nearby_shelter()
+	for spot in shelters:
+		var open: bool = not hidden and nearby==spot
+		for leaf in spot.leaves:
+			var width := move_toward(absf(leaf.scale.x),.43 if open else 1.0,dt/c.conceal_s)
+			leaf.scale.x = -signf(leaf.position.x)*width
+	if hidden:
+		exploration.hint = tr("Action or move · Leave cover")
+		return
+	if not exploration.hint.is_empty(): return
+	var hint := ""
+	if not nearby.is_empty():
+		hint = tr("Action · Hide from the agent")
 	for a in prop_list:
-		if a.k=="panel" and absf(p.position.z)<=c.range_m and absf(p.position.x-a.x)<=c.range_m:
+		if not hint.is_empty() or not a.has("body"): continue
+		var distance := Vector2(p.position.x-a.x,p.position.z-a.z).length()
+		if absf(p.position.y-a.y)>1.4: continue
+		if a.k=="panel" and distance<c.range_m: hint=tr("Action · Fold the screen away")
+		if a.k=="low" and distance<c.range_m+1.2:
+			hint=tr("Hold Roll to pass under the bench. Release to jump.")
+	if hint.is_empty():
+		for a in shelves:
+			if a.kind=="ramp" or a.left>0: continue
+			if absf(p.position.x-a.x)>4.4 or absf(p.position.z-a.z)>3.4: continue
+			if a.kind=="spring" and absf(p.position.y-a.y)<1.1:
+				hint=tr("Action · Launch") if on_pad(a) else tr("Step onto the arrow pad")
+			elif a.kind=="shelf" and absf(p.position.y-a.y)<2.6:
+				hint=tr("Action · Level the shelf, then jump")
+	if not hint.is_empty() and not Game.touch_mode and Input.get_connected_joypads().is_empty():
+		if hint==tr("Hold Roll to pass under the bench. Release to jump."): hint+="  [Ctrl / C]"
+		elif hint!=tr("Step onto the arrow pad"): hint+="  [F / J]"
+	exploration.hint = hint
+
+func on_pad(a: Dictionary) -> bool:
+	return absf(p.position.z-a.z)<1.43 and absf(p.position.x-a.x)<2.22 and absf(p.position.y-a.y)<.79
+
+func context_action() -> bool:
+	if hidden:
+		leave_cover()
+		return true
+	if exploration.interact(): return true
+	var spot := nearby_shelter()
+	if not spot.is_empty():
+		hidden=true
+		failed=true
+		move_to_leave = false
+		p.velocity=Vector3.ZERO
+		p.model.hide()
+		art.foot_shadow.hide()
+		Sfx.play(Sfx.CLICK)
+		return true
+	for a in prop_list:
+		if a.k=="panel" and absf(p.position.y-a.y)<1.4 and Vector2(p.position.x-a.x,p.position.z-a.z).length()<c.range_m:
 			a.body.collision_layer = 0
-			var tween := create_tween().set_parallel()
-			tween.tween_property(a.v,"scale:y",.05,.26)
-			tween.tween_property(a.v,"rotation:z",0.0,.28)
-			tween.tween_property(a.v,"position:y",a.y+.052,.28)
-			tween.tween_property(a.v,"position:z",-3.42,.28)
+			var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tween.tween_property(a.v,"scale:x",.08,c.open_s)
+			tween.tween_property(a.v,"position:z",a.z-1.74,c.open_s)
+			tween.chain().tween_callback(a.v.queue_free)
 			prop_list.erase(a)
 			Sfx.play(Sfx.COIN)
 			return true
 	for a in shelves:
 		var dx := maxf(0,absf(a.x-p.position.x)-(4 if a.kind=="ramp" else 2))
-		var dz := maxf(0,absf(p.position.z)-1.2)
+		var dz := maxf(0,absf(p.position.z-a.z)-1.2)
+		if a.kind=="spring":
+			if not on_pad(a): continue
+			p.bounce(c.spring_velocity)
+			var pulse := create_tween()
+			pulse.tween_property(a.v,"scale:y",.54,.065)
+			pulse.tween_property(a.v,"scale:y",1.0,.22).set_trans(Tween.TRANS_BACK)
+			Sfx.play(Sfx.SQUASH,-6)
+			return true
 		if a.y<p.position.y-1.0 or Vector3(dx,a.y-p.position.y-.75,dz).length()>c.range_m: continue
 		if not lit.is_empty() and lit!=a: release_shelf()
 		lit = a
@@ -492,8 +569,6 @@ func context_action() -> bool:
 		a.back = 0.0
 		a.v.rotation.z = 0
 		a.body.rotation.z = 0
-		if a.kind=="spring" and dz<.25 and absf(p.position.x-a.x)<2.33 and absf(p.position.y-a.y)<.8:
-			p.bounce(c.spring_velocity)
 		Sfx.play(Sfx.SQUASH,-6)
 		return true
 	return false
@@ -666,6 +741,7 @@ func retry(death: bool) -> void:
 		Game.go_to_menu()
 		return
 	if idx==4 and cp>0: begin_phase()
+	if hidden: leave_cover()
 	if attic: attic.reset()
 	if idx==2:
 		if not lit.is_empty(): release_shelf()
@@ -708,10 +784,14 @@ func finish() -> void:
 	permanent.merge(collected)
 	save.set_value(d.id,"items",permanent)
 	save.set_value("profile","foil",save.get_value("profile","foil",0)+foil)
-	save.set_value("profile","next",maxi(idx+1,save.get_value("profile","next",0)))
+	var progress := "lab_next" if idx>=5 else "next"
+	var next := (idx%5)+1
+	save.set_value("profile",progress,maxi(next,save.get_value("profile",progress,0)))
+	Home.chapter = 1 if idx>=4 else 0
+	save.set_value("profile","chapter",Home.chapter)
 	if save.has_section_key(d.id,"run"): save.erase_section_key(d.id,"run")
 	Home.flush()
-	Home.selected = mini(4,idx+1)
+	Home.selected = 0 if idx==4 else mini(4,next)
 	Game.completed = true
 	p.set_physics_process(false)
 	hud._complete()
@@ -793,6 +873,7 @@ func _physics_process(dt: float) -> void:
 		return
 	exploration.tick()
 	if exploration.inside or exploration.switching: return
+	update_interactions(dt)
 	if neighborhood and neighborhood.tick(p.position,elapsed) and p._invincible<=0:
 		retry(true)
 		return

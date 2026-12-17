@@ -1,0 +1,669 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://home/data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+settings = {
+ "reflector_window_s": 0.3,
+ "reflector_cooldown_s": 0.8,
+ "lens_duration_s": 6,
+ "lens_refill_s": 4,
+ "slide": 0.4,
+ "wall_speed": 15.3,
+ "laser_s": 2.5,
+ "aim_s": 0.8,
+ "clone_s": 1,
+ "belt_stop_s": 4,
+ "globe_s": 3.2,
+ "fan_s": 3,
+ "fan_speed": 2.8,
+ "tube_s": 2.7,
+ "squash_s": 0.4,
+ "phase_hits": 3,
+ "windups": [
+  0.7,
+  0.8,
+  0.6
+ ],
+ "recover_s": 3.5,
+ "beat_s": 1.55,
+ "wave_speed": 7.8,
+ "warning": "Jump the waves. Stomp the exposed core.",
+ "phase_hints": [
+  "Jump the waves. Stomp the exposed core.",
+  "Reflect the eye laser.",
+  "Slam onto the trapped tail."
+ ]
+}
+levels = Array[Dictionary]([
+ {
+  "id": "w02_l1",
+  "title": "The Globe Factory",
+  "part": "Nozzle",
+  "tips": [
+   "Ride the belt. Dodge the globes.",
+   "Jump on a tube to split it.",
+   "Action · Level the belt to build steps",
+   "Take the part to the freight lift."
+  ],
+  "evidence": 3,
+  "foil": 36,
+  "steps": [
+   [
+    0,
+    0
+   ],
+   [
+    74,
+    4
+   ]
+  ],
+  "orbit": {
+   "runs": [
+    [
+     0,
+     55,
+     5.9,
+     82
+    ],
+    [
+     78,
+     121,
+     5.9,
+     83
+    ]
+   ],
+   "decks": []
+  },
+  "ledges": [],
+  "cp": [
+   28,
+   57,
+   88
+  ],
+  "exit": 114,
+  "belts": [
+   [
+    13,
+    -1.7,
+    12,
+    2
+   ],
+   [
+    36,
+    2.4,
+    12,
+    -3.3
+   ],
+   [
+    46,
+    -2.3,
+    12,
+    4
+   ],
+   [
+    67,
+    0,
+    12,
+    -4.2
+   ],
+   [
+    98,
+    1.3,
+    12,
+    2.6
+   ]
+  ],
+  "level": 67,
+  "tubes": [
+   [
+    31,
+    -2.8
+   ],
+   [
+    50,
+    1.4
+   ],
+   [
+    104,
+    -2.4
+   ]
+  ],
+  "decks": [
+   [
+    22,
+    -3.8,
+    1.45
+   ],
+   [
+    26,
+    -4.1,
+    3
+   ],
+   [
+    37,
+    -3.6,
+    1.6
+   ],
+   [
+    41,
+    -3.6,
+    3.3
+   ],
+   [
+    106,
+    3.3,
+    1.5
+   ]
+  ],
+  "loot": [
+   [
+    "proof",
+    6,
+    0,
+    0
+   ],
+   [
+    "proof",
+    41,
+    -3.6,
+    3.3
+   ],
+   [
+    "proof",
+    106,
+    3.3,
+    1.5
+   ],
+   [
+    "gold",
+    26,
+    -4.1,
+    3
+   ]
+  ],
+  "part_x": 92
+ },
+ {
+  "id": "w02_l2",
+  "title": "The Vents",
+  "part": "Fuel tank",
+  "tips": [
+   "Touch the striped wall in the air, then jump.",
+   "Jump between the two walls.",
+   "Time your jump between gusts.",
+   "Head for the storage nook."
+  ],
+  "evidence": 3,
+  "foil": 34,
+  "steps": [
+   [
+    0,
+    0
+   ],
+   [
+    22,
+    7
+   ],
+   [
+    70,
+    14
+   ]
+  ],
+  "orbit": {
+   "runs": [
+    [
+     26,
+     53,
+     5.8,
+     79
+    ],
+    [
+     82,
+     114,
+     5.8,
+     82
+    ]
+   ],
+   "decks": []
+  },
+  "ledges": [],
+  "cp": [
+   28,
+   53,
+   84
+  ],
+  "exit": 107,
+  "shafts": [
+   22,
+   70
+  ],
+  "fans": [
+   [
+    38,
+    1
+   ],
+   [
+    66,
+    -1
+   ]
+  ],
+  "decks": [
+   [
+    33,
+    -3,
+    1.55
+   ],
+   [
+    38,
+    -3,
+    3.2
+   ],
+   [
+    91,
+    3.5,
+    1.5
+   ]
+  ],
+  "loot": [
+   [
+    "proof",
+    11,
+    0,
+    0
+   ],
+   [
+    "proof",
+    38,
+    -3,
+    3.2
+   ],
+   [
+    "proof",
+    74,
+    0,
+    1.6
+   ],
+   [
+    "gold",
+    91,
+    3.5,
+    1.5
+   ]
+  ],
+  "part_x": 89
+ },
+ {
+  "id": "w02_l3",
+  "title": "Cloning Wing",
+  "part": "Flight computer",
+  "tips": [
+   "Action · Reveal the lizard",
+   "Use the Lens to see the platforms.",
+   "Your clone follows one second behind.",
+   "Search the archive for the computer."
+  ],
+  "evidence": 3,
+  "foil": 35,
+  "steps": [
+   [
+    0,
+    0
+   ]
+  ],
+  "orbit": {
+   "runs": [
+    [
+     0,
+     33,
+     5.8,
+     81
+    ],
+    [
+     52,
+     116,
+     5.9,
+     86
+    ]
+   ],
+   "decks": []
+  },
+  "ledges": [],
+  "cp": [
+   26,
+   53,
+   85
+  ],
+  "exit": 110,
+  "scientists": [
+   [
+    11,
+    -3,
+    0
+   ],
+   [
+    13,
+    0,
+    1
+   ],
+   [
+    11,
+    3,
+    0
+   ],
+   [
+    30,
+    0,
+    1
+   ],
+   [
+    93,
+    -4,
+    0
+   ]
+  ],
+  "vats": [
+   [
+    36,
+    49
+   ],
+   [
+    64,
+    78
+   ]
+  ],
+  "bridges": [
+   [
+    37,
+    0
+   ],
+   [
+    41,
+    0
+   ],
+   [
+    45,
+    0
+   ],
+   [
+    49,
+    0
+   ],
+   [
+    65,
+    -1
+   ],
+   [
+    69,
+    -3
+   ],
+   [
+    73,
+    -1
+   ],
+   [
+    77,
+    1
+   ]
+  ],
+  "clone": 56,
+  "decks": [
+   [
+    17,
+    3.4,
+    1.4
+   ],
+   [
+    60,
+    3.1,
+    1.4
+   ],
+   [
+    97,
+    -3.3,
+    1.6
+   ]
+  ],
+  "loot": [
+   [
+    "proof",
+    9,
+    0,
+    0
+   ],
+   [
+    "proof",
+    41,
+    0,
+    1.1
+   ],
+   [
+    "proof",
+    97,
+    -3.3,
+    1.6
+   ],
+   [
+    "clue",
+    60,
+    3.1,
+    1.4
+   ],
+   [
+    "recipe",
+    90,
+    -4.5,
+    0
+   ],
+   [
+    "gold",
+    17,
+    3.4,
+    1.4
+   ]
+  ],
+  "part_x": 89
+ },
+ {
+  "id": "w02_l4",
+  "title": "Laser Room",
+  "part": "Nose cone",
+  "tips": [
+   "Reflect just as the red line fills.",
+   "Return the beam to open the door.",
+   "Wait for the flash before reflecting.",
+   "One last relay."
+  ],
+  "evidence": 3,
+  "foil": 33,
+  "steps": [
+   [
+    0,
+    0
+   ]
+  ],
+  "orbit": {
+   "runs": [
+    [
+     0,
+     31,
+     5.8,
+     78
+    ],
+    [
+     46,
+     76,
+     5.8,
+     81
+    ],
+    [
+     79,
+     110,
+     5.8,
+     85
+    ]
+   ],
+   "decks": []
+  },
+  "ledges": [],
+  "cp": [
+   26,
+   50,
+   78
+  ],
+  "exit": 104,
+  "gates": [
+   18,
+   42,
+   66,
+   92
+  ],
+  "decks": [
+   [
+    12,
+    -3.6,
+    1.55
+   ],
+   [
+    32,
+    0,
+    1.35
+   ],
+   [
+    55,
+    3.4,
+    1.4
+   ],
+   [
+    60,
+    3.4,
+    3.1
+   ],
+   [
+    83,
+    -3.4,
+    1.55
+   ],
+   [
+    87,
+    -3.4,
+    3.1
+   ]
+  ],
+  "loot": [
+   [
+    "proof",
+    21,
+    0,
+    0
+   ],
+   [
+    "proof",
+    60,
+    3.4,
+    3.1
+   ],
+   [
+    "proof",
+    83,
+    -3.4,
+    1.55
+   ],
+   [
+    "cat",
+    87,
+    -3.4,
+    3.1
+   ],
+   [
+    "gold",
+    12,
+    -3.6,
+    1.55
+   ]
+  ],
+  "part_x": 82
+ },
+ {
+  "id": "w02_l5",
+  "title": "Central Lab",
+  "part": "Society badge",
+  "tips": [
+   "Ride the conveyor into the vents.",
+   "Climb the shaft.",
+   "Reflect the beam at the airlock.",
+   "Jump the waves. Stomp the exposed core."
+  ],
+  "evidence": 0,
+  "foil": 23,
+  "steps": [
+   [
+    0,
+    0
+   ],
+   [
+    26,
+    7
+   ]
+  ],
+  "orbit": {
+   "runs": [
+    [
+     0,
+     14,
+     5,
+     72
+    ],
+    [
+     35,
+     49,
+     5,
+     70
+    ],
+    [
+     50,
+     84,
+     6,
+     79
+    ]
+   ],
+   "decks": []
+  },
+  "ledges": [],
+  "cp": [
+   14,
+   34,
+   52
+  ],
+  "exit": 75,
+  "belts": [
+   [
+    7,
+    0,
+    8,
+    2.8
+   ]
+  ],
+  "shafts": [
+   26
+  ],
+  "gates": [
+   45
+  ],
+  "boss_x": 64,
+  "decks": [
+   [
+    40,
+    -2.6,
+    1.65
+   ]
+  ],
+  "loot": [
+   [
+    "gold",
+    40,
+    -2.6,
+    1.65
+   ]
+  ]
+ }
+])

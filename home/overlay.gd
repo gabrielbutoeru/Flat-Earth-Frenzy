@@ -61,6 +61,16 @@ func _render() -> void:
 	elif g.idx==4 and g.cp>0:
 		status = "Bowles   %d / 3"%mini(3,g.phase+1)
 		fill = g.vulnerability/float(g.c.rest_s)
+	elif g.idx>=7:
+		if g.idx==7:
+			status = tr("Lens" if Game.touch_mode else "Lens · Q")
+			fill = g.clarity
+		else:
+			status = tr("Reflect" if Game.touch_mode else "Reflect · L")
+			fill = 1.-g.cooldown/g.cfg.reflector_cooldown_s
+			if g.window>0: status = "◈"
+			if g.idx==9 and g.cp==3:
+				_text("Dr. Scales   %d/3    ♥ %d"%[g.phase+1,g.hp],Vector2(span.x*.5,69),22,GOLD,bold,true)
 	elif g.p.reversed>0:
 		status = tr("Reversed  %d s")%ceili(g.p.reversed)
 		fill = g.p.reversed/g.c.router_s

@@ -3,11 +3,14 @@ extends Node3D
 # Same UV grid as the first kit. Keep one shared albedo in memory.
 const PRINT = preload("res://assets/foundry/Foundry.png")
 const FOUNDRY := ["engine_room0","engine_room1","catwalk","packing","garage","fir","oak","maple","bank","path","bales"]
-const ATELIER := ["vent","service_duct","bulkhead","minted","entry_wall","entry_leaf","entry_light","pool","folk","bass","drums","keys","dizzy","flashcam","rug0","carton0","rug1","carton1","rug2","carton2","rug3","carton3","rug4","carton4","rug5","carton5","rug6","carton6","rug7","carton7","rug8","carton8","rug9","carton9","porch","shutter","lockers","kilim","keepsakes","billiard","novel","cloche","avenue","crossroads","summit","airboard","levelboard","landing","repeater","sweeper","spool","couch","floor","cooler"]
+const ATELIER := ["trestle","library","closet","hanging","luggage","record_console","parlor_plant","cabinet","boostsign","wainscot","velvet","pelmet","divider","ottoman","arcade0","arcade1","arcade2","arcade3","vent","service_duct","bulkhead","minted","entry_wall","entry_leaf","entry_light","pool","folk","bass","drums","keys","dizzy","flashcam","rug0","carton0","rug1","carton1","rug2","carton2","rug3","carton3","rug4","carton4","rug5","carton5","rug6","carton6","rug7","carton7","rug8","carton8","rug9","carton9","porch","shutter","lockers","kilim","keepsakes","billiard","novel","cloche","avenue","crossroads","summit","airboard","levelboard","landing","repeater","sweeper","spool","couch","floor","cooler"]
 const SATIN_MAP = preload("res://assets/atelier/Atelier.png")
+var road: ShaderMaterial
+var enamel_car := ShaderMaterial.new()
 var satin := ShaderMaterial.new()
 var active_satin: ShaderMaterial
 var oak_floor: ShaderMaterial
+var wall_base: ShaderMaterial
 const FOREGROUND := 11
 const PANORAMA := 12
 var enamel := ShaderMaterial.new()
@@ -35,8 +38,14 @@ func _init() -> void:
 	interior.set_shader_parameter("atlas",PRINT)
 	material.shader = preload("res://home/glaze.gdshader")
 	material.set_shader_parameter("atlas",PRINT)
+	enamel_car.shader = preload("res://home/motor.gdshader")
+	enamel_car.set_shader_parameter("atlas",SATIN_MAP)
 	satin.shader = preload("res://home/atelier.gdshader")
 	satin.set_shader_parameter("atlas",SATIN_MAP)
+	road = satin.duplicate()
+	road.set_shader_parameter("asphalt",true)
+	wall_base = satin.duplicate()
+	wall_base.set_shader_parameter("apron",true)
 	oak_floor = satin.duplicate()
 	oak_floor.set_shader_parameter("flooring",true)
 	active_satin = satin.duplicate()
@@ -92,7 +101,7 @@ func cellar_finish(key: String) -> ShaderMaterial:
 func mesh_for(key: String) -> Mesh:
 	if not mesh_cache.has(key):
 		var path := "res://assets/cellar/" if key.begins_with("cellar_") else "res://assets/home_suburb/"
-		if key in ATELIER: path = "res://assets/atelier/"
+		if key in ATELIER or key.begins_with("toon_"): path = "res://assets/atelier/"
 		elif key in FOUNDRY: path = "res://assets/foundry/"
 		var model := load(path+key+".gltf") as PackedScene
 		var root := model.instantiate()
@@ -106,10 +115,10 @@ func mesh_for(key: String) -> Mesh:
 func model(key: String) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh_for(key)
-	instance.material_override = satin if key in ATELIER else cellar_finish(key) if key.begins_with("cellar_") else material
+	instance.material_override = enamel_car if key.begins_with("toon_") else satin if key in ATELIER else cellar_finish(key) if key.begins_with("cellar_") else material
 	models.append(instance)
 	instance.lod_bias = .54 if mobile else 1.0
-	if key in ["summit","wagon","pursuit","coupe","mint","violet","taxi","packing","bales"]:
+	if key.trim_prefix("toon_") in ["flash","truck","summit","wagon","pursuit","coupe","mint","violet","taxi","packing","bales"]:
 		var shade := MeshInstance3D.new()
 		shade.name = "Contact"
 		shade.mesh = contact
@@ -176,8 +185,10 @@ func bake(host: Node3D) -> void:
 			elif chunk>500: node.layers = 1 << (8 if chunk<1500 else 9)
 			if key.begins_with("cellar_"):
 				node.material_override = cellar_finish(key)
+			elif key.begins_with("toon_"):
+				node.material_override = enamel_car
 			elif key in ATELIER:
-				node.material_override = oak_floor if key=="floor" else satin
+				node.material_override = wall_base if key=="wainscot" else oak_floor if key=="floor" else road if key in ["avenue","crossroads"] else satin
 			elif key=="contact":
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
@@ -292,11 +303,17 @@ func neighborhood(host: Node3D, layout: Dictionary) -> void:
 			for i in layout.districts.size():
 				if j>=layout.districts[i].start: zone = i
 			var district: Dictionary = layout.districts[zone]
+			# Continuous verge under intersections, with a second layer beyond the sidewalk.
+			for side in [-1,1]:
+				put("lawn",side*27,-.23,z,Vector3(8.8,1,block_size/5.99))
+				if zone>0:
+					put("hills",side*(43+2*(j%3)),-2.8,z,Vector3(1.86,1.43+.22*(j%3),2.1))
+					if j%2==0: put("oak",side*24,0,z-2.8,Vector3.ONE*1.35)
 			if j in layout.junctions:
 				put("crossroads",0,0,z)
 				for k in [-1,1]:
 					street.add_signal(Vector3(k*6.86,0,z+7.13),j)
-					put("shop"+str(j%4) if zone==0 else "fir",k*30,0,z,Vector3.ONE,-90*k)
+					put("arcade"+str(j%4) if zone==0 else "fir",k*30,0,z,Vector3.ONE,-90*k)
 				continue
 			put("avenue",0,0,z,Vector3(1,1,block_size/16))
 			for k in [-1,1]:
@@ -311,12 +328,12 @@ func neighborhood(host: Node3D, layout: Dictionary) -> void:
 					put(key,k*district.offset,0,z,Vector3.ONE,angle)
 					put("contact",k*district.offset,-.018,z,Vector3(6,1,7))
 				if zone==0:
-					put("shop"+str(posmod(j*k+2,4)),k*24,0,z,Vector3(1,1.52,1),angle)
+					put("arcade"+str(posmod(j*k+2,4)),k*25,0,z,Vector3(1,1.52,1),angle)
 					put("lamp_post",k*7.33,.16,z+4,Vector3.ONE,angle)
 					put("border",k*8.46,0,z-3.1,Vector3.ONE,angle)
 				elif zone==3:
 					put("lamp_post",k*7.25,.16,z+4,Vector3.ONE,angle)
-					put("pursuit" if j%2 else "taxi",k*9.83,.04,z-2,Vector3.ONE,180)
+					put("toon_pursuit" if j%2 else "toon_taxi",k*9.83,.04,z-2,Vector3.ONE,180)
 				else:
 					put(tree,k*10.4,0,z+5.73,Vector3.ONE*(.71+.1*(j%3)),angle)
 					put("contact",k*10.4,-.01,z+5.73,Vector3(2.42,1,1.85))
@@ -344,6 +361,26 @@ func scroll(z: float) -> void:
 
 
 func furnish(course: Dictionary, kit, get_floor: Callable) -> void:
+	for row in course.get("furnishings",[]):
+		var key: String = row[0]
+		var y: float = get_floor.call(row[1])
+		var factor: float = row[3]
+		var pos := Vector3(row[1],y,row[2])
+		var item := model(key)
+		add_child(item)
+		item.position = pos
+		item.scale = Vector3.ONE*factor
+		item.rotation_degrees.y = row[4]
+		var size := Vector3(1.48,1.15,.88)
+		if key=="record_console": size = Vector3(2.98,1.58,1.16)
+		if key=="parlor_plant": size = Vector3(.94,.74,.94)
+		size *= factor
+		var body: StaticBody3D = kit.solid(pos.x,y+size.y,size.x,size.y)
+		body.rotation.y = item.rotation.y
+		body.position.z = pos.z
+		body.get_child(0).shape.size.z = size.z
+		register_occluder(item)
+		put("contact",pos.x,y+.069,pos.z,Vector3(size.x*1.52,1,size.z*1.62),row[4])
 	for row in course.get("decor",[]):
 		var key: String = row[0]
 		var y: float = get_floor.call(row[1])
@@ -369,36 +406,65 @@ func rooms(course: Dictionary, get_floor: Callable) -> void:
 		var rear := -7.0 if n==0 and course.has("start_room") else -12.65
 		put(mesh,x,y+.047,rear)
 		put(mesh,x,y+.047,12.65,Vector3.ONE,180)
+		if course.has("flag_z"):
+			put("wainscot",x,y,rear+2.86)
+			put("wainscot",x,y,9.79,Vector3.ONE,180)
 	for i in course.steps.size():
 		var a: Array = course.steps[i]
 		var l := -21.0 if i==0 else float(a[0])
 		var r := float(course.steps[i+1][0]) if i+1<course.steps.size() else float(course.exit)+6
 		# One continuous plank surface per elevation. Grain uses world-space UVs.
-		put("floor",(l+r)*.5,a[1],0,Vector3((r-l)/4,1,1))
+		put("floor",(l+r)*.5,a[1],0,Vector3((r-l)/4,1,1.32 if course.has("flag_z") else 1.0))
+		if i>0 and course.has("flag_z"):
+			var rise: float = a[1]-course.steps[i-1][1]
+			if rise>=3.9:
+				put("cabinet",l,a[1]-.224,0,Vector3(1,rise-.224,1),-90)
+				if a.size()>2 and a[2]=="spring":
+					var z: float = course.pad_z[str(int(l))]
+					put("boostsign",l-.23,a[1]-rise*.58,z,Vector3.ONE,-90)
 	bake(self)
 
 func branch(area: Dictionary, kit, get_floor: Callable) -> void:
 	for a in area.decks:
 		var h := float(get_floor.call(a[0]))
-		var body: StaticBody3D = kit.solid(a[0],h+a[2],a[3],.22,true)
+		var kind: String = a[4] if a.size()>4 else "hanging"
+		var top: float = h+a[2]
+		var width: float = a[3]
+		var thickness := .28
+		if kind=="trestle": thickness=.42*a[2]/1.6
+		elif kind!="hanging": thickness=a[2]
+		var body: StaticBody3D = kit.solid(a[0],top,width,thickness,true)
 		body.position.z = a[1]
-		(body.get_child(0).shape as BoxShape3D).size.z = 2.4
-		add_deck(a[0],h+a[2],a[1],a[3],h)
-		put("contact",a[0],h+.073,a[1],Vector3(a[3]*.78,1,2.4))
+		body.get_child(0).shape.size.z = 2.4
+		if kind=="trestle":
+			for sx in [-1,1]:
+				for sz in [-1,1]:
+					var leg := CollisionShape3D.new()
+					var shape := BoxShape3D.new()
+					shape.size = Vector3(.31*width/3,a[2]-thickness,.31)
+					leg.shape = shape
+					leg.position = Vector3(sx*.399*width,-a[2]*.5,sz*.931)
+					body.add_child(leg)
+		add_deck(a[0],top,a[1],width,h,kind)
+		if kind!="hanging":
+			put("contact",a[0],h+.073,a[1],Vector3(width*1.31,1,3.3))
 	bake(self)
 
-
-func add_deck(x: float, y: float, z: float, width: float, base: float) -> void:
-	var v := model("landing")
+func add_deck(x: float, y: float, z: float, width: float, base: float, kind := "hanging") -> void:
+	var v := model(kind)
 	v.position = Vector3(x,y,z)
-	v.scale.x = width/3
+	var sy := 1.0
+	if kind!="hanging":
+		var height: float = {"trestle":1.6,"library":3.45,"closet":4.65}[kind]
+		sy = (y-base)/height
+		if z>0: v.rotation.y = PI
+	v.scale = Vector3(width/3,sy,1)
 	add_child(v)
-	var support := model("post")
-	support.position = Vector3(x,y-.22,z-.72)
-	support.scale = Vector3(2.12,maxf(.16,y-base-.18),2.12)
-	add_child(support)
-	var size := Vector3(width,.32,2.4)
-	decks.append({"view":v,"support":support,"bounds":AABB(v.position-size*Vector3(.5,1,.5),size).grow(.12)})
+	register_occluder(v)
+
+func register_occluder(v: MeshInstance3D) -> void:
+	var bounds: AABB = v.transform*v.mesh.get_aabb()
+	decks.append({"view":v,"bounds":bounds.grow(.08),"top":bounds.end.y})
 
 func clear_sightline(player: Vector3, eye: Vector3) -> void:
 	# An orbit can cross the canopy on either side. Cut only the individual
@@ -419,10 +485,9 @@ func clear_sightline(player: Vector3, eye: Vector3) -> void:
 	for entry in decks:
 		var v: MeshInstance3D = entry.view
 		var occluded := false
-		if player.y+.2<v.position.y and absf(player.x-v.position.x)<18:
+		if player.y+.16<entry.top and absf(player.x-v.position.x)<18:
 			var bounds: AABB = entry.bounds.grow(.46 if v.material_override==ghost else .27)
 			occluded = bounds.intersects_segment(player+Vector3.UP*.43,eye)!=null or bounds.intersects_segment(player+Vector3.UP*1.12,eye)!=null
-		entry.support.visible = not occluded
 		v.material_override = ghost if occluded else satin
 		v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if mobile or occluded else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -504,28 +569,3 @@ func field_of_view(distance: float, angle: float) -> MeshInstance3D:
 	cone.material_override = glow
 	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return cone
-
-func drape(x: float, y: float, z: float) -> void:
-	if not mesh_cache.has("pleats"):
-		var cloth := SurfaceTool.new()
-		cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for j in 64:
-			for band in [[0,.09,"663155"],[.09,.13,"ffb150"],[.13,3.54,"bc3552"],[3.54,3.6,"ffb150"],[3.6,3.86,"833354"]]:
-				for corner in [0,1,2,2,1,3]:
-					var u: float = (j+corner%2)/64.0
-					var h: float = band[0] if corner<2 else band[1]
-					var pleat := sin(u*TAU*8)
-					cloth.set_color(Color(band[2]).lightened(.068*pleat))
-					cloth.set_normal(Vector3(-cos(u*TAU*8)*1.3,0,1).normalized())
-					cloth.add_vertex(Vector3((u-.5)*(3.1-h*.08),h+.041*pleat+.052,pleat*.114))
-		cloth.index()
-		var plush := StandardMaterial3D.new()
-		plush.vertex_color_use_as_albedo = true
-		plush.roughness = .89
-		plush.cull_mode = BaseMaterial3D.CULL_DISABLED
-		cloth.set_material(plush)
-		mesh_cache["pleats"] = cloth.commit()
-	var folds := MeshInstance3D.new()
-	folds.mesh = mesh_cache["pleats"]
-	folds.position = Vector3(x,y,z)
-	add_child(folds)

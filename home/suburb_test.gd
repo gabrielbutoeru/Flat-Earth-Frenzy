@@ -200,7 +200,7 @@ func test() -> void:
 	check(drive.hits==1,"one hit per vehicle")
 	drive.start(0)
 	# Full minute at 60 Hz with ordinary lane changes. No invulnerability or jumps.
-	var turns := {282:-1,786:0,912:-1,1128:1,1422:-1,1632:0,1734:1,1958:0,2412:-1,2482:1,2592:0,2682:-1,3031:1,3308:-1,3382:1}
+	var turns := {180:-1,336:0,450:-1,544:0,560:1,647:0,664:-1,761:0,847:-1,982:0,1086:-1,1169:0,1500:1,1632:0,1854:1,2042:0,2194:1,2400:0,2451:1,2554:0,2570:-1,2840:0,3066:-1,3216:0,3289:1,3454:0,3470:-1}
 	stage.cp = 0
 	drive.start(0)
 	for frame in range(3602):
@@ -210,6 +210,7 @@ func test() -> void:
 		drive.tick(1.0/60)
 		if drive.hits!=old_hits: print("sample route hit ",drive.clock)
 	check(stage.cp==2 and drive.hits==0,"continuous drive")
+	check(stage.collected.has("proofRoad12") and stage.collected.has("proofRoad42"),"both road clues")
 	if stage.cp<2:
 		drive.clock=60
 		drive.tick(.001)
@@ -225,4 +226,3 @@ func test() -> void:
 		await physics_frame
 	print("sample failures ",failures)
 	quit(failures)
-

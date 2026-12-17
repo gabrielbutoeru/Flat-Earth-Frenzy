@@ -1,19 +1,19 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
-uniform vec2 bend = vec2(0.);
+uniform bool asphalt = false;
 uniform bool flooring = false;
+uniform bool apron = false;
 uniform bool light_on = false;
 varying vec3 world;
 varying float up;
 void vertex() {
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	up = (MODEL_NORMAL_MATRIX*NORMAL).y;
-	float ahead = clamp(bend.x-world.z-5.,0.,56.);
-	VERTEX.x += bend.y*ahead*ahead*MODEL_MATRIX[0].x;
-	VERTEX.z += bend.y*ahead*ahead*MODEL_MATRIX[2].x;
 }
 void fragment() {
+	// Match the near-side cutaway of the room above this plinth.
+	if (apron && -VERTEX.z < max(0.,CAMERA_POSITION_WORLD.z * sign(world.z) - 7.6)*2.6) discard;
 	vec2 cell = floor(UV*4.);
 	float id = cell.x+4.*cell.y;
 	vec3 color = texture(atlas,UV).rgb*COLOR.rgb;
@@ -26,10 +26,17 @@ void fragment() {
 		color *= 1.1 + .26*max(bevel.x,bevel.y)-.68*max(joint.x,joint.y);
 		color += vec3(.016,.047,.046)*(1.-d.y*1.65);
 	}
-	if (id==1. && up>.98 && bend.x<0.) {
+	if (id==1. && up>.98 && asphalt) {
 		vec2 repeat_uv = fract(world.xz*.37);
 		color = mix(color,textureGrad(atlas,(vec2(1.07,.07)+.86*repeat_uv)*.25,dFdx(world.xz)*.07955,dFdy(world.xz)*.07955).rgb,.7);
-		color *= .7+.16*smoothstep(.35,1.21,abs(abs(world.x)-3.));
+		float track = abs(abs(world.x)-3.);
+		float wear = smoothstep(.09,.47,abs(track-.82));
+		color *= .77+.12*wear+.035*cos(world.z*.79+world.x);
+		color *= .75+.25*smoothstep(.07,.87,abs(abs(world.x)-5.71));
+	}
+	if (id==13.) {
+		float diagonal = abs(fract(dot(world,vec3(.39,.21,.39)))-.5);
+		color *= vec3(.53,.73,.89)+.32*smoothstep(.38,.47,diagonal);
 	}
 	float satin = float(id==6. || id==11. || id==12.);
 	float fresnel = 1.-max(0.,dot(NORMAL,VIEW));

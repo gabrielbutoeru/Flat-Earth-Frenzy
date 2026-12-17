@@ -51,6 +51,7 @@ func _ready() -> void:
 	Game.hide_loading()
 	Game.play_music(Game.MUSIC_MENU)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	world = Home.chapter
 	episode = Home.selected
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for f in [face,heavy]:
@@ -84,16 +85,20 @@ func _process(dt: float) -> void:
 		if Home.accounts()<=1: queue_redraw()
 
 func exists(i: int) -> bool:
-	return world==0 and i>=0 and i<Home.WORLD.levels.size()
+	return world<=1 and i>=0 and i<Home.WORLD.levels.size()
+
+func route(i: int) -> Dictionary:
+	return Home.LAB.levels[i] if world==1 else Home.WORLD.levels[i]
 
 func cleared(i: int) -> bool:
-	return exists(i) and Home.save.get_value(Home.WORLD.levels[i].id,"done",false)
+	return exists(i) and Home.save.get_value(route(i).id,"done",false)
 
 func open_level(i: int) -> bool:
+	if world==1: return Home.lab_open(i)
 	return exists(i) and i<=Home.save.get_value("profile","next",0)
 
 func checkpoint() -> bool:
-	return open_level(episode) and Home.save.has_section_key(Home.WORLD.levels[episode].id,"run")
+	return not (world==1 and Home.bypassing()) and open_level(episode) and Home.save.has_section_key(route(episode).id,"run")
 
 func has_hub() -> bool:
 	return Home.save.get_value("w01_l5","done",false)
@@ -101,8 +106,8 @@ func has_hub() -> bool:
 func evidence(i: int) -> Dictionary:
 	var tally := {"proof":0,"file":false,"clue":false,"cat":false,"recipe":false}
 	if not exists(i): return tally
-	var items: Dictionary = Home.save.get_value(Home.WORLD.levels[i].id,"items",{}).duplicate()
-	var run: Dictionary = Home.save.get_value(Home.WORLD.levels[i].id,"run",{})
+	var items: Dictionary = Home.save.get_value(route(i).id,"items",{}).duplicate()
+	var run: Dictionary = Home.save.get_value(route(i).id,"run",{})
 	items.merge(run.get("got",{}))
 	for key: String in items:
 		if key.begins_with("proof"): tally.proof += 1
@@ -112,7 +117,7 @@ func evidence(i: int) -> Dictionary:
 
 func page(to: int, direction: int) -> void:
 	world = posmod(to,MAP.cases.size())
-	episode = Home.selected if world==0 else 0
+	episode = Home.selected if world==Home.chapter else 0
 	grid = false
 	if turn: turn.kill()
 	slide = direction*154.0
@@ -128,7 +133,7 @@ func launch(resume: bool) -> void:
 	if launching or grid or not open_level(episode) or not Home.can_attempt(): return
 	if resume and not checkpoint(): return
 	launching = true
-	Home.play(episode,resume)
+	Home.play(episode,resume,world)
 
 func tile(i: int) -> Rect2:
 	return Rect2(34+(i%5)*219,93+floori(i/5.0)*134,207,122)
@@ -182,6 +187,7 @@ func click(action: String) -> void:
 		"practice":
 			if launching or world!=0 or episode!=3: return
 			launching = true
+			Home.chapter = 0
 			Home.selected = 3
 			Home.resume_run = false
 			Home.practice_drive = true
@@ -330,7 +336,7 @@ func hero(delta: Vector2) -> void:
 	for i in 5:
 		if cleared(i): count += 1
 		draw_circle(Vector2(-52+i*26,139),6,RED if cleared(i) else Color("c8b89e"),true,-1,true)
-	if world>0:
+	if world>0 and not open_level(0):
 		box(Rect2(10,21,145,35),NIGHT,5)
 		lock(Vector2(30,37),GOLD)
 		text_at(tr("Preview").to_upper(),Vector2(51,45),16,PAPER,96)
@@ -460,7 +466,7 @@ func bottom_bar() -> void:
 	var from_save := checkpoint()
 	box(Rect2(26,562,92,55),GOLD if enabled else Color("c5b8a7"),9)
 	text_at("%d-%d"%[world+1,episode+1],Vector2(72,599),28,INK,77,true,true)
-	var title: String = Home.WORLD.levels[episode].title if exists(episode) else MAP.cases[world].levels[episode]
+	var title: String = route(episode).title if exists(episode) else MAP.cases[world].levels[episode]
 	var show_car := world==0 and episode==3
 	var width := 401 if show_car else (566 if from_save else 715)
 	text_at(tr(title),Vector2(139,587),29 if show_car else 32,PAPER,width,false,true)
@@ -468,12 +474,15 @@ func bottom_bar() -> void:
 		box(PRACTICE,MINT.lightened(.12) if hover=="practice" else MINT,13)
 		text_at(tr("Test drive"),PRACTICE.get_center()+Vector2(0,7),21,INK,158,true,true)
 	var line := ""
-	if world>0:
+	if world==1 and Home.bypassing():
+		line = tr("Lab preview · No progress saved")
+	elif world==1 and not has_hub():
+		line = tr("Complete World %d")%1
+	elif world>1:
 		var req := tr("Complete World %d")%world
-		if world==1 and has_hub(): req = ""
 		if MAP.gates.has(world+1): req += "  +  %d "%MAP.gates[world+1]+tr("Evidence")
 		line = tr("In development")+("   ·   "+req if req else "")
-	elif not open_level(episode): line = tr("Complete %d-%d")%[1,episode]
+	elif not open_level(episode): line = tr("Complete %d-%d")%[world+1,episode]
 	elif not Home.can_attempt(): line = tr("No accounts")
 	else:
 		var got := evidence(episode)
@@ -508,7 +517,7 @@ func index_view() -> void:
 		text_at(MAP.cases[i].title,rect.position+Vector2(103,108),17,PAPER,186,true)
 		box(Rect2(rect.position+Vector2(8,8),Vector2(43,31)),GOLD if selected else NIGHT,6)
 		text_at("%02d"%(i+1),rect.position+Vector2(29,31),19,INK if selected else PAPER,39,true,true)
-		if i>0:
+		if i>1 or (i==1 and not Home.lab_open(0)):
 			draw_circle(rect.position+Vector2(182,26),18,NIGHT,true,-1,true)
 			lock(rect.position+Vector2(182,25),PAPER)
 
@@ -533,18 +542,19 @@ func open_hub() -> void:
 	queue_redraw()
 
 func dossier() -> void:
+	var book := 1 if world==1 else 0
 	var paper := Rect2(64,117,627,474)
 	shadow(paper)
 	draw_rect(paper,PAPER)
 	draw_rect(Rect2(91,117,2,474),Color("e5b49f"))
-	text_at(MAP.cases[0].title,Vector2(113,169),31,INK,305,false,true)
+	text_at(MAP.cases[book].title,Vector2(113,169),31,INK,305,false,true)
 	text_at(tr("Evidence"),Vector2(484,169),17,INK,90,true)
 	text_at(tr("Classified File"),Vector2(602,169),17,INK,125,true)
 	for i in 5:
 		var y := 213+i*78
 		draw_line(Vector2(66,y-25),Vector2(686,y-25),Color("c4c6b8"),1.8,true)
-		draw_texture_rect(MAP.prints[20+i],Rect2(109,y-11,74,50),false)
-		text_at(tr(Home.WORLD.levels[i].title),Vector2(198,y+21),19,INK,235)
+		draw_texture_rect(MAP.prints[1 if book else 20+i],Rect2(109,y-11,74,50),false)
+		text_at(tr(route(i).title),Vector2(198,y+21),19,INK,235)
 		var got := evidence(i)
 		if i<4:
 			for j in 3:
@@ -563,6 +573,14 @@ func dossier() -> void:
 	text_at(tr("Insider404  ·  If you want proof, look from above."),Vector2(744,207),19,INK,305)
 	text_at(tr("Secret Lab Z-7   ·   Rocket blueprint"),Vector2(744,244),21,INK,305,false,true)
 	draw_line(Vector2(746,265),Vector2(1047,265),Color("986531"),2)
+	if book:
+		for i in 4:
+			var part: Dictionary = Home.LAB.levels[i]
+			var got: Dictionary = Home.save.get_value(part.id,"items",{})
+			var run: Dictionary = Home.save.get_value(part.id,"run",{})
+			text_at(tr(part.part),Vector2(748,291+i*25),18,INK,235)
+			text_at("✓" if got.has("part") or run.get("got",{}).has("part") else "—",Vector2(1025,291+i*25),20,INK,35,true)
+		return
 	text_at(tr("Recipe"),Vector2(748,303),18,INK,112)
 	text_at("Crumbs",Vector2(748,334),18,INK,112)
 	text_at(tr("Clue"),Vector2(748,365),18,INK,112)

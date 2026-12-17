@@ -16,7 +16,7 @@ func setup(level) -> void:
 		if x<=0: continue # Driving checkpoints are on the HUD.
 		var pole := Node3D.new()
 		add_child(pole)
-		pole.position = Vector3(x,level.ground(x),-1.72)
+		pole.position = Vector3(x,level.ground(x),d.flag_z[i] if d.has("flag_z") else -1.72)
 		pole.rotation.y = -1.02 if level.depth_at(x)>2 else 0
 		level.kit.part(pole,"203552",0,1.56,0,.112,3.12,.112)
 		level.kit.part(pole,"23314a",0,.088,0,.49,.176,.49)

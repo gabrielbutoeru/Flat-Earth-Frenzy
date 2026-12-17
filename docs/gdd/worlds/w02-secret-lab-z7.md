@@ -170,6 +170,12 @@ world:
     - { id: w02_l5, name: "Central Lab",       world_role: ketsu, type: boss, boss: dr_scales }
 ```
 
+## Playable blockout
+
+Use short routes for the first pass, with four beats and three flags per route. Tim can backtrack. A raised freight shutter, floor chevrons and the red flags guide the way. The nozzle, tank, computer and nose cone use automatic pickup at the start of the final beat. The four named parts belong to levels 1–4. The boss awards the Society badge instead of a fifth rocket part.
+
+In the blockout, use Action as a shortcut for the local power alongside its dedicated input. The first vent climb and the first laser barrier are mandatory teaching gates. Dr. Scales tests the three counters in a compact arena. Full enemy rosters, optional rooms, cinematics and the offer remain production milestones. The board may open locked lab routes for testing in debug mode only, without campaign rewards or checkpoint writes.
+
 ## Done when
 
 - Reflector, Lizard Lens and wall jump each have a safe Ki beat and are used in the boss.

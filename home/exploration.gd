@@ -38,6 +38,9 @@ func setup(level) -> void:
 	for a in level.actors:
 		if a.k=="drop":
 			prize("risk"+str(a.x),a.ring.position+Vector3.UP*.78,false)
+	for obstacle in stage.prop_list:
+		if obstacle.k=="low":
+			prize("bench"+str(obstacle.x),Vector3(obstacle.x,obstacle.y+.54,obstacle.z),false)
 	for spec in d.vents:
 		for side in (2 if spec.size()==5 else 1):
 			var x: float = spec[1+2*side]
@@ -109,6 +112,7 @@ func collect_nearby() -> void:
 		a.v.position.y = a.pos.y+.093*sin(clock)
 		a.v.rotation.y = stage.cam.rotation.y+.78*sin(clock)
 		if p.position.distance_to(a.pos-Vector3.UP*.84)>stage.c.prize_reach: continue
+		if a.id.contains("_bench") and not p._rolling: continue
 		if a.landing and (not p.is_on_floor() or absf(p.position.y+.94-a.pos.y)>.21): continue
 		if not Home.claim_coin(a.id): continue
 		prizes.remove_at(i)

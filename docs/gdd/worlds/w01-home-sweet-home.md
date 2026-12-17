@@ -62,7 +62,9 @@ Part of the Tinfoil Tim design documents. Global rules (moveset, level anatomy, 
 
 ### First runner section ("The Truth")
 
-- Camera behind the car, toward the horizon. Two broad lanes, one broken center stripe. Swipe between left, center (straddling both lanes) and right. Tap jump to hop over low obstacles. Traffic turns at junctions. Pedestrians walk on the sidewalks. The board offers a separate driving practice run with no campaign progress or account cost.
+- Camera behind the car, toward the horizon. Two broad lanes, one broken center stripe. Swipe between left, center (straddling both lanes) and right. Tap jump to hop over low obstacles. Traffic turns at junctions. The one-minute chase covers 1,200 m. Ordinary traffic travels away on the right and towards Tim on the left. Amber signals precede a detour and the return to lane. Right works divert cars to the center, inner-left works push oncoming cars further left and center works leave both lanes clear.
+- First teach passing and roadworks, then loose cargo from open moving trucks (rolling ball, furniture, piano). A sports car fishtails into opposing traffic and recovers before the final combinations. Keep a safe line through each encounter and a clear midpoint restart.
+- Vehicles have rounded painted shells, blue glazing and thick tires. Tim trails black exhaust, banks onto two wheels during swipes and stretches then squashes on a jump. Pedestrians walk on the sidewalks. The board offers a separate driving practice run with no campaign progress or account cost.
 - The black van follows; if Tim hits **3** obstacles, the van catches him (death).
 - Length: about 60 s, ending at a tunnel where the on-foot chase starts.
 
@@ -83,7 +85,7 @@ Part of the Tinfoil Tim design documents. Global rules (moveset, level anatomy, 
 
 ## Set dressing
 
-World 1 presentation exception to the general checkpoint sign: a red flag starts low and rises on activation. Restore raised flags on resume. House exits are open thresholds in a continuous end wall. Walk through the opening to leave. Platforms block Tim from above, below and the sides, even while tilted. Keep a clear takeoff beside each step. Offset the launch pads, foil routes, hazards and checkpoint posts along the full depth of the room. Keep the platform feet against the floor and close the wall seams. Use a steady chase lens and rigid streets without camera-driven bends.
+World 1 presentation exception to the general checkpoint sign: a red flag starts low and rises on activation. Restore raised flags on resume. House exits are open thresholds in a continuous end wall. Walk through the opening to leave. Platforms block Tim from above, below and the sides, even while tilted. Keep a clear takeoff beside each step. Offset the launch pads, foil routes, hazards and checkpoint posts along the full depth of the room. Float the small platforms without posts. In the house, branch sideways onto dining tables, full bookcases and wardrobes. Their tops are playable and the furniture is solid where the model fills space. Follow the furniture with suspended shelves. Close wall seams and locally cut away foreground scenery between the camera and Tim, including the apron below each room. Use a steady chase lens and rigid streets without camera-driven bends.
 
 Introduce each hazard in isolation before pairing it with a familiar one. Leave a safe approach and a calm finish. Show a floor ring before each falling box commits and teach its meaning on the first solo drop.
 

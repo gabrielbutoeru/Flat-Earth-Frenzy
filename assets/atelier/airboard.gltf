@@ -68,10 +68,10 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 2648,
+      "count": 2872,
       "max": [
         1.9900000095367432,
-        0.052000001072883606,
+        0.05249999836087227,
         1.190000057220459
       ],
       "min": [
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 2648,
+      "count": 2872,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 2648,
+      "count": 2872,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 2648,
+      "count": 2872,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 4860,
+      "count": 5196,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 31776,
+      "byteLength": 34464,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 31776,
-      "byteOffset": 31776,
+      "byteLength": 34464,
+      "byteOffset": 34464,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 21184,
-      "byteOffset": 63552,
+      "byteLength": 22976,
+      "byteOffset": 68928,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 21184,
-      "byteOffset": 84736,
+      "byteLength": 22976,
+      "byteOffset": 91904,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9720,
-      "byteOffset": 105920,
+      "byteLength": 10392,
+      "byteOffset": 114880,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 115640,
+      "byteLength": 125272,
       "uri": "airboard.bin"
     }
   ]

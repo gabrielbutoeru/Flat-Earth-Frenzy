@@ -42,6 +42,18 @@ func adjust(turn: Vector2) -> void:
 func drag(delta: Vector2, height: float) -> void:
 	adjust(delta*float(tuning.sensitivity)/maxf(1,height))
 
+# A ray from the look-ahead point can miss a stair that hides Tim.
+# Test the line from his ankles to the eye against the actual step profile.
+func clear_steps(feet: Vector3, eye: Vector3, steps: Array) -> bool:
+	var dx := eye.x-feet.x
+	if absf(dx)<.001: return true
+	for i in range(1,steps.size()):
+		var t: float = (steps[i][0]-feet.x)/dx
+		if t<=0.0 or t>1.0: continue
+		var top: float = steps[i if dx>0 else i-1][1]
+		if top>feet.y and lerpf(feet.y,eye.y,t)<top+.38: return false
+	return true
+
 func follow(level, dt: float, side: Vector3, pitch: float) -> void:
 	var cam: Camera3D = level.cam
 	var player: Vector3 = level.p.position
@@ -75,8 +87,26 @@ func follow(level, dt: float, side: Vector3, pitch: float) -> void:
 	var back := Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,turn)
 	center = center.lerp(aim,speed)
 	var limit := length
-	# Clip against solid terrain in free view. Ignore triggers and Tim's own capsule.
-	if t>0 and level.is_inside_tree():
+	if level.idx in [0,1]:
+		var feet := player+Vector3.UP*.025
+		# Keep the focus on the player's side when looking back at a high riser.
+		for i in range(1,level.d.steps.size()):
+			var edge: float = level.d.steps[i][0]
+			if player.x<edge and level.d.steps[i][1]>feet.y:
+				center.x = minf(center.x,edge-.28)
+			elif player.x>edge and level.d.steps[i-1][1]>feet.y:
+				center.x = maxf(center.x,edge+.28)
+		if not clear_steps(feet,center+back*length,level.d.steps):
+			var lo := tilt
+			var hi := deg_to_rad(87.0)
+			for i in 7:
+				var mid := (lo+hi)*.5
+				var test := center+Vector3(sin(turn)*cos(mid),sin(mid),cos(turn)*cos(mid))*length
+				if clear_steps(feet,test,level.d.steps): hi = mid
+				else: lo = mid
+			tilt = hi
+			back = Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,turn)
+	elif t>0 and level.is_inside_tree():
 		var query := PhysicsRayQueryParameters3D.create(center,center+back*length,8,[level.p.get_rid()])
 		var hit: Dictionary = level.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
@@ -88,8 +118,8 @@ func follow(level, dt: float, side: Vector3, pitch: float) -> void:
 	# Opposite sets cut away when the camera travels behind the action.
 	cam.set_cull_mask_value(level.art.PANORAMA,level.idx!=3 or player.x>76)
 	cam.set_cull_mask_value(level.art.FOREGROUND,t>0 and (level.idx!=3 or player.x>76) and cam.position.z<(7.7 if cam.get_cull_mask_value(level.art.FOREGROUND) else 6.9))
-	# Keep the far furniture visible from the raised side paths inside the house.
-	var wall_limit := 9.15 if level.idx in [0,1] else 8.2
-	cam.set_cull_mask_value(9,cam.position.z> (-wall_limit if cam.get_cull_mask_value(9) else 1.0-wall_limit))
-	cam.set_cull_mask_value(10,cam.position.z<(wall_limit if cam.get_cull_mask_value(10) else wall_limit-1.0))
+	# Indoor walls cut away locally in the room shaders.
+	var room: bool = level.idx in [0,1]
+	cam.set_cull_mask_value(9,room or cam.position.z> (-8.2 if cam.get_cull_mask_value(9) else -7.2))
+	cam.set_cull_mask_value(10,room or cam.position.z<(8.2 if cam.get_cull_mask_value(10) else 7.2))
 	if dt>=1: cam.reset_physics_interpolation()

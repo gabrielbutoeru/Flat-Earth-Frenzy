@@ -4,6 +4,9 @@ signal graphics_changed
 const PROFILES := ["Auto", "Performance", "Quality"]
 enum Graphics { AUTO, PERFORMANCE, QUALITY }
 const WORLD = preload("res://home/world.tres")
+const LAB = preload("res://home/z7.tres")
+const LAB_SCENE = "res://home/z7.tscn"
+var chapter := 0
 const BOARD = "res://home/board.tscn"
 const STORY = "res://home/story.tscn"
 var cfg: Dictionary = WORLD.settings
@@ -57,10 +60,12 @@ func _ready() -> void:
 		save.load(file)
 	TranslationServer.add_translation(preload("res://home/it.po"))
 	language(save.get_value("profile","locale",OS.get_locale_language()),false)
-	selected = clampi(save.get_value("profile","next",0),0,WORLD.levels.size()-1)
+	if save.get_value("w01_l5","done",false) and save.get_value("profile","chapter",1)==1:
+		chapter = 1
+	selected = clampi(save.get_value("profile","lab_next" if chapter else "next",0),0,4)
 
 func playing() -> bool:
-	return get_tree().current_scene != null and get_tree().current_scene.scene_file_path == STORY
+	return get_tree().current_scene != null and get_tree().current_scene.scene_file_path in [STORY,LAB_SCENE]
 
 func language(code: String, persist := true) -> void:
 	locale = "it" if code == "it" else "en"
@@ -85,13 +90,19 @@ func ban() -> void:
 	save.set_value("profile","bans",save.get_value("profile","bans",0)+1)
 	flush()
 
-func play(index: int, resume: bool) -> void:
-	if not can_attempt() or index > save.get_value("profile","next",0): return
+func lab_open(index: int) -> bool:
+	return index>=0 and index<LAB.levels.size() and (bypassing() or (save.get_value("w01_l5","done",false) and index<=save.get_value("profile","lab_next",0)))
+
+func play(index: int, resume: bool, book := 0) -> void:
+	if not can_attempt() or book not in [0,1] or index<0 or index>=5: return
+	if book==1:
+		if not lab_open(index): return
+	elif index>save.get_value("profile","next",0): return
+	chapter = book
 	practice_drive = false
 	selected = index
-	resume_run = resume
-	Game.change_scene(STORY)
-
+	resume_run = resume and not (chapter==1 and bypassing())
+	Game.change_scene(LAB_SCENE if chapter==1 else STORY)
 
 func graphics_profile() -> int:
 	return clampi(int(save.get_value("profile","graphics",Graphics.AUTO)),Graphics.AUTO,Graphics.QUALITY)

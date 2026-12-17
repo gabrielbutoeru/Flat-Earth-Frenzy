@@ -1,7 +1,10 @@
 extends Player
 ## Campaign rules stay local to this player instance.
 var reversed := 0.0
-var slide_left := 0.0
+var tuck := 0.0
+var release_pending := false
+var tuck_pose := preload("res://home/tuck_pose.gd").new()
+var cover_grace := 0.0
 var swiping := false
 var carried_axis := 0.0
 var exit_axis := 0.0
@@ -23,9 +26,14 @@ func _ready() -> void:
 	jump_speed_bonus = 0
 	simple_controls = 2
 	invincibility_time = c.invulnerable
-	roll_jump_velocity = c.slide_jump
+	roll_speed = run_speed
+	roll_max_speed = run_speed
+	# A single impulse calibrated against two held jumps at the campaign tick rate.
+	roll_jump_velocity = c.roll_launch
 	kill_height = -50
 	super()
+	tuck_pose.active=false
+	_rig.skeleton.add_child(tuck_pose)
 	has_weapon = true
 	has_foil_hat = true
 	preload("res://home/costume.gd").wear(_rig,model,foil_hat,Home.outfit())
@@ -41,7 +49,13 @@ func _air_jump(dir: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	reversed = maxf(0,reversed-dt)
-	slide_left = maxf(0,slide_left-dt)
+	cover_grace = maxf(0,cover_grace-dt)
+	if get_parent().hidden:
+		var moving := Input.get_vector("move_left","move_right","move_forward","move_back").length()>.27
+		if not moving: get_parent().move_to_leave=true
+		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump") or (moving and get_parent().move_to_leave):
+			get_parent().leave_cover()
+		return
 	super(dt)
 	var depth: float = get_parent().depth_at(position.x)
 	position.z = clampf(position.z,-depth,depth)
@@ -132,6 +146,17 @@ func _camera_relative(axis: Vector2) -> Vector3:
 
 func _update_wall_slide(_dir: Vector3,_ground: bool) -> void:
 	_wall_sliding = false
+	if _ground or _pound>0 or not is_on_wall(): return
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var wall := hit.get_collider()
+		if wall==null or not wall.is_in_group("z7_grip") or absf(hit.get_normal().x)<.94: continue
+		if _wall_lock>0 and _wall_normal.dot(hit.get_normal())>0: continue
+		_wall_normal = hit.get_normal()
+		_wall_coyote = wall_coyote_time
+		_wall_sliding = velocity.y<=0 and _dir.dot(_wall_normal)<.3
+		if _wall_sliding: velocity.y = maxf(velocity.y,-wall_slide_speed)
+		return
 
 func _attack_pressed() -> bool:
 	return Input.is_action_just_pressed("attack") and not get_parent().context_action()
@@ -139,20 +164,42 @@ func _attack_pressed() -> bool:
 func _update_crouch(ground: bool, control: bool) -> void:
 	if not control: return
 	if _rolling:
-		var leap := Input.is_action_just_pressed("jump")
-		if (leap or slide_left <= 0) and _can_stand_up():
-			_end_roll(leap and ground)
+		if not Input.is_action_pressed("crouch") or Input.is_action_just_pressed("jump"):
+			release_pending = true
+		if release_pending and _can_stand_up():
+			_end_roll(ground or _coyote>0)
 		return
 	if ground and Input.is_action_just_pressed("crouch") and _can_roll():
-		slide_left = Home.cfg.slide
+		release_pending = false
 		_start_roll()
 
+func _roll_move(dir: Vector3, _delta: float) -> void:
+	var axis := Vector2(dir.x,dir.z)
+	_set_hvel(axis.normalized()*run_speed if axis.length_squared()>.01 else Vector2.ZERO)
+
+func _end_roll(jump: bool) -> void:
+	super(jump)
+	if jump: _air_jumps_left = 0
+
+func _animate(delta: float, ground: bool, speed: float) -> void:
+	super(delta,ground,speed)
+	if not _rolling and tuck==0: return
+	tuck = move_toward(tuck,1.0 if _rolling else 0.0,delta*11)
+	# Compress in the spinning local frame, keeping the pivot at capsule centre.
+	flip.scale = Vector3.ONE.lerp(Vector3(1.14,.73,1.08),tuck)
+	tuck_pose.active = tuck>0
+	tuck_pose.influence = tuck
+	_rig.head_tilt.pitch = -.43*tuck
+	if _rolling:
+		flip.position.y = Home.cfg.roll_radius
+	_weapon.visible = has_weapon and tuck<.3
+	foil_hat.visible = has_foil_hat and tuck<.35
+
 func _crouch_jump() -> void:
-	if _can_stand_up():
-		_end_roll(true)
+	if _can_stand_up(): _end_roll(true)
 
 func take_damage(from: Vector3) -> void:
-	if _invincible > 0 or Game.completed: return
+	if get_parent().hidden or cover_grace>0 or _invincible > 0 or Game.completed: return
 	Game.damage()
 	get_parent().failed = true
 	if Game.health == 0:

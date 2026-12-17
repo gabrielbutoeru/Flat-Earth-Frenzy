@@ -176,6 +176,9 @@ def pad(spring):
             cyl((j*1.698,.007,.714*i),.063,.063,.021,'brass',12)
     if spring:
         case(0,.015,0,1.413,.022,1.43,.68,'aqua',.006)
+        for k in (-1,1):
+            for j in (-1,1):
+                box((1.14*k,.029,.181*j),(.169,.047,.485),'aqua',(0,-k*j*.604,0),.021)
         for k in [-1,1]:
             for i in [-1,1]:
                 box((.197*i,.039,.159*k+.062),(.48,.026,.125),'cream',(0,.473*i,0),.012)
@@ -260,6 +263,15 @@ import thresholds
 thresholds.build(globals())
 import secrets_kit
 secrets_kit.build(globals())
+
+import habitat
+habitat.build(globals())
+import furniture
+furniture.build(globals())
+import motorpool
+motorpool.build(globals())
+import z7_kit
+z7_kit.build(globals())
 
 for i,obj in enumerate(objects):
     obj.location=(14*(i%5),-15*(i//5),0)

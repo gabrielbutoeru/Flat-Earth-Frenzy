@@ -88,7 +88,7 @@ func setup(level) -> void:
 	for data in level.d.neighbors:
 		make_group(data,level.ground(data[1]))
 	for a in road.cars:
-		var v := place(a[0],self,Vector3.ZERO)
+		var v := place("toon_"+a[0],self,Vector3.ZERO)
 		v.rotation.y = PI if a[1]>0 else 0
 		cars.append({"v":v,"dir":a[1],"offset":a[2],"speed":a[3]})
 	for i in [-1,1]:
@@ -161,4 +161,3 @@ func tick(pos: Vector3,t: float) -> bool:
 		lamp.red.visible = danger
 		lamp.fern.visible = not danger
 	return hit
-

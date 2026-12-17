@@ -2,15 +2,12 @@ shader_type spatial;
 render_mode world_vertex_coords, diffuse_lambert_wrap, specular_schlick_ggx;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 uniform float edge_light = 0.104;
-uniform vec2 bend = vec2(0.0);
 varying float up;
 varying vec3 world;
 
 void vertex() {
 	up = NORMAL.y;
 	world = VERTEX;
-	float ahead = clamp(bend.x - VERTEX.z - 5.0,0.0,56.0);
-	VERTEX.x += bend.y*ahead*ahead;
 }
 
 void fragment() {

@@ -4,13 +4,24 @@ uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 uniform bool room = false;
 uniform bool desk = false;
 varying vec3 local;
+varying flat float side;
 
 void vertex() {
 	local = VERTEX;
+	side = sign(MODEL_MATRIX[3].z);
 }
 
 void fragment() {
+	if (room) {
+	// A local cutaway moves with the eye. Distant wall bays stay in shot.
+	float cut = max(0.,CAMERA_POSITION_WORLD.z * side - 7.6);
+	if (-VERTEX.z < cut*2.6) discard;
+	}
 	vec3 base = texture(atlas, UV).rgb * COLOR.rgb;
+	vec2 panel = vec2(local.x+local.z,local.y);
+	float weave = sin(74.*panel.x+sin(28.*panel.y))*sin(37.*panel.y);
+	base *= 1.03+.035*weave*(1.-smoothstep(.01,.05,length(fwidth(panel))));
+	base *= .82+.18*smoothstep(.0,.48,local.y);
 	vec2 tile = floor(UV * 8.0);
 	float id = tile.y * 8.0 + tile.x;
 	float gloss = float((id>=24.0 && id<=31.0) || id==40.0 || (id>=42.0 && id<=44.0) || id==56.0);
