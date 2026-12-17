@@ -16,6 +16,35 @@ var locale := "en"
 var test := false
 var debug_bypass := false
 
+# Each minted coin has a permanent identity. Checkpoint rollback cannot mint it twice.
+func gold() -> int:
+	return int(save.get_value("wardrobe","coins",0))
+
+func claim_coin(id: String) -> bool:
+	if save.has_section_key("minted",id): return false
+	save.set_value("minted",id,true)
+	save.set_value("wardrobe","coins",gold()+1)
+	flush()
+	return true
+
+func owns(key: String) -> bool:
+	return key=="classic" or save.get_value("wardrobe","owns_"+key,false)
+
+func outfit() -> String:
+	var key: String = save.get_value("wardrobe","worn","classic")
+	return key if owns(key) else "classic"
+
+func wear(index: int) -> bool:
+	if index<0 or index>=cfg.outfits.size(): return false
+	var item: Dictionary = cfg.outfits[index]
+	if not owns(item.key):
+		if gold()<item.price: return false
+		save.set_value("wardrobe","coins",gold()-item.price)
+		save.set_value("wardrobe","owns_"+item.key,true)
+	save.set_value("wardrobe","worn",item.key)
+	flush()
+	return true
+
 func bypassing() -> bool:
 	return OS.is_debug_build() and debug_bypass
 

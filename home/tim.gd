@@ -28,6 +28,7 @@ func _ready() -> void:
 	super()
 	has_weapon = true
 	has_foil_hat = true
+	preload("res://home/costume.gd").wear(_rig,model,foil_hat,Home.outfit())
 	$CameraRig.process_mode = Node.PROCESS_MODE_DISABLED
 	$CameraRig/SpringArm3D/Camera3D.current = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -104,6 +105,9 @@ func _camera_relative(axis: Vector2) -> Vector3:
 	var level := get_parent()
 	var row: Array = level.orbit.run_at(position.x)
 	var end: float = row[1] if free else -INF
+	# Carry a backwards hold through a side-view blend just like a forward hold.
+	if axis.y>.6 and absf(axis.x)<.35 and not level.orbit.manual:
+		if not free or level.orbit.weight(position.x)<.85: return Vector3.LEFT*axis.y*(-1 if reversed>0 else 1)
 	var forward: bool = axis.y<-.6 and absf(axis.x)<.35 and not level.orbit.manual
 	if not forward: exit_axis = 0.0
 	if not free:

@@ -12,14 +12,14 @@ Part of the Tinfoil Tim design documents. Global rules (moveset, level anatomy, 
 | Conspiracy | "My router is spying on me." |
 | Keeper (boss) | Special Agent Bowles (first fight) |
 | Mechanics introduced | Basic moveset, Level It, Measure, light stealth, first runner section |
-| Abilities available | Run, jump, double jump, slide, Truth Slam, climb, Level Swing, Level It, Measure |
+| Abilities available | Run, jump, double jump, roll, Truth Slam, climb, Level Swing, Level It, Measure |
 | Tileset | `home_suburb` (basement, house interior, yard, town streets, countryside road, storage unit) |
 | Death target per level | 1–3 (Act I) |
 
 ## Story
 
 - **Opening:** night, Tim's basement. The router blinks in Morse: Insider404 writes "They know about you. They're coming. Run." Headlights in the driveway.
-- **During the world:** Mom is home and must not see him leave (she'd send him to bed). Agents in black surround the house.
+- **During the world:** Mom is home, offscreen. Her book club has been infiltrated. Agents in black surround the house.
 - **Reveal (level 5):** in his storage unit Tim finds a post from Insider404, a photo of a secret lab and a rocket blueprint: "If you want proof, look from above." The hub unlocks.
 - **Closing call:** Mom calls: "Timmy, did you take a jacket? It's cold out." He never told her he went out.
 - **Mom clue planted:** a bowling trophy on the living-room shelf with the Society's face on the ball (level 2, background).
@@ -41,11 +41,18 @@ Part of the Tinfoil Tim design documents. Global rules (moveset, level anatomy, 
 - Measuring straightens the object and reveals what it hides: a passage, an Evidence, foil.
 - No timer and no cost. Measure is the world's exploration tool.
 
-### Light stealth (Mom)
+### Exploration, grates and the wardrobe
 
-- Mom walks fixed routes between rooms with a vision cone (**60°, 6 m**). Being seen for **0.5 s** sends Tim to bed: back to the last checkpoint. Exception: this is **not a death** and costs no account.
-- Hiding spots: curtains, behind the couch, inside the laundry basket. Inside a hiding spot Tim is invisible.
-- Noise: running on the creaky floorboards (marked with a different wood color) makes Mom turn toward the sound.
+- On foot, return across checkpoints in either direction. A raised flag remains the respawn point. The car run is a separate sequence. Retreat from Bowles pauses the encounter and preserves the phase. The chase ends permanently for this attempt once Tim reaches the hay.
+- Ki: a locked service partition in the basement forces a first grate traversal. Use Action at the slats, move through the playable cutaway, take the coins and use Action at the outlet. This opens the partition both ways. Shō: recognize matching floor grates on side paths. Ten: discover dead ends with a cache and return via the entrance. Ketsu: find a two-way shortcut without the gate. Grates use the same action throughout. Only the first crossing is required.
+- Set 3D jumps away from the through route. Provide distinct gold rewards at successive heights, a goal above a single double jump, and a way down. Falling boxes protect optional side prizes. The first is a generous solo lesson, then a quicker release and finally combinations with patrols. Show danger at rest, pulse during the warning, and commit before falling.
+- Campaign wardrobe exception to the workbench economy: gold coins earned from exploration unlock full outfits. Foil keeps its existing uses. Coins are permanent per unique find, banked immediately and never sold for cash. The wardrobe on the board previews Tim in 3D and permits purchase, equipping and switching back to the original for free. Outfits never change movement, health or hitboxes.
+
+### Light stealth (book club)
+
+- Every upstairs patrol is an undercover agent, including by the noisy floorboards. Use the same telegraph, charge, damage and counters as the basement guests.
+- Hiding spots: curtains, behind the couch, inside the laundry basket. A nearby Action prompt lets Tim hide from guests, then emerge with Action or movement. The curtains part when approached and close around him.
+- Noise: running on the creaky floorboards (marked with a different wood color) makes the nearest patrolling guest turn toward the sound.
 
 ### Roundsville in motion
 
@@ -65,17 +72,22 @@ Part of the Tinfoil Tim design documents. Global rules (moveset, level anatomy, 
 
 | Enemy | Behavior | Telegraph | Counter | Hits to wake up |
 | --- | --- | --- | --- | --- |
-| Mom | Patrols rooms with a vision cone; harmless | Turns her head 0.5 s before changing direction | Hide, or move when she looks away | Can't be woken (she's Mom) |
+| Book club guest | Undercover agent on a fixed patrol | Turns to noise, then adjusts glasses | Hide or jump the charge | Stomp or Level Swing |
 
 ### Recurring enemies used
 
-- **Agent in Black:** use the original Agent Redact throughout. Basement and outdoors use the black suit. Upstairs the same agent wears a book club outfit and carries a novel. He patrols, spots Tim in a clear cone, adjusts his glasses, rushes in a straight line, then rests. Stomp or Level Swing defeats him. Hiding also breaks detection. Mom remains a separate stealth encounter.
+- **Agent in Black:** use the original Agent Redact throughout. Outdoors and at the storage unit use the black suit. Throughout the basement and upstairs the same agent wears a book club outfit and carries a novel. He patrols, spots Tim in a clear cone, adjusts his glasses, rushes in a straight line, then rests. Stomp or Level Swing defeats him. Hiding also breaks detection. In side view guards pace along X. In deep spaces they follow a fixed loop across the floor with a pause at each corner. They commit to the direction of their rush before moving.
+- **Router (1-1, 1-2)** warns with a light, then sends a low expanding shockwave. Jump over it or smash the router. A hit reverses movement for five seconds. Three birds circle Tim's hat, dropping to two and then one over equal thirds of the effect.
 - **Globe Ball:** in the yard (level 3) and the tunnel chase (level 4, giant version).
 - **Flash Agent:** only as Bowles's move in the boss.
 
 ## Set dressing
 
-Add rectangular woven rugs, a pocket billiards table and open cartons of keepsakes beside the basement route. Use rounded appliances with recessed doors and warm timber cabinetry. Carry the satin finishes, honey trim, muted teal, and dark blue accents through the garage, streets and loading bays. Keep hill silhouettes outside the playable camera corridor.
+World 1 presentation exception to the general checkpoint sign: a red flag starts low and rises on activation. Restore raised flags on resume. House exits are open thresholds in a continuous end wall. Walk through the opening to leave. Platforms block Tim from above, below and the sides, even while tilted. Keep a clear takeoff beside each step. Offset the launch pads, foil routes, hazards and checkpoint posts along the full depth of the room. Keep the platform feet against the floor and close the wall seams. Use a steady chase lens and rigid streets without camera-driven bends.
+
+Introduce each hazard in isolation before pairing it with a familiar one. Leave a safe approach and a calm finish. Show a floor ring before each falling box commits and teach its meaning on the first solo drop.
+
+Vary the positions and angles of ten woven rug patterns and ten cartons of keepsakes across both home levels. Scatter forgotten musical instruments among them. Smash cartons to uncover some of the existing foil budget. Billiard balls jump and settle when Tim lands on the felt or hits the table. Use rounded appliances with recessed doors and warm timber cabinetry. Carry the satin finishes, honey trim, muted teal, and dark blue accents through the garage, streets and loading bays. Keep hill silhouettes outside the playable camera corridor.
 
 ## Levels
 
@@ -85,7 +97,7 @@ Keep foreground scenery and horizon hills out of side-view shots, including the 
 
 On all platforms, start from navigable 3D spaces with a trailing camera. Keep the introductory desk visible, then open out into the basement. Use foil lines and elevated shortcuts to lead players off the central path. On foot the main challenge in each area is:
 - 1-1: weave between the furniture and laundry islands, swing to the side at tall shelves and ironing boards, then climb out.
-- 1-2: choose a hiding spot or a high route around patrols. Frame the panel and low tunnel lessons from the side.
+- 1-2: choose a hiding spot or a high route around patrols. Teach a hinged screen that opens with Action and a padded bench for rolling underneath. Put separate rewards beyond each.
 - 1-3: explore both sides of the street, then line up the rolling loads in profile. Reopen the garden for the approach to the garage.
 - 1-4: keep the chase car camera, use a wide three-quarter view for the central loading bays between two side-view sprints, and explore the country crossing.
 - 1-5: approach the storage yard in depth. Read the crooked shelf from the side, then cross the yard in 3D before the directed arena encounter.
@@ -98,10 +110,10 @@ Mechanic: **Level It**.
 
 | Segment | Content |
 | --- | --- |
-| Ki | Start at Tim’s PC and conspiracy board. Pass a secondhand couch, old television and bookshelves. Practice the second jump, then reach a crooked shelf that can only be climbed once leveled. No enemies. |
-| Shō | Taller bookcases, a boiler and old basement furniture, a falling box hazard, a first agent patrol. Level It needed twice in a row. |
-| Ten | A tilted ironing board turns out to be a seesaw: leveling it at the right moment launches Tim up to a high window. |
-| Ketsu | A calm climb up the boiler pipes to the hatch. Exit through the hatch. |
+| Ki | Start at Tim’s PC and conspiracy board. Pass a secondhand couch, old television and bookshelves. Practice the second jump, cross the service duct, then reach a crooked shelf that can only be climbed once leveled. No enemies. |
+| Shō | Taller bookcases, a boiler and old basement furniture, first a lone router, then one undercover patrol, then a falling box in its own space. Level It needed twice in a row. |
+| Ten | A tilted ironing board turns out to be a seesaw: leveling it at the right moment launches Tim up to a high window. Combine a router with a patrol, then a falling box with another guest. |
+| Ketsu | A calm climb up the boiler pipes to the open doorway at the end of the room. |
 
 - **Evidence:** behind a poster (main path), on top of the boiler, inside a laundry basket.
 - **Classified File:** a timed climb to the top shelf while a shelf tilts back.
@@ -109,13 +121,13 @@ Mechanic: **Level It**.
 
 ### 1-2 Upstairs (world role: Shō)
 
-Mechanic: **Measure** plus Mom stealth.
+Mechanic: **Measure** plus undercover patrols.
 
 | Segment | Content |
 | --- | --- |
 | Ki | The hallway: Tim learns Measure on a crooked painting that hides a crawl space. Mom is heard but not seen. |
-| Shō | Kitchen and living room: Mom's route, curtains to hide behind, creaky floorboards, a disguised agent. |
-| Ten | Mom sits down to watch TV: the living room becomes a stealth puzzle where Measure opens a path through the walls, behind her back. |
+| Shō | Kitchen and living room: one guest near the noisy floor, then a patrol with a router. Hide behind the curtains. |
+| Ten | Guests patrol near falling boxes and shockwaves. Measure opens a path while the patrol looks away. |
 | Ketsu | The stairs to the front door, with Mom humming in the kitchen. Exit by the door. |
 
 - **Evidence:** behind a crooked painting (main path), on top of the fridge, under the couch.
@@ -130,7 +142,7 @@ Mechanic: **combat basics** (stomp, Level Swing, Truth Slam).
 | --- | --- |
 | Ki | The backyard: one agent in black, patrolling with a flashlight. First stomp. |
 | Shō | Agents in pairs, agents on the porch and sidewalk. The route from the tree house to the garden opens into a wide free-camera garden with an optional foil refill at the flower beds. Tim can keep moving right on the main path. The camera returns to side view before the slope. |
-| Ten | An open moving van at each rise signals before dropping its Globe Ball. Time the jump, recover with a second tap in midair or use Level It to turn the ball into a safe step. No instant respawns on the slope. |
+| Ten | An open moving van at each rise signals before dropping its Globe Ball. Time the jump, recover with a second tap in midair or use Level It to turn the ball into a safe step. The first ball rolls alone. On the last approach, a marked falling box precedes the roll. No instant respawns on the slope. |
 | Ketsu | The garage: a short fight against two agents, then Tim jumps into "The Truth". |
 
 - **Evidence:** in the tool shed (main path), up the tree house, inside a garbage can.
@@ -163,11 +175,11 @@ Arena: inside Tim's storage unit, crates as cover, conspiracy junk everywhere.
 
 | Phase | Attack | Telegraph | Opening |
 | --- | --- | --- | --- |
-| 1 | Throws filing boxes in arcs (3 per volley) | Lifts the box over his head for 0.6 s | After each volley he pants for 2 s: stomp or Level Swing |
-| 2 | Camera flash: reverses controls for 3 s if Tim faces him | Raises the camera and says "Smile!" | Turn away or hide behind a crate; after the flash he's dazzled for 3 s |
-| 3 | Calls 2 agents and alternates boxes and flashes | Talks into his earpiece | Wake the agents first, then hit Bowles while he's dazzled |
+| 1 | Straight charge toward Tim | Adjusts glasses and leans forward | Jump, then hit him while he catches his breath |
+| 2 | Three filing boxes in arcs | Lifts each box overhead and swings forward | Dodge the marked landings and strike after the volley |
+| 3 | Shoots low pulses of light from his camera | Raises it, lens lights up, recoil on each shot | Each crate absorbs one pulse and breaks. Jump the rest and strike while he recovers |
 
-Health: 3 hits per phase. Beaten, Bowles flees in the van, swearing revenge.
+Health: one hit per phase, three hits in total. Checkpoint each new phase. Beaten, Bowles flees in the van, swearing revenge.
 
 ## PC/console extension
 
@@ -183,7 +195,7 @@ world:
   act: 1
   mechanics_introduced: [level_it, measure, stealth_light, runner_car]
   tileset: home_suburb
-  enemies: [mom_patrol, book_club_agent, agent_black, globe_ball]
+  enemies: [book_club_agent, agent_black, router, falling_box, globe_ball]
   boss: bowles_1
   levels:
     - { id: w01_l1, name: "The Basement",            world_role: ki,    type: standard, mechanic: level_it }
@@ -196,6 +208,6 @@ world:
 ## Done when
 
 - Every action in the basic moveset has a safe Ki beat before it's tested.
-- Being spotted by Mom sends Tim back to the checkpoint without costing an account.
+- All house patrols are book club agents. Hiding breaks detection.
 - The runner section works with lane swipes and has a clear catch condition.
 - The hub unlocks after 1-5.

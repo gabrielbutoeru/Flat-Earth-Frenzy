@@ -237,11 +237,10 @@ for i in [-1,1]:
     orb((i*.772,1.263,-.078),(.053,.056,.031),'coral')
 rail(0,.623,.793,3.228,'butter')
 finish('couch')
-# Rounded satin panel for raised paths, 4 m long, 20 m across.
-# The nosing and base sit on separate planes, the floor is a continuous top.
-box((0,-5.27,0),(4,10,20),'navy')
-box((0,-.245,0),(4,.096,20.056),'brass')
-box((0,-.105,0),(4,.21,20.02),'birch')
+# Butt-joined sections. The front cap, brass apron and base meet at shared edges.
+box((0,-5.375,0),(4,9.79,20),'navy')
+box((0,-.35,0),(4,.26,20),'brass')
+box((0,-.11,0),(4,.22,20),'birch')
 finish('floor')
 # Riveted cabinet doors with horizontal vent lines.
 case(0,2.281,0,1.652,2.221,1.391,.163,'aqua',.061)
@@ -255,6 +254,12 @@ finish('cooler')
 
 import clubhouse
 clubhouse.build(globals())
+import attic
+attic.build(globals())
+import thresholds
+thresholds.build(globals())
+import secrets_kit
+secrets_kit.build(globals())
 
 for i,obj in enumerate(objects):
     obj.location=(14*(i%5),-15*(i//5),0)
@@ -266,6 +271,3 @@ for area in bpy.context.screen.areas:
 tex.pack()
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.wm.save_as_mainfile(filepath=str(src/'Atelier.blend'))
-
-
-

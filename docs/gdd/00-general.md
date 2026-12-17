@@ -130,7 +130,7 @@ Tim has a classic platformer moveset, built for touch, plus two tools that grow 
 | --- | --- | --- |
 | Run | Fast acceleration, short braking | Top speed in about 0.2 s |
 | Jump | Hold for height. Press again in midair for one extra jump from world 1 onward. Landing restores it. Vehicle hops are separate. | Coyote time 0.1 s, jump buffer 0.1 s (generous on touch) |
-| Slide | Swipe down while running; goes under low obstacles | Slide + jump = long jump |
+| Roll | Hold Down / Roll and steer at running speed. Tim tucks into a ball to fit under furniture. | Release on the ground for the full height of a double jump. Wait for headroom under obstacles. This uses the air jump. |
 | Wall jump | Unlocked in world 2 | Automatic wall grab when Tim touches a wall in the air |
 | Truth Slam | Swipe down in the air (ground pound) | Breaks crates, presses switches, stuns |
 | Climb | On nets, ladders and marked walls | Automatic when Tim touches them |

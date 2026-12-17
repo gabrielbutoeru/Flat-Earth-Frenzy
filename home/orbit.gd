@@ -88,6 +88,8 @@ func follow(level, dt: float, side: Vector3, pitch: float) -> void:
 	# Opposite sets cut away when the camera travels behind the action.
 	cam.set_cull_mask_value(level.art.PANORAMA,level.idx!=3 or player.x>76)
 	cam.set_cull_mask_value(level.art.FOREGROUND,t>0 and (level.idx!=3 or player.x>76) and cam.position.z<(7.7 if cam.get_cull_mask_value(level.art.FOREGROUND) else 6.9))
-	cam.set_cull_mask_value(9,cam.position.z> (-8.2 if cam.get_cull_mask_value(9) else -7.2))
-	cam.set_cull_mask_value(10,cam.position.z<(8.2 if cam.get_cull_mask_value(10) else 7.2))
+	# Keep the far furniture visible from the raised side paths inside the house.
+	var wall_limit := 9.15 if level.idx in [0,1] else 8.2
+	cam.set_cull_mask_value(9,cam.position.z> (-wall_limit if cam.get_cull_mask_value(9) else 1.0-wall_limit))
+	cam.set_cull_mask_value(10,cam.position.z<(wall_limit if cam.get_cull_mask_value(10) else wall_limit-1.0))
 	if dt>=1: cam.reset_physics_interpolation()

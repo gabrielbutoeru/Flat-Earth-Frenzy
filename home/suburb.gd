@@ -3,7 +3,7 @@ extends Node3D
 # Same UV grid as the first kit. Keep one shared albedo in memory.
 const PRINT = preload("res://assets/foundry/Foundry.png")
 const FOUNDRY := ["engine_room0","engine_room1","catwalk","packing","garage","fir","oak","maple","bank","path","bales"]
-const ATELIER := ["porch","shutter","lockers","kilim","keepsakes","billiard","novel","cloche","avenue","crossroads","summit","airboard","levelboard","landing","repeater","sweeper","spool","couch","floor","cooler"]
+const ATELIER := ["vent","service_duct","bulkhead","minted","entry_wall","entry_leaf","entry_light","pool","folk","bass","drums","keys","dizzy","flashcam","rug0","carton0","rug1","carton1","rug2","carton2","rug3","carton3","rug4","carton4","rug5","carton5","rug6","carton6","rug7","carton7","rug8","carton8","rug9","carton9","porch","shutter","lockers","kilim","keepsakes","billiard","novel","cloche","avenue","crossroads","summit","airboard","levelboard","landing","repeater","sweeper","spool","couch","floor","cooler"]
 const SATIN_MAP = preload("res://assets/atelier/Atelier.png")
 var satin := ShaderMaterial.new()
 var active_satin: ShaderMaterial
@@ -73,7 +73,7 @@ func mark_landing(at: Vector3, floor_y: float, ledges: Array, decks: Array, get_
 			var y: float = get_floor.call(a[0])+a[2]
 			if at.y>=y-.06: floor_y = maxf(floor_y,y)
 	for ledge in ledges:
-		if absf(at.z)<1.25 and absf(at.x-ledge[0])<=ledge[2]*.5 and at.y>=ledge[1]-.06:
+		if absf(at.z-(ledge[3] if ledge.size()>3 else 0))<1.25 and absf(at.x-ledge[0])<=ledge[2]*.5 and at.y>=ledge[1]-.06:
 			floor_y = maxf(floor_y,ledge[1])
 	foot_shadow.visible = at.y>=floor_y-.12
 	foot_shadow.position = Vector3(at.x,floor_y+.081,at.z)
@@ -194,7 +194,7 @@ func style_batch(node: MultiMeshInstance3D, key: String) -> void:
 	var trim := mobile and key in ["grass","daisies","border","pumpkins","flower_box","post","mailbox","contact"]
 	node.visibility_range_end = Home.cfg.view.small_detail if trim else 0.0
 	node.visibility_range_end_margin = 2.0 if trim else 0.0
-	var cast := not mobile and key not in ["contact","grass","daisies","hedge","pumpkins","flower_box","mailbox","path","kilim","avenue","crossroads","sidewalk","lawn","bank","hills"]
+	var cast := not key.begins_with("rug") and not mobile and key not in ["contact","grass","daisies","hedge","pumpkins","flower_box","mailbox","path","kilim","avenue","crossroads","sidewalk","lawn","bank","hills"]
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func set_light_graphics(value: bool) -> void:
@@ -349,9 +349,9 @@ func furnish(course: Dictionary, kit, get_floor: Callable) -> void:
 		var y: float = get_floor.call(row[1])
 		var factor: float = row[3]
 		put(key,row[1],y,row[2],Vector3.ONE*factor,row[4])
-		if key=="kilim": continue
-		put("contact",row[1],y+.076,row[2],Vector3(2.42 if key=="billiard" else 1.53,1,1.34)*factor,row[4])
-		if key=="billiard":
+		if key=="kilim" or key.begins_with("rug"): continue
+		put("contact",row[1],y+.076,row[2],Vector3(2.42 if key in ["billiard","pool"] else 1.53,1,1.34)*factor,row[4])
+		if key in ["billiard","pool"]:
 			var table: StaticBody3D = kit.solid(row[1],y+1.37*factor,4.52*factor,1.37*factor)
 			table.position.z = row[2]
 			table.rotation.y = deg_to_rad(row[4])
@@ -373,10 +373,8 @@ func rooms(course: Dictionary, get_floor: Callable) -> void:
 		var a: Array = course.steps[i]
 		var l := -21.0 if i==0 else float(a[0])
 		var r := float(course.steps[i+1][0]) if i+1<course.steps.size() else float(course.exit)+6
-		var w := (r-l)/ceili((r-l)/4)
-		for j in ceili((r-l)/4):
-			var x := l+(j+.5)*w
-			put("floor",x,a[1],0,Vector3(w/4,1,1))
+		# One continuous plank surface per elevation. Grain uses world-space UVs.
+		put("floor",(l+r)*.5,a[1],0,Vector3((r-l)/4,1,1))
 	bake(self)
 
 func branch(area: Dictionary, kit, get_floor: Callable) -> void:
@@ -417,7 +415,7 @@ func clear_sightline(player: Vector3, eye: Vector3) -> void:
 		if cut: pose.origin.y -= 200
 		item.batch.set_instance_transform(item.slot,pose)
 		item.batch.reset_instance_physics_interpolation(item.slot)
-	# A one-way platform has no active collider while Tim walks underneath it.
+	# Only fade the artwork. Every platform keeps its solid collision shape.
 	for entry in decks:
 		var v: MeshInstance3D = entry.view
 		var occluded := false
@@ -439,7 +437,7 @@ func route_z(area: Dictionary, x: float) -> float:
 	return 0.0
 
 func ribbon(course: Dictionary, get_floor: Callable) -> void:
-	if course.orbit.has("colors"):
+	if course.orbit.has("colors") and not course.has("cartons"):
 		_make_path(course,get_floor,false)
 	if course.has("garden"):
 		_make_path(course,get_floor,true)

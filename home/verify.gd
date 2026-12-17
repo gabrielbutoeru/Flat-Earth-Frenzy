@@ -56,7 +56,8 @@ func verify() -> void:
 				await frames(3)
 				stage.p.position.x = 57
 				await frames(39)
-				expect(home.accounts()==4 and stage.p.position.x<46,"Mom catches Tim without ban")
+				expect(stage.actors.all(func(a):return a.k!="mom" and (a.k!="agent" or a.v.undercover)),"all upstairs patrols in disguise")
+				expect(home.accounts()==4 and stage.p.position.x>46,"spotted by guest without forced checkpoint")
 			2:
 				stage.p.position.x = 126
 				expect(stage.context_action(),"ramp")
@@ -88,22 +89,21 @@ func verify() -> void:
 			4:
 				stage.p.position.x = 54
 				await frames(3)
-				expect(stage.hp==3,"arena")
+				expect(stage.hp==1 and stage.phase==0,"arena")
+				stage.fight(1)
+				expect(stage.attack=="windup","charge telegraph")
 				stage.phase = 1
 				stage.begin_phase()
-				stage.p.position.x = 63.5
-				stage.p.model.rotation.y = -PI/2
-				stage.fight(2)
-				stage.fight(2)
-				expect(stage.p.reversed==0,"cover blocks flash")
-				stage.p.position.x = 67
-				stage.fight(4)
-				stage.fight(2)
-				stage.fight(2)
-				expect(stage.p.reversed>0,"flash reverses controls")
+				stage.fight(1)
+				expect(stage.attack=="throw" and stage.boss.crate.visible,"box overhead")
+				stage.fight(home.cfg.box_warn)
+				expect(stage.boss.shots.size()==1,"released carton")
 				stage.phase = 2
 				stage.begin_phase()
-				expect(stage.actors.filter(func(a):return a.x>50).size()==2,"summoned agents")
+				stage.fight(1)
+				expect(stage.attack=="aim" and stage.boss.camera.visible and stage.boss.shots.is_empty(),"flash tell")
+				stage.fight(home.cfg.flash_warn)
+				expect(stage.attack=="recoil" and stage.boss.shots.size()==1,"pulse fired")
 				stage.finish()
 				expect(home.save.get_value("w01_l5","done",false),"hub unlock")
 				await scene_changed
@@ -124,4 +124,3 @@ func verify() -> void:
 	await frames(145)
 	print("Failures: ",failures)
 	quit(failures)
-

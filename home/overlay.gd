@@ -59,23 +59,42 @@ func _render() -> void:
 		status = "%d  /  %d"%[g.drive.hits,g.c.car_hits]
 		fill = g.drive.clock/g.c.car_duration
 	elif g.idx==4 and g.cp>0:
-		status = "Bowles  %d   ·   %d"%[g.phase+1,g.hp]
-		fill = g.vulnerability/float(g.c.flash_s)
+		status = "Bowles   %d / 3"%mini(3,g.phase+1)
+		fill = g.vulnerability/float(g.c.rest_s)
+	elif g.p.reversed>0:
+		status = tr("Reversed  %d s")%ceili(g.p.reversed)
+		fill = g.p.reversed/g.c.router_s
 	elif not g.lit.is_empty():
 		fill = g.lit.left/g.c.flat_s
 		status = "◉    %.1f s"%g.lit.left
 	elif g.hidden: status = "◌   ✓"
-	elif g.alarm>0: fill = g.alarm/g.c.spot_s
 	elif g.chain>0: fill = g.chain/g.c.chain_s
 	var x := span.x-(265 if Game.touch_mode else 184)
 	canvas.draw_style_box(dialog,Rect2(x,3,179,54))
 	_text(status,Vector2(x+89,36),21,GOLD if fill<0 else AQUA,bold,true)
-	if fill>=0: canvas.draw_line(Vector2(x+10,49),Vector2(x+10+157*clampf(fill,0,1),49),HOT if g.alarm>0 else AQUA,5)
+	if fill>=0: canvas.draw_line(Vector2(x+10,49),Vector2(x+10+157*clampf(fill,0,1),49),AQUA,5)
 	if g.chain>0:
 		var at: Vector2 = (g.cam.unproject_position(g.p.position)-edge)/k
 		for a in g.actors:
 			if absf(a.v.position.x-g.p.position.x)<9 and a.k in ["router","agent","sheep","vacuum"]:
 				canvas.draw_line(at,(g.cam.unproject_position(a.v.position+Vector3.UP)-edge)/k,HOT,3)
+	# Permanent gold is separate from the foil counter for this run.
+	var gold_x := 505.0 if star_max>0 else 382.0
+	canvas.draw_style_box(dialog,Rect2(gold_x,3,118,54))
+	var mark := Vector2(gold_x+26,30)
+	canvas.draw_circle(mark,16,Color("cd7524"),true,-1,true)
+	canvas.draw_circle(mark,13,GOLD,true,-1,true)
+	canvas.draw_circle(mark,8,Color("db8523"),true,-1,true)
+	canvas.draw_circle(mark,4,INK,true,-1,true)
+	_text(str(Home.gold()),Vector2(gold_x+76,38),22,GOLD,bold,true)
+	if not g.exploration.hint.is_empty():
+		var fs := 20
+		var hint: String = g.exploration.hint
+		var width := minf(span.x*.58,bold.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x+42)
+		var at := Vector2(span.x*.5,122 if Game.touch_mode else span.y-59)
+		canvas.draw_style_box(dialog,Rect2(at-Vector2(width*.5,25),Vector2(width,50)))
+		_text(hint,at+Vector2(0,7),fs,GOLD,bold,true)
+	if g.exploration.curtain>0:
+		canvas.draw_rect(Rect2(-edge/k,canvas.size/k),Color(.035,.064,.11,g.exploration.curtain))
 	if g.flash>0: canvas.draw_rect(Rect2(Vector2.ZERO,span),Color(Color.WHITE,g.flash))
 	canvas.draw_set_transform(Vector2.ZERO)
-

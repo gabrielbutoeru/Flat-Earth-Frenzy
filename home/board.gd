@@ -20,9 +20,11 @@ const PRACTICE := Rect2(552,556,174,70)
 const AGAIN := Rect2(735,556,151,70)
 const ARCHIVE := Rect2(13,9,306,57)
 const LANGUAGE := Rect2(1040,9,89,55)
-const BYPASS := Rect2(506,9,192,54)
+const BYPASS := Rect2(460,9,114,54)
+const SHOP := Rect2(585,9,163,54)
+var closet
 const ROLL := preload("res://home/foil.svg")
-const HUB := Rect2(332,9,166,55)
+const HUB := Rect2(304,9,149,55)
 var face := FontVariation.new()
 var heavy := FontVariation.new()
 var world := 0
@@ -132,6 +134,8 @@ func tile(i: int) -> Rect2:
 	return Rect2(34+(i%5)*219,93+floori(i/5.0)*134,207,122)
 
 func hit(q: Vector2) -> String:
+	if SHOP.has_point(q): return "dismiss" if closet else "shop"
+	if closet: return closet.hit(q)
 	if OS.is_debug_build() and BYPASS.has_point(q): return "debug"
 	if ARCHIVE.has_point(q): return "index"
 	if LANGUAGE.has_point(q): return "lang"
@@ -152,7 +156,16 @@ func hit(q: Vector2) -> String:
 	return ""
 
 func click(action: String) -> void:
+	if closet and action!="dismiss":
+		closet.click(action)
+		return
 	match action:
+		"shop":
+			closet = preload("res://home/closet.gd").new()
+			add_child(closet)
+		"dismiss":
+			closet.queue_free()
+			closet = null
 		"debug":
 			if OS.is_debug_build(): Home.debug_bypass = not Home.debug_bypass
 		"index":
@@ -196,7 +209,7 @@ func tap(id: int, pos: Vector2, down: bool) -> void:
 	elif not down and id==pointer:
 		pointer = -2
 		var delta := q-start
-		if not grid and not evidence_open and absf(delta.x)>52 and absf(delta.x)>absf(delta.y)*1.25:
+		if (closet or (not grid and not evidence_open)) and absf(delta.x)>52 and absf(delta.x)>absf(delta.y)*1.25:
 			click("next" if delta.x<0 else "prev")
 		elif delta.length()<30 and pressed==hit(q):
 			click(pressed)
@@ -223,7 +236,12 @@ func _input(e: InputEvent) -> void:
 		var pad: int = e.button_index if e is InputEventJoypadButton else -1
 		var x := int(e.is_action_pressed("ui_right") or key==KEY_D)-int(e.is_action_pressed("ui_left") or key==KEY_A)
 		var y := int(e.is_action_pressed("ui_down") or key==KEY_S)-int(e.is_action_pressed("ui_up") or key==KEY_W)
-		if evidence_open:
+		if closet:
+			if e.is_action_pressed("ui_cancel") or key==KEY_C or pad==JOY_BUTTON_B: click("dismiss")
+			elif x or y: click("next" if x+y>0 else "prev")
+			elif e.is_action_pressed("ui_accept") or pad==JOY_BUTTON_A: click("wear")
+		elif key==KEY_C or pad==JOY_BUTTON_BACK: click("shop")
+		elif evidence_open:
 			if e.is_action_pressed("ui_cancel") or e.is_action_pressed("ui_accept") or key==KEY_H or pad in [JOY_BUTTON_B,JOY_BUTTON_START]: click("close")
 		elif key==KEY_TAB or pad==JOY_BUTTON_Y or (grid and (e.is_action_pressed("ui_cancel") or pad==JOY_BUTTON_B)): click("index")
 		elif e.is_action_pressed("ui_accept") or pad==JOY_BUTTON_A:
@@ -393,6 +411,13 @@ func board() -> void:
 		var x := 576+(i-9.5)*16+(floori(i/5.0)-1.5)*10
 		draw_circle(Vector2(x,511),6 if i==world else 3.4,GOLD if i==world else Color("f0daadd2"),true,-1,true)
 
+func token(p: Vector2,r: float) -> void:
+	draw_circle(p,r,Color("b86b18"),true,-1,true)
+	draw_circle(p,r*.86,GOLD,true,-1,true)
+	draw_circle(p,r*.62,Color("db8523"),true,-1,true)
+	draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.53,0),p+Vector2(0,-r*.39),p+Vector2(r*.53,0),p+Vector2(0,r*.39)]),PAPER)
+	draw_circle(p,r*.19,INK,true,-1,true)
+
 func top_bar() -> void:
 	var inv := 1/unit
 	draw_rect(Rect2(-origin*inv,Vector2(size.x*inv,origin.y*inv+76)),Color("2a1516a0"))
@@ -401,23 +426,26 @@ func top_bar() -> void:
 		draw_polyline(PackedVector2Array([Vector2(48,25),Vector2(36,36),Vector2(48,47)]),GOLD,4,true)
 	else:
 		for i in 4: box(Rect2(26+(i%2)*16,22+(i/2)*16,12,12),GOLD,2)
-	text_at(tr("Worlds" if grid else "Conspiracy board"),Vector2(69,45),29,PAPER,241,false,true)
+	text_at(tr("Worlds" if grid else "Conspiracy board"),Vector2(65,45),28,PAPER,224,false,true)
 	if has_hub():
 		box(HUB.grow(-5),Color("33485a"),9)
 		text_at(tr("Evidence"),HUB.get_center()+Vector2(0,7),20,PAPER,135,true)
 	if OS.is_debug_build():
 		var on := Home.bypassing()
 		box(BYPASS, MINT if on else Color("334958"),12)
-		text_at(tr("Debug · unlimited" if on else "Debug · skip wait"),BYPASS.get_center()+Vector2(0,6),18,INK if on else PAPER,173,true,true)
+		text_at(tr("Debug · unlimited" if on else "Debug · skip wait"),BYPASS.get_center()+Vector2(0,6),18,INK if on else PAPER,101,true,true)
+	box(SHOP,MINT if closet else Color("4a402d"),11)
+	token(Vector2(609,36),16)
+	text_at(tr("Skins")+"  "+str(Home.gold()),Vector2(681,43),20,INK if closet else GOLD,111,true,true)
 	var lives := Home.accounts()
 	var count := "%d / %d"%[lives,Home.cfg.accounts]
 	if lives==0:
 		var seconds := int(Home.save.get_value("profile","refill_at",0))-int(Time.get_unix_time_from_system())-int((Home.cfg.accounts-1)*Home.cfg.refill_s)
 		count = "%02d:%02d"%[seconds/60,seconds%60]
-	draw_circle(Vector2(735,36),19,Color("284454"),true,-1,true)
-	draw_circle(Vector2(735,30),7,MINT,true,-1,true)
-	draw_arc(Vector2(735,47),10,PI,TAU,18,MINT,7,true)
-	text_at(count,Vector2(764,44),23,PAPER,80)
+	draw_circle(Vector2(772,36),19,Color("284454"),true,-1,true)
+	draw_circle(Vector2(772,30),7,MINT,true,-1,true)
+	draw_arc(Vector2(772,47),10,PI,TAU,18,MINT,7,true)
+	text_at(count,Vector2(797,44),20,PAPER,60)
 	draw_line(Vector2(862,20),Vector2(862,50),Color("3b4650"),2)
 	draw_texture_rect(ROLL,Rect2(880,16,43,39),false)
 	text_at(str(Home.save.get_value("profile","foil",0)),Vector2(932,44),23,PAPER,94)
@@ -489,7 +517,8 @@ func _draw() -> void:
 	draw_texture_rect(CORK,Rect2(Vector2.ZERO,size),true)
 	draw_texture_rect(vignette,Rect2(Vector2.ZERO,size),false)
 	pose()
-	if evidence_open: dossier()
+	if closet: closet.paint()
+	elif evidence_open: dossier()
 	elif grid: index_view()
 	else:
 		board()

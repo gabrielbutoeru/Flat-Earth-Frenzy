@@ -75,8 +75,8 @@ msgstr "Livella due ripiani di fila. Occhio alle luci del router."
 msgid "Straighten the ironing board under your feet to launch."
 msgstr "Raddrizza l’asse sotto i piedi per farti lanciare."
 
-msgid "Follow the copper pipes to the hatch."
-msgstr "Segui i tubi di rame fino alla botola."
+msgid "Follow the copper pipes through the open door."
+msgstr "Segui i tubi di rame e attraversa la porta aperta."
 
 msgid "Upstairs"
 msgstr "Al piano di sopra"
@@ -87,8 +87,8 @@ msgstr "Usa Azione sui quadri storti. Scivola sotto i mobili."
 msgid "Hide in the curtains. Running on striped boards makes noise."
 msgstr "Nasconditi nelle tende. Correre sulle assi a righe fa rumore."
 
-msgid "Wait for Mom to look away. Straighten the pictures."
-msgstr "Aspetta che la mamma si giri. Raddrizza i quadri."
+msgid "Dodge the boxes and waves. Watch the guests."
+msgstr "Schiva scatole e onde. Tieni d’occhio le ospiti."
 
 msgid "Climb the stairs to the front door."
 msgstr "Sali le scale fino alla porta."
@@ -132,11 +132,26 @@ msgstr "Entra nel deposito."
 msgid "Dodge the boxes. Hit Bowles while he catches his breath."
 msgstr "Evita le scatole. Colpisci Bowles quando riprende fiato."
 
-msgid "Turn away from the flash or take cover."
-msgstr "Girati o mettiti al riparo dal flash."
+msgid "Jump over the charge. Strike while Bowles rests."
+msgstr "Salta la carica. Colpisci Bowles quando riprende fiato."
 
-msgid "Wake both agents, then wait for the flash."
-msgstr "Sveglia i due agenti e aspetta il flash."
+msgid "Jump the light pulses or take cover. Strike after the burst."
+msgstr "Salta gli impulsi o riparati. Colpisci dopo la raffica."
+
+msgid "Movement reversed!"
+msgstr "Comandi invertiti!"
+
+msgid "Reversed  %d s"
+msgstr "Invertiti  %d s"
+
+msgid "Grab the gold. Leave the red ring before the box drops."
+msgstr "Prendi la moneta ed esci dal cerchio rosso prima che cada la cassa."
+
+msgid "Jump the wave or smash the router!"
+msgstr "Salta l’onda o rompi il router!"
+
+msgid "Hit the cartons to find foil."
+msgstr "Colpisci gli scatoloni per trovare la stagnola."
 
 msgid "Conspiracy board"
 msgstr "Bacheca"
@@ -519,3 +534,54 @@ msgstr "Schiva la carica e colpisci quando l'agente riprende fiato."
 
 msgid "Swipe left, center or right. Jump over cones."
 msgstr "Scorri a sinistra, al centro o a destra. Salta i coni."
+
+msgid "Original Tim"
+msgstr "Tim classico"
+
+msgid "North Pole Leak"
+msgstr "Talpa al Polo Nord"
+
+msgid "Signal Scout"
+msgstr "Caccia ai segnali"
+
+msgid "Skins"
+msgstr "Skin"
+
+msgid "Skin shop"
+msgstr "Negozio skin"
+
+msgid "Equipped"
+msgstr "In uso"
+
+msgid "Owned"
+msgstr "Acquistata"
+
+msgid "Equip"
+msgstr "Indossa"
+
+msgid "Unlock and equip  ·  %d"
+msgstr "Sblocca e indossa  ·  %d"
+
+msgid "%d more coins needed"
+msgstr "Monete mancanti  ·  %d"
+
+msgid "Find coins on high platforms and inside vents."
+msgstr "Trova le monete sulle piattaforme alte e nei condotti."
+
+msgid "Action · Exit vent"
+msgstr "Azione · Esci dal condotto"
+
+msgid "Action · Enter vent"
+msgstr "Azione · Entra nella grata"
+
+msgid "Use Action at the yellow handle."
+msgstr "Usa Azione vicino alla maniglia gialla."
+
+msgid "Cross the duct and jump for the coins."
+msgstr "Attraversa il condotto e salta per le monete."
+
+msgid "Dead end · Return to the left grate"
+msgstr "Vicolo cieco · Torna alla grata a sinistra"
+
+msgid "Gold coins unlock skins on the board."
+msgstr "Sblocca le skin in bacheca con le monete d’oro."

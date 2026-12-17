@@ -43,7 +43,9 @@ func setup(level, x: float) -> void:
 	ball = level.art.model("cellar_orb")
 	level.kit.add_child(ball)
 	step = level.kit.solid(x,0,1.7*radius,.14)
-	step.get_child(0).shape.size.z = radius*1.7
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	step.get_child(0).shape = sphere
 	reset()
 
 func reset() -> void:
@@ -104,9 +106,9 @@ func tick(level, dt: float) -> void:
 	shade.position = Vector3(x,level.surface_height(x)+.048,0)
 	shade.scale = Vector3(size*1.17,1,size*.95)
 	shade.rotation.z = ramp.v.rotation.z if x>=ramp.x-4 else 0.0
-	var top := ball.position.y+size
-	step.position = Vector3(x,top-.07,0)
-	step.collision_layer = 1 if flat and p.position.y>=top-.08 and p.velocity.y<=0 else 0
+	step.position = ball.position
+	step.collision_layer = 1 if flat and size>.01 else 0
+	if flat: (step.get_child(0).shape as SphereShape3D).radius = maxf(.01,size)
 	if flat or hit or remaining<1.15: return
 	# Closest point on Tim's vertical capsule, measured after rolling.
 	var near := p.position

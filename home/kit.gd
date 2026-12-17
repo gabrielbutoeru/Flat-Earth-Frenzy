@@ -170,21 +170,19 @@ func prop(kind: String, x: float,y: float,z := 0.0) -> Node3D:
 			for i in [-1,1]:
 				part(p,ROSE,i*.31,.47,.59,.22,.15,.09,"o")
 				if kind=="router": part(p,INK,i*.7,1.22,0,.08,1.08,.08,"c",-.23*i)
-		"mom","agent","bowles","sheep","cat":
-			var mom := kind=="mom"
+		"agent","bowles","sheep","cat":
 			var sheep := kind=="sheep"
-			var suit := "975295" if mom else (MILK if sheep else INK)
+			var suit := MILK if sheep else INK
 			for i in [-1,1]:
 				part(p,INK,i*.24,.34,0,.32,.68,.45,"c")
 				part(p,suit,i*.58,1.07,0,.34,.92,.44,"o",i*.35)
 			part(p,suit,0,1.02,0,1.22,1.36,.91,"o")
-			part(p,ROSE if not mom else GOLD,0,1.15,.46,.17,.62,.12,"b",.12)
+			part(p,ROSE,0,1.15,.46,.17,.62,.12,"b",.12)
 			part(p,WOOD if sheep else "ffa574",0,1.95,0,1.15,1.19,1.09,"o")
-			part(p,WOOD if mom else suit,0,2.35,0,1.32,.58,1.23,"o")
-			if mom: part(p,WOOD,.31,2.66,-.13,.77,.77,.77,"o")
+			part(p,suit,0,2.35,0,1.32,.58,1.23,"o")
 			for i in [-1,1]:
 				part(p,INK,i*.24,1.98,.49,.43,.33,.23,"o")
-				part(p,MINT if mom else "6395b4",i*.25,2.04,.59,.21,.08,.05,"o")
+				part(p,"6395b4",i*.25,2.04,.59,.21,.08,.05,"o")
 				if sheep: part(p,MILK,i*.6,2.2,0,.54,.42,.38,"o")
 			part(p,"f57457",0,1.8,.54,.33,.24,.26,"o")
 			if kind == "bowles":

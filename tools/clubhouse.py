@@ -3,6 +3,7 @@ from math import tau,pi,cos,sin
 def build(lib):
     globals().update({k:lib[k] for k in ('box','panel','case','cyl','lathe','orb','link','disc','vertex','face','finish')})
     billiards()
+    billiards(False)
     keepsakes()
     carpet()
     disguise()
@@ -10,7 +11,7 @@ def build(lib):
     highway()
     crossover()
 
-def billiards():
+def billiards(racked=True):
     for k in [-1,1]:
         for j in [-1,1]:
             lathe((k*1.74,0,j*.776),[(0,.24,.24),(.109,.251,.251),(.18,.167,.167),(.65,.216,.216),(.95,.29,.29)],'cocoa',12)
@@ -27,11 +28,12 @@ def billiards():
         for k in range(-3,4):
             if k:cyl((.528*k,1.377,1.131*j),.028,.028,.018,'cream',8)
     for i,(x,z) in enumerate([(-1.09,.24),(.39,0),(.576,.12),(.576,-.12),(.78,-.235),(.78,0),(.78,.235),(1.54,.414),(-.19,-.602)]):
+        if not racked:break
         orb((x,1.361,z),(.101,)*3,['cream','gold','rose','sky','mint','ink','coral','cream','butter'][i],14,m=8)
         if i:disc(x,1.373,z+.096,.038,.011,'cream')
     link((-1.71,1.413,.918),(1.52,1.412,.722),.044,'birch',.023)
     link((-1.96,1.413,.933),(-1.07,1.413,.879),.052,'coral')
-    finish('billiard')
+    finish('billiard' if racked else 'pool')
 
 def keepsakes():
     for x,z,h in [(-.61,-.18,.85),(.66,.035,.68)]:
@@ -203,4 +205,3 @@ def crossover():
         box((0,1.61+i*.078,1.882-i*.132),(1.349,.012,.014),'navy')
     link((.584,1.598,1.914),(-.188,1.734,1.692),.028,'ink')
     finish('summit')
-

@@ -26,20 +26,17 @@ var charge := 0
 var prop_list: Array[Dictionary] = []
 var shelves: Array[Dictionary] = []
 var actors: Array[Dictionary] = []
-var shots: Array[Dictionary] = []
+var attic
 var cover: Array[float] = []
 var lit := {}
 var hidden := false
-var alarm := 0.0
-var spotted := false
+var exploration := preload("res://home/exploration.gd").new()
+var markers := preload("res://home/waypoints.gd").new()
 var phase := 0
 var hp := 0
-var boss_clock := 0.0
 var vulnerability := 0.0
 var attack := ""
-var boxes := 0
-var alternate := false
-var boss: Node3D
+var boss
 var chase: Node3D
 var drive
 var neighborhood
@@ -48,6 +45,7 @@ var chain := 0.0
 var flash := 0.0
 var tip_time := 0.0
 var intro_step := 0
+var lessons := {}
 
 func _ready() -> void:
 	idx = Home.selected
@@ -126,6 +124,8 @@ func _ready() -> void:
 	cam.far = c.view.far
 	add_child(cam)
 	build()
+	add_child(exploration)
+	exploration.setup(self)
 	var instance = preload("res://player/player.tscn").instantiate()
 	instance.set_script(Tim)
 	p = instance
@@ -219,32 +219,37 @@ func build() -> void:
 				visual.position = Vector3(x,y,0)
 			var angle: float = atan(.25) if kind=="ramp" else deg_to_rad(c.tilt)
 			visual.rotation.z = angle if kind!="spring" else 0
-			var body := kit.solid(x,y,8.28 if kind=="ramp" else (2.96 if kind=="spring" else 4),.24)
-			body.collision_layer = 0 if kind=="shelf" else 1
-			if kind!="ramp": (body.get_child(0).shape as BoxShape3D).size.z = 2.37
+			var width := 8.24 if kind=="ramp" else 3.97
+			var height := .24 if kind=="ramp" else (.30 if kind=="spring" else .33)
+			var body := kit.solid(x,y,width,height)
+			var shape := body.get_child(0) as CollisionShape3D
+			if kind!="ramp": (shape.shape as BoxShape3D).size.z = 2.37
+			# Rotate around the visible top surface, keeping the shape underneath.
+			body.position = visual.position
+			shape.position.y = -height*.5
+			body.rotation.z = visual.rotation.z
+			if kind=="spring": spring_lip(x,y)
 			shelves.append({"kind":kind,"x":x,"y":y,"v":visual,"body":body,"angle":angle,"left":0.0,"back":0.0})
 	for a in d.ledges:
-		var body := kit.solid(a[0],a[1],a[2],.22,true)
+		var body := kit.solid(a[0],a[1],a[2],.275,true)
+		body.position.z = a[3] if a.size()>3 else 0
 		(body.get_child(0).shape as BoxShape3D).size.z = 2.4
-		body.collision_layer = 0
-		art.add_deck(a[0],a[1],0,a[2],ground(a[0]))
-	for x in d.cp:
-		if x<=0: continue
-		kit.part(kit,Kit.INK,x,ground(x)+1.4,-1.7,.11,2.8,.11)
-		kit.part(kit,Kit.MINT,x+.52,ground(x)+2.35,-1.7,1.08,.72,.14)
-		kit.part(kit,Kit.GOLD,x,ground(x)+2.9,-1.7,.28,.28,.28,"o")
-	if d.has("door"):
-		var exit_door := art.model(d.door[0])
-		kit.add_child(exit_door)
-		exit_door.position = Vector3(d.exit,ground(d.exit),d.door[1])
+		art.add_deck(a[0],a[1],body.position.z,a[2],ground(a[0]))
+	add_child(markers)
+	markers.setup(self)
 	for a in d.items:
 		var k: String = a[0]
 		var x := float(a[1])
 		var y := ground(x)
 		var key := k+str(int(x))
+		# Preserve the IDs of evidence moved to the new side routes.
+		if k=="proof":
+			if idx==0 and x==95: key="proof93"
+			if idx==2 and x==92: key="proof90"
 		var extra := float(a[2]) if a.size()>2 else 0.0
-		if k in ["agent","mom","ball","drop"]:
-			create_actor(k,x,extra,a[3] if a.size()>3 else 0.0)
+		if k in ["agent","ball","drop"]:
+			if k=="drop": create_actor(k,x,a[3],extra)
+			else: create_actor(k,x,extra,a[3] if a.size()>3 else 0.0)
 			continue
 		if k in ["proof","file","recipe","cat","clue","health"]:
 			if not collected.has(key):
@@ -323,42 +328,54 @@ func build() -> void:
 		chase.scale = Vector3.ONE*3
 		chase.position = Vector3(-7,3,0)
 	if idx==4:
-		boss = Node3D.new()
+		boss = preload("res://home/bowles.gd").new()
 		kit.add_child(boss)
-		boss.position.x = d.boss_x
-		var chief := AgentRedact.MODEL.instantiate() as Node3D
-		chief.scale = Vector3.ONE*2.88
-		boss.add_child(chief)
-		var rig := CharacterRig.new()
-		boss.add_child(rig)
-		rig.setup(chief)
-		rig.head_tilt.arm_weight = 1.0
-		rig.head_tilt.arm_side_angle = deg_to_rad(13)
-		rig.play("Idle_B")
-		art.add_shadow(boss,1.32,.052)
-		kit.part(boss,Kit.GOLD,-.19,1.49,.394,.153,.213,.042,"b",-.15)
-		boss.rotation.y = -.78
+		boss.setup(self)
 	kit.bake()
 	art.rolls(64)
 
+func spring_lip(x: float, y: float) -> void:
+	# A solid approach bevel lets a walking player mount the full-width pad.
+	var rise: float = c.spring_height
+	var run := .82
+	var length := Vector2(run,rise).length()
+	var angle := atan2(rise,run)
+	var at := Vector3(x-1.984-run*.5,y-rise*.5,0)
+	var lip := art.model("landing")
+	kit.add_child(lip)
+	lip.scale = Vector3(length/3,.48,.96)
+	lip.rotation.z = angle
+	lip.position = at
+	var body := kit.solid(at.x,at.y,length,.13)
+	body.rotation.z = angle
+	body.position = at
+	var shape := body.get_child(0) as CollisionShape3D
+	shape.position.y = -.065
+	(shape.shape as BoxShape3D).size.z = 2.29
+
 func build_trails() -> void:
-	# Divert a few existing rolls onto the optional platforms. IDs and level totals stay stable.
+	# Foil stays on the main path. Off-route landings award gold.
 	var stride: float = (float(d.exit)-3)/d.foil
-	for a in d.orbit.decks:
-		var mid := roundi((a[0]-2)/stride)
-		for j in [-1,0,1]:
-			trails[mid+j] = Vector3(a[0],ground(a[0])+a[2]+.92,a[1])
+	var reserved := {}
+	if d.has("cartons"):
+		attic = preload("res://home/attic.gd").new()
+		add_child(attic)
+		attic.setup(self,stride)
+		reserved = attic.reserved
 
 	# Compact the trail into actual bundles. Preserve individual saved foil IDs.
 	var i := 0
 	while i<d.foil:
+		if reserved.has(i):
+			i += 1
+			continue
 		var x := 2+stride*i
 		var amount := 1
 		var limit := 4 if d.has("crossing") and absf(x-d.crossing.x)<4 else 3
 		if trails.has(i):
 			while i+amount<d.foil and trails.get(i+amount)==trails[i]: amount += 1
 		else:
-			while amount<limit and i+amount<d.foil and not trails.has(i+amount) and ground(x+amount*stride)==ground(x):
+			while amount<limit and i+amount<d.foil and not reserved.has(i+amount) and not trails.has(i+amount) and ground(x+amount*stride)==ground(x):
 				amount += 1
 		bundles[i] = amount
 		i += amount
@@ -453,6 +470,7 @@ func pickups() -> void:
 			prop_list.erase(a)
 
 func context_action() -> bool:
+	if exploration.interact(): return true
 	for a in prop_list:
 		if a.k=="panel" and absf(p.position.z)<=c.range_m and absf(p.position.x-a.x)<=c.range_m:
 			a.body.collision_layer = 0
@@ -473,7 +491,6 @@ func context_action() -> bool:
 		a.left = float(c.flat_s)
 		a.back = 0.0
 		a.v.rotation.z = 0
-		a.body.collision_layer = 0 if a.kind=="shelf" else 1
 		a.body.rotation.z = 0
 		if a.kind=="spring" and dz<.25 and absf(p.position.x-a.x)<2.33 and absf(p.position.y-a.y)<.8:
 			p.bounce(c.spring_velocity)
@@ -484,12 +501,9 @@ func context_action() -> bool:
 func release_shelf() -> void:
 	lit.left = 0.0
 	lit.back = float(c.return_s)
-	if lit.kind=="shelf": lit.body.collision_layer = 0
 	lit = {}
 
 func platforms(dt: float) -> void:
-	for b in get_tree().get_nodes_in_group("home_ledge"):
-		b.collision_layer = 1 if p.position.y>=b.position.y+.05 and p.velocity.y<=0 else 0
 	for a in shelves:
 		if a.left>0:
 			a.left -= dt
@@ -499,12 +513,7 @@ func platforms(dt: float) -> void:
 			a.v.rotation.z = lerpf(a.angle,0,a.back/c.return_s)
 		if a.kind=="spring":
 			a.v.material_override = art.active_satin if a.left>0 else art.satin
-		if a.kind=="shelf":
-			a.body.collision_layer = 1 if a.left>0 and p.position.y>=a.y-.07 and p.velocity.y<=0 else 0
-		if a.kind=="ramp":
-			a.body.rotation.z = a.v.rotation.z
-			a.body.position.y = a.y-.12
-			a.v.position.y = a.body.position.y+.12
+		a.body.rotation.z = a.v.rotation.z
 
 func create_actor(k: String,x: float,span := 0.0, z := 0.0) -> void:
 	if k=="ball":
@@ -524,11 +533,26 @@ func create_actor(k: String,x: float,span := 0.0, z := 0.0) -> void:
 		guard.awakened.connect(on_awakened.bind(guard))
 		kit.add_child(guard)
 		return
-	var v := kit.prop(k,x,ground(x))
-	if k=="mom":
-		art.add_shadow(v,1.15,.077)
-		v.add_child(art.field_of_view(c.vision,c.view_deg))
-	actors.append({"k":k,"x":x,"span":span,"v":v,"t":0.0,"dir":-1.0,"fall":false})
+	if k=="drop":
+		var crate := art.model("packing")
+		kit.add_child(crate)
+		crate.position = Vector3(x,ground(x)+c.drop_height,z)
+		var ring := MeshInstance3D.new()
+		var rim := TorusMesh.new()
+		rim.inner_radius = .91
+		rim.outer_radius = 1.03
+		rim.rings = 28
+		rim.ring_segments = 5
+		ring.mesh = rim
+		var color := StandardMaterial3D.new()
+		color.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		color.albedo_color = Color("ff5348")
+		ring.material_override = color
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		kit.add_child(ring)
+		ring.position = Vector3(x,ground(x)+.127,z)
+		color.albedo_color = Color("ffc13a")
+		actors.append({"k":k,"x":x,"v":crate,"ring":ring,"t":0.0,"fall":false,"warning":span})
 
 func on_awakened(guard: Node3D) -> void:
 	for a in actors:
@@ -540,136 +564,90 @@ func on_awakened(guard: Node3D) -> void:
 func wake(a: Dictionary) -> void:
 	if a.k=="agent": a.v.hit_by_weapon(p.global_position)
 
-func shoot(origin: Vector3,vel: Vector3,gravity: float) -> void:
-	var v := kit.prop("box" if gravity else "health",origin.x,origin.y)
-	v.scale *= .72
-	shots.append({"v":v,"vel":vel,"g":gravity,"life":3.0})
-
 func enemies(dt: float) -> void:
-	spotted = false
+	if d.has("guest_routes"): creaks()
 	for a in actors.duplicate():
 		if a.k=="ball":
 			a.delivery.tick(self,dt)
 			continue
 		var v: Node3D = a.v
+		if idx==0 and not lessons.has(a.k) and a.x>=p.position.x and a.x-p.position.x<c.lesson_distance:
+			lessons[a.k] = true
+			var tip := tr("Jump on the agent or use Action to swing.") if a.k=="agent" else tr("Grab the gold. Leave the red ring before the box drops.")
+			Game.show_message(tip,c.lesson_s)
 		if a.k=="agent":
 			var active: bool = absf(v.position.x-p.position.x)<c.guard_radius
 			v.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 			v.visible = active
 			continue
-		if absf(v.position.x-p.position.x)>22: continue
-		var dx := p.position.x-v.position.x
-		var dy := p.position.y-v.position.y
-		var dz := absf(p.position.z-v.position.z)
-		var k: String = a.k
-		a.t += dt
-		if k=="drop":
-			if not a.fall:
-				v.position.y = ground(a.x)+6
-				if absf(dx)>3 or dz>1.3: a.t = 0.0
-				v.rotation.z = .13*sin(a.t*25)
-				if a.t>=c.drop_warn: a.fall = true
-			else:
-				v.position.y -= dt*10
-				if dz<1 and absf(dx)<.93 and absf(dy)<1.3: p.take_damage(v.position)
-				if v.position.y<=ground(a.x): a.fall = false; a.t = 0.0
-			continue
-		if k=="mom":
-			for tile in d.items:
-				if tile[0]=="noise" and absf(tile[1]-p.position.x)<1.5 and absf(dx)<10 and absf(p.velocity.x)>c.move:
-					a.dir = signf(dx)
-			v.rotation.y = a.dir*.65
-			v.get_child(-1).rotation.y = -v.rotation.y+(PI if a.dir<0 else 0)
-			var offset := Vector2(dx,Vector2(dy-1,dz).length())
-			if dx*a.dir>0 and offset.length()<c.vision and offset.y<absf(dx)*tan(deg_to_rad(c.view_deg/2)) and not hidden:
-				spotted = true
-			if (v.position.x-a.x)*a.dir>a.span: a.dir *= -1
-			v.position.x += a.dir*c.patrol_speed*dt
-			v.position.y = ground(v.position.x)
-	alarm = alarm+dt if spotted else 0.0
-	if alarm>=c.spot_s: retry(false)
-	for b in shots.duplicate():
-		b.life -= dt
-		b.vel.y -= b.g*dt
-		b.v.position += b.vel*dt
-		b.v.rotation.z += dt*5
-		if b.v.position.distance_to(p.position+Vector3.UP*.75)<.88:
-			p.take_damage(b.v.position)
-			b.life = 0.0
-		if b.life<=0 or b.v.position.y<ground(b.v.position.x):
-			b.v.queue_free()
-			shots.erase(b)
+		if a.k=="drop": falling_box(a,dt)
 
-func summon() -> void:
-	if phase==2:
-		for i in int(c.agent_count): create_actor("agent",60.0+i*6)
+func falling_box(a: Dictionary,dt: float) -> void:
+	var v: Node3D = a.v
+	var delta := p.position-v.position
+	var floor_y := ground(a.x)
+	if a.t<0:
+		a.t = minf(0,a.t+dt)
+		if a.t==0: v.show()
+		return
+	if not a.fall:
+		if a.t==0:
+			if absf(delta.x)>c.drop_trigger or absf(delta.z)>1.30: return
+			a.ring.material_override.albedo_color = Color("ff3349")
+		a.t += dt
+		var progress: float = minf(1,a.t/a.warning)
+		a.ring.scale = Vector3.ONE*(1+.115*sin(progress*24))
+		v.rotation.z = .14*sin(progress*24)
+		v.position.y = floor_y+c.drop_height-progress*.89
+		if a.t>=a.warning: a.fall = true
+		return
+	v.position.y -= dt*c.drop_speed
+	if absf(delta.z)<1 and absf(delta.x)<.93 and absf(delta.y)<1.3: p.take_damage(v.position)
+	if v.position.y<=floor_y:
+		a.ring.material_override.albedo_color = Color("ffc13a")
+		a.ring.scale = Vector3.ONE
+		v.hide()
+		v.position.y = floor_y+c.drop_height
+		v.rotation.z = 0
+		a.fall = false
+		a.t = -c.drop_rest
+
+func creaks() -> void:
+	if hidden or absf(p.velocity.x)<=c.move or not p.is_on_floor() or absf(p.position.z)>1.77: return
+	for tile in d.items:
+		if tile[0]!="noise" or absf(tile[1]-p.position.x)>1.5: continue
+		var distance: float = c.noise_range
+		var nearest
+		for a in actors:
+			if a.k!="agent": continue
+			var gap: float = a.v.position.distance_to(p.position)
+			if gap<distance:
+				distance = gap
+				nearest = a.v
+		if nearest: nearest.hear(p.position)
+		return
 
 func begin_phase() -> void:
-	hp = int(c.phase_hp)
-	boss_clock = 1
-	attack = "ready"
-	vulnerability = 0
-	alternate = false
-	summon()
+	boss.begin()
 
 func fight(dt: float) -> void:
-	if phase>=3 or cp==0: return
-	boss_clock -= dt
-	flash = maxf(0,flash-dt)
-	var dx := p.position.x-boss.position.x
-	if vulnerability>0:
-		vulnerability -= dt
-		boss.rotation.z = .12*sin(elapsed*12)
-		var stomp := absf(dx)<1.25 and p.position.y>2.05 and p.position.y<3.36 and p.velocity.y<0
-		if (phase!=2 or actors.all(func(a):return a.k!="agent" or a.x<50)) and (p.weapon_covers(boss.position+Vector3.UP) or stomp):
-			hp -= 1
-			Sfx.play(Sfx.ENEMY_DEFEAT)
-			if stomp: p.stomp_bounce()
-			vulnerability = 0
-			boss_clock = .9
-			if hp==0:
-				phase += 1
-				if phase==3:
-					create_tween().tween_property(boss,"position:x",d.exit+11,1.1)
-					if not failed: collect("file")
-					finish()
-				else:
-					begin_phase()
-					checkpoint()
-		return
-	boss.rotation.z = 0
-	if absf(dx)<1.14 and p.position.y<2.6: p.take_damage(boss.position)
-	if boss_clock>0: return
-	match attack:
-		"ready":
-			if phase==1 or (phase==2 and alternate):
-				attack = "flash"
-				boss_clock = c.flash_warn
-				kit.part(boss,Kit.GOLD,0,1.77,.8,.69,.52,.45)
-			else:
-				attack = "throw"
-				boxes = int(c.volley)
-				boss_clock = c.box_warn
-				kit.part(boss,Kit.EDGE,0,3.05,.1,1,1,.95)
-			alternate = not alternate
-		"throw":
-			shoot(boss.position+Vector3.UP*3.6,Vector3(dx,4,0),14)
-			boxes -= 1
-			boss_clock = c.box_interval
-			if boxes>0: return
-			boss.get_child(-1).queue_free()
-			if phase!=2: vulnerability = c.rest_s
-			attack = "ready"
-		"flash":
-			flash = .25
-			boss.get_child(-1).queue_free()
-			var protected := cover.any(func(x):return absf(x-p.position.x)<2.5 and x>p.position.x and p.position.y<1.0)
-			if not protected and -p.model.global_basis.z.x*dx<0:
-				p.reversed = c.flash_s
-			vulnerability = c.flash_s
-			attack = "ready"
+	if phase<3 and cp>0 and p.position.x>=d.cp[0]-1: boss.tick(dt)
+
+func boss_hit() -> void:
+	hp -= 1
+	Sfx.play(Sfx.ENEMY_DEFEAT)
+	if hp>0: return
+	phase += 1
+	if phase==3:
+		create_tween().tween_property(boss,"position:x",d.exit+11,1.1)
+		if not failed: collect("file")
+		finish()
+	else:
+		boss.begin(true)
+		checkpoint()
 
 func checkpoint() -> void:
+	markers.raise_flag(cp)
 	if practice:
 		welcome()
 		return
@@ -687,21 +665,21 @@ func retry(death: bool) -> void:
 	if not practice and not Home.can_attempt():
 		Game.go_to_menu()
 		return
-	if idx==4 and cp>0:
-		for a in actors.duplicate():
-			if a.x>50:
-				a.v.queue_free()
-				actors.erase(a)
-		if attack in ["flash","throw"]: boss.get_child(-1).queue_free()
-		begin_phase()
-	for b in shots: b.v.queue_free()
-	shots.clear()
+	if idx==4 and cp>0: begin_phase()
+	if attic: attic.reset()
 	if idx==2:
 		if not lit.is_empty(): release_shelf()
 		for a in actors:
 			if a.k=="ball": a.delivery.reset()
 	for actor in actors:
 		if actor.k=="agent": actor.v.restart_patrol()
+		if actor.k=="drop":
+			actor.t = 0.0
+			actor.fall = false
+			actor.v.position.y = ground(actor.x)+c.drop_height
+			actor.v.rotation.z = 0
+			actor.v.show()
+			actor.ring.material_override.albedo_color = Color("ffc13a")
 	p.spawn_point = spawn()
 	p.respawn()
 	p._invincible = c.invulnerable
@@ -709,7 +687,6 @@ func retry(death: bool) -> void:
 	p.reversed = 0
 	if death: Game.heal(c.health)
 	orbit.reset()
-	alarm = 0
 	if idx==3:
 		if cp<2: drive.start(cp)
 		elif cp==2: chase.position.x = -7
@@ -749,9 +726,12 @@ func orbit_drag(delta: Vector2) -> void:
 		orbit.drag(delta,get_viewport().get_visible_rect().size.y)
 
 func follow(dt: float) -> void:
+	if exploration.inside:
+		exploration.frame_duct()
+		return
 	var x := p.position.x
 	var aim := Vector3(x+2,p.position.y+1.6,0)
-	var arena := idx==4 and cp>0
+	var arena: bool = idx==4 and cp>0 and x>=d.cp[0]-1
 	if arena: aim = Vector3(62,2,0)
 	var pos := aim+Vector3(0,2.4 if arena else 2.0,18.0 if arena else 15.5)
 	var pitch := .13
@@ -811,12 +791,14 @@ func _physics_process(dt: float) -> void:
 	if idx==3 and cp<2:
 		drive.tick(dt)
 		return
+	exploration.tick()
+	if exploration.inside or exploration.switching: return
 	if neighborhood and neighborhood.tick(p.position,elapsed) and p._invincible<=0:
 		retry(true)
 		return
 	var x := p.position.x
 	if idx==0 and cp==0:
-		if intro_step<2 and x>=17:
+		if intro_step<2 and exploration.taught and x>=22:
 			intro_step = 2
 			Game.show_message(tr(d.tips[0])+("  ⚡" if Game.touch_mode else "  [F / J]"),3.7)
 		elif intro_step==0 and x>=5:
@@ -826,10 +808,9 @@ func _physics_process(dt: float) -> void:
 		cp += 1
 		if idx==4: begin_phase()
 		checkpoint()
-	if cp>0:
-		p.position.x = maxf(p.position.x,spawn().x-1.1)
 	platforms(dt)
 	pickups()
+	if attic: attic.tick(dt)
 	chain = maxf(0,chain-dt)
 	enemies(dt*.18 if chain>0 else dt)
 	if idx==4: fight(dt)
@@ -842,4 +823,4 @@ func _physics_process(dt: float) -> void:
 	if idx==3 and cp>=3: chase.hide()
 	if idx==2 and actors.any(func(a):return a.k=="agent" and a.x>=d.forecourt[0]):
 		p.position.x = minf(p.position.x,d.exit-5.0)
-	if idx!=4 and x>=d.exit and p.position.x>=d.exit: finish()
+	if idx!=4 and x>=d.exit and p.position.x>=d.exit and markers.through(p.position): finish()

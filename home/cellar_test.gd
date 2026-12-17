@@ -124,8 +124,9 @@ func test() -> void:
 	var x0: float = load1.ball.position.x
 	await tick(44)
 	check(game.health==3 and is_equal_approx(x0,load1.ball.position.x),"safe parked ball")
-	await position_tim(x0)
-	stage.p.position.y = load1.ball.position.y+load1.radius+.16
+	# The stopped load has a solid volume. Start the fall above its crown.
+	stage.p.position = load1.ball.position+Vector3.UP*(load1.radius+.16)
+	stage.p.reset_physics_interpolation()
 	stage.p.velocity = Vector3.ZERO
 	await tick(26)
 	check(stage.p.is_on_floor() and absf(stage.p.position.y-load1.ball.position.y-load1.radius)<.04,"stand on the ball")
