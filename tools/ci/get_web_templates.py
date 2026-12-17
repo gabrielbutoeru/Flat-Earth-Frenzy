@@ -2,7 +2,7 @@
 che servono per l'export web senza thread, leggendo lo zip remoto a pezzi
 (richieste HTTP Range): pochi MB invece dell'intero pacchetto da oltre 1 GB.
 
-Uso: python get_web_templates.py <versione> <cartella di destinazione> [web|android]
+Uso: python get_web_templates.py <versione> <cartella di destinazione> [web|android|windows]
      es. python get_web_templates.py 4.7.2 ~/.local/share/godot/export_templates/4.7.2.stable
 Il terzo argomento sceglie la piattaforma (predefinita: web).
 """
@@ -15,6 +15,7 @@ import zipfile
 TEMPLATES = {
     "web": ("web_nothreads_release.zip", "web_nothreads_debug.zip", "version.txt"),
     "android": ("android_release.apk", "android_debug.apk", "version.txt"),
+    "windows": ("windows_release_x86_64.exe", "windows_debug_x86_64.exe", "version.txt"),
 }
 
 

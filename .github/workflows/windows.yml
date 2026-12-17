@@ -1,0 +1,83 @@
+# Esporta l'eseguibile Windows con Godot a ogni push su main (o a mano dalla scheda Actions).
+# Il gioco è un unico .exe (il .pck è incorporato). Si scarica:
+#   - dalla pagina della run, sezione "Artifacts" (serve essere loggati su GitHub);
+#   - dalla release "windows-latest", aggiornata a ogni push.
+# L'exe non è firmato: al primo avvio Windows SmartScreen può avvisare
+# ("Ulteriori informazioni" > "Esegui comunque").
+name: Esporta l'exe Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # per aggiornare la release "windows-latest"
+
+concurrency:
+  group: windows
+  cancel-in-progress: true
+
+env:
+  # Deve essere la stessa versione usata nell'editor.
+  GODOT_VERSION: 4.7.2
+  EXE_NAME: FlatEarthFrenzy.exe
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot e template dalla cache
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-windows
+
+      - name: Scarica Godot e i template Windows
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+          python3 tools/ci/get_web_templates.py "$GODOT_VERSION" \
+            "~/.local/share/godot/export_templates/${GODOT_VERSION}.stable" windows
+
+      - name: Importa le risorse del progetto
+        # La cartella .godot non è nel repository: va ricreata qui.
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Esporta l'exe
+        run: |
+          mkdir -p build/windows
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" "build/windows/${EXE_NAME}" 2>&1 | tee export.log
+          test -s "build/windows/${EXE_NAME}" || { echo "Export fallito: manca l'exe"; exit 1; }
+          if grep -q "ERROR" export.log; then echo "::warning::L'export ha segnalato degli errori, vedi il log"; fi
+          ls -la build/windows
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flat-earth-frenzy-windows-${{ github.run_number }}
+          path: build/windows/${{ env.EXE_NAME }}
+          retention-days: 14
+
+      - name: Aggiorna la release "windows-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Exe Windows della build #${{ github.run_number }} (commit ${GITHUB_SHA::7})."
+          if gh release view windows-latest >/dev/null 2>&1; then
+            gh release upload windows-latest "build/windows/${EXE_NAME}" --clobber
+            gh release edit windows-latest --notes "$notes"
+          else
+            gh release create windows-latest "build/windows/${EXE_NAME}" \
+              --prerelease --title "Windows (ultima build)" --notes "$notes" --target "$GITHUB_SHA"
+          fi
