@@ -140,10 +140,10 @@ def palm():
             row=[]
             for k in (-1,0,1):
                 h=.716+(y+.974)*f-(.717+.11*(i%3))*f**3+(.064 if k==0 else 0)*sin(f*pi)
-                row.append(vertex((t*cos(a)-w*k*sin(a),h,t*sin(a)+w*k*cos(a))))
+                row.append([vertex((t*cos(a)-w*k*sin(a),h+dh,t*sin(a)+w*k*cos(a))) for dh in (0,.007)])
             if prev:
                 for k in (0,1):
-                    face((prev[k],prev[k+1],row[k+1],row[k]),'aqua' if i%3 else 'mint',soft=True)
-                    face((prev[k+1],prev[k],row[k],row[k+1]),'aqua',soft=True)
+                    face((prev[k][1],prev[k+1][1],row[k+1][1],row[k][1]),'cream',soft=True)
+                    face((prev[k+1][0],prev[k][0],row[k][0],row[k+1][0]),'cream',soft=True)
             prev=row
     finish('parlor_plant')

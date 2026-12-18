@@ -36,7 +36,7 @@ void fragment() {
 	if(id==16. || id==17.) {
 		float axis = abs(up)>.65 ? local.z : local.x+local.z*.82;
 		float rib = axis*49.;
-		base *= .967+.156*cos(rib)*(1.-smoothstep(.76,3.8,fwidth(rib)));
+		base *= .97+.204*cos(rib)*(1.-smoothstep(.76,3.8,fwidth(rib)));
 	}
 	if(id<8.) {
 		vec2 grain_uv = vec2(local.x+.32*local.z,local.y+.72*local.z);
@@ -71,9 +71,25 @@ void fragment() {
 		ALBEDO *= mix(vec3(.44,.366,.382),vec3(.929,.936,.975),bounce);
 		glow += vec3(1.0,.57,.21)*pool*(base*.5+.013);
 		glow += vec3(1.,.51,.153)*exp(-dot(d,d)*1.95)*.243;
+		vec3 offset = (local-vec3(0.,6.04,.42))*vec3(.467,.94,.691);
+		float scatter=exp(-dot(offset,offset)*.657);
+		glow+=vec3(.377,.224,.103)*scatter;
 		// Floor contact under the feet and the TV console.
 		if(id==22.) ALBEDO*=mix(.53,1.,smoothstep(2.39,3.141,local.z));
 	}
+	if (room && id==40.) {
+		// Golden diffusion in the panes with a cooler falloff along the upper edge.
+		float top=smoothstep(5.84,6.83,local.y);
+		glow+=mix(vec3(1.68,1.21,.642),vec3(.237,.276,.37),top);
+	}
+	if(room && id==9.) {
+		float plank=fract(local.x*1.94);
+		float groove=(1.-smoothstep(.0,.051,min(plank,1.-plank)))*(1.-smoothstep(.06,.27,fwidth(local.x)));
+		ALBEDO=mix(ALBEDO,vec3(.191,.369,.266)*COLOR.rgb,.47)*(1.-.33*groove);
+	}
+	if(room && id==31.) ALBEDO=mix(ALBEDO,vec3(.386,.549,.436)*COLOR.rgb,.69);
+	if(room && id==30.) ALBEDO=mix(ALBEDO,vec3(.925,.791,.568)*COLOR.rgb,.69);
+	if(room && id==10. && local.y>4.8) glow+=base*.145;
 	if (id==48.0 || id==49.0 || (id>=52.0 && id<=54.0)) {
 		glow += base*(id==52.0 ? 1.31 : .45);
 	}

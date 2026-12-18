@@ -164,6 +164,14 @@ func _ready() -> void:
 			sun.rotation_degrees = Vector3(-49,-32,0)
 			sun.light_energy = .74
 			sun.light_color = Color("ffe3bc")
+			if idx==0:
+				sun.rotation_degrees = Vector3(-54,158,0)
+				sun.light_energy = .84
+				sun.light_color = Color("ffe1b4")
+				sun.shadow_opacity = .49
+				sun.shadow_blur = 3.2
+				env.ambient_light_color = Color("ffede0")
+				env.ambient_light_energy = .61
 		else:
 			env.ambient_light_energy = .61
 			env.ambient_light_color = Color("e4e6ff")

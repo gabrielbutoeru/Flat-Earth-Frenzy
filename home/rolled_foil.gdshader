@@ -18,17 +18,18 @@ void fragment(){
     float id=cell.x+cell.y*4.;
     vec3 n=normalize(NORMAL);
     vec3 v=reflect(-VIEW,n);
-    float band=dot(v,vec3(.39,.89,.23));
+    float crease=sin(local.z*26.+local.x*17.+4.*sin(12.*local.y));
+    float band=dot(v,vec3(.39,.89,.23))+.053*crease;
     float broad=exp(-abs(band-.36)*4.);
     float shine=exp(-abs(band-.63)*26.)+.56*exp(-abs(band+.4)*14.);
-    float rings=length(local.xy)*290.;
+    float rings=length(local.xy)*216.;
     float brushed=sin(rings)*(1.-smoothstep(.72,3.,fwidth(rings)));
     vec3 base=mix(vec3(.107,.129,.185),vec3(.54,.587,.66),.43+.4*n.y);
     base*=.98+.088*brushed;
     base*=.91+.079*sin(local.z*132.)*(1.-smoothstep(.011,.026,fwidth(local.z)));
     if(abs(local.z)>.339) {
         float rad=length(local.xy);
-        base=vec3(.26,.291,.345)*(.91+.139*brushed+.64*smoothstep(.19,.304,rad));
+        base=vec3(.333,.372,.398)*(.86+.23*brushed+.64*smoothstep(.16,.3,rad));
         shine*=.27;
         broad*=.46;
         shine+=.313*pow(max(0.,dot(normalize(local.xy),vec2(.707,.707))),6.);
@@ -41,6 +42,7 @@ void fragment(){
     }
     if(id==0. || id==15.) {
         ALBEDO=(id==0.?vec3(.083,.041,.03):vec3(.31,.142,.054))*(1.+n.y*.25);
-        EMISSION=vec3(.018,.006,.003);
+        if (id==0.) ALBEDO*=.17+.77*smoothstep(.19,.36,abs(local.z));
+        EMISSION=vec3(.012,.006,.003);
     }
 }

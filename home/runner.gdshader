@@ -3,6 +3,11 @@ render_mode diffuse_lambert, specular_disabled, cull_disabled;
 uniform vec3 felt : source_color = vec3(.055,.435,.46);
 uniform vec3 piping : source_color = vec3(.97,.754,.358);
 uniform sampler2D fibres : repeat_enable, filter_linear_mipmap_anisotropic;
+#include "res://home/clerestory.gdshaderinc"
+varying vec2 world_xz;
+void vertex() {
+	world_xz=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+}
 uniform bool yard = false;
 void fragment() {
 	float edge = abs(UV.y);
@@ -10,10 +15,10 @@ void fragment() {
 	float binding = smoothstep(.83-w,.83+w,edge)-smoothstep(.885-w,.885+w,edge);
 	float ticks = smoothstep(.68-w,.68+w,edge)-smoothstep(.704-w,.704+w,edge);
 	float blend = 1.-smoothstep(.018,.19,w);
-	float v = abs(fract(UV.x/5.6+.5)-.5)*5.6;
-	float dist = abs(v+edge*1.25-.36);
+	float v = abs(fract(UV.x/3.65+.5)-.5)*3.65;
+	float dist = abs(v+edge*1.12-.413);
 	float stitch = 1.-smoothstep(.04,.04+max(.012,fwidth(dist)),dist);
-	float weave = .325*(texture(fibres,UV*vec2(.414,.53)).b-.5);
+	float weave = 1.16*(texture(fibres,UV*vec2(.239,.298)).b-.5);
 	vec3 cloth = felt*(1.-.24*edge*edge+weave);
 	ALBEDO = mix(cloth,piping,clamp(binding+.55*ticks+.81*stitch,0.,1.)*blend);
 	ALBEDO *= .942+.097*cos(UV.x*.631+UV.y*.417);
@@ -22,7 +27,9 @@ void fragment() {
 		float seam=smoothstep(.011,.079,cut);
 		float hem=1.-smoothstep(.012,.036,abs(cut-.116));
 		ALBEDO=mix(ALBEDO,piping,.83*hem*blend);
-		ALBEDO*=.71+.29*seam;
+		vec2 light_pair=floor_light(world_xz);
+		ALBEDO*=(.73+.27*seam)*light_pair.x*(.97-.11*smoothstep(.945,1.,edge));
+		EMISSION=ALBEDO*vec3(.39,.251,.161)*light_pair.y;
 	}
 	if (yard) {
 		// Sandstone pavers, with rounded corners and occasional shallow fissures.

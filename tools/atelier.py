@@ -1,7 +1,7 @@
 """Blender 4.4 --background --factory-startup --python atelier.py -- <project root>
 Build the atelier kit. Coordinates in metres, upright Y, front +Z, origin at grade.
 """
-import bpy, sys, random, json, math
+import bpy, sys, random, json, math, hashlib
 from math import sin,cos,pi,tau,atan2,hypot
 from mathutils import Vector,Euler
 from pathlib import Path
@@ -75,6 +75,13 @@ def finish(name):
     for i,uv in enumerate(coords):layer.data[i].uv=uv
     for i in smooth:mesh.polygons[i].use_smooth=True
     bake_light(mesh)
+    if name=='parlor_plant':
+        leaves=mesh.color_attributes['Contact'].data
+        for v in mesh.vertices:
+            if v.co.z>.73:
+                t=min(1.,(v.co.z-.73)*.74)
+                tint=(.029+.177*t,.196+.281*t,.087+.071*t,1.)
+                leaves[v.index].color=tuple(a*b for a,b in zip(leaves[v.index].color,tint))
     obj=bpy.data.objects.new(name,mesh)
     bpy.context.collection.objects.link(obj)
     bpy.ops.object.select_all(action='DESELECT')
@@ -87,6 +94,10 @@ def finish(name):
     js=json.loads(path.read_text())
     assert len(js['meshes'])==1 and js['images'][0]['uri']==atlas.name
     js['asset']['extras'] = {'bakedOcclusion':'COLOR_0', 'atlasPixels':4*CELL}
+    # Recolouring the atlas UVs can change only the sidecar. Godot tracks
+    # the .gltf, so invalidate these meshes even if the bounds stay identical.
+    if name.startswith(('rug','carton')) or name in ('cabinet','wainscot','bulkhead','closet','library','hanging','trestle','levelboard','cooler'):
+        js['asset']['extras']['geometry']=hashlib.sha256(path.with_suffix('.bin').read_bytes()).hexdigest()
     path.write_text(json.dumps(js,indent=2),encoding='utf8')
     print('MODEL',name,len(mesh.loop_triangles))
     objects.append(obj)
@@ -229,16 +240,30 @@ for i in [-1,1]:
     disc(i*.197,.357,.888,.061,.079,'coral')
     for j in range(3):link((i*.47,.11,.44),(i*(.43+.173*j),.063,1.06-j*.103),.043,'ink')
 finish('sweeper')
-# A soft rolled runner motif on the coin-height collectible.
-for z,r,d,c in [(0,.305,.676,'foil'),(.349,.305,.025,'silver'),(-.349,.305,.025,'silver')]:
-    disc(0,0,z,r,d,c)
-for side in [-1,1]:
-    disc(0,0,.367*side,.211,.028,'foil')
-    disc(0,0,.386*side,.139,.019,'ink')
-    disc(0,0,.397*side,.093,.014,'cocoa')
-for i in [-1,1]:
-    disc(0,0,.309*i,.309,.021,'silver')
-box((.258,-.207,0),(.079,.252,.656),'foil',(0,0,-.39),.015)
+# One revolved profile, with a hollow kraft tube and fine turned end faces.
+profile=[(.296,-.357),(.306,-.342),(.306,.342),(.296,.357),
+         (.134,.357),(.126,.361),(.102,.361),(.102,-.361),
+         (.126,-.361),(.134,-.357)]
+rows=[]
+segments=20
+for r,z in profile:
+    rows.append([vertex((r*cos(j*tau/segments),r*sin(j*tau/segments),z)) for j in range(segments)])
+for i,col in enumerate(('silver','foil','silver','silver','cocoa','cocoa','ink','cocoa','cocoa','silver')):
+    lower,upper=rows[i],rows[(i+1)%len(rows)]
+    for j in range(segments):
+        face([lower[j-1],lower[j],upper[j],upper[j-1]],col,soft=i==1)
+# A free, gently rippled sheet breaks up the cylindrical silhouette.
+last=None
+for i,(x,y) in enumerate(((.282,.05),(.321,-.074),(.354,-.246),(.421,-.378),(.476,-.412))):
+    row=[]
+    for j in range(7):
+        z=(j-3)*.112
+        row.append([vertex((x+.013*sin(j*2.7+.63*i)+h,y+.015*cos(j*2+i)-h,z)) for h in (0,.003)])
+    if last:
+        for j in range(6):
+            face([last[j][1],last[j+1][1],row[j+1][1],row[j][1]],'foil')
+            face([row[j][0],row[j+1][0],last[j+1][0],last[j][0]],'foil')
+    last=row
 # Two tiny four-point glints travel in the same instanced draw as the foil.
 for x,y in [(-.404,.232),(.363,-.321)]:
     center=vertex((x,y,.318))
@@ -267,7 +292,7 @@ box((0,-.35,0),(4,.26,20),'brass')
 box((0,-.11,0),(4,.22,20),'birch')
 finish('floor')
 # Riveted cabinet doors with horizontal vent lines.
-case(0,2.281,0,1.652,2.221,1.391,.163,'aqua',.061)
+case(0,2.281,0,1.652,2.221,1.391,.163,'wool',.061)
 for y,h in [(1.412,1.318),(2.251,.791)]:
     case(0,y,.708,1.568,h,.194,.087,'cream',.037)
     case(.539,y-.163,.849,.076,.326,.124,.036,'brass')

@@ -414,6 +414,7 @@ func furnish(course: Dictionary, kit, get_floor: Callable) -> void:
 func rooms(course: Dictionary, get_floor: Callable) -> void:
 	var shading := preload("res://home/house_shade.gd").new().build(course)
 	oak_floor.set_shader_parameter("contact_map",shading)
+	fabric.set_shader_parameter("contact_map",shading)
 	for n in range(-1,ceili(course.exit/12.0)+2):
 		var x := n*12.0
 		var stage := int(course.cp.filter(func(v):return x>=v).size())
@@ -531,10 +532,12 @@ func _make_path(course: Dictionary, get_floor: Callable, yard: bool) -> void:
 	cloth.set_shader_parameter("yard",yard)
 	cloth.set_shader_parameter("fibres",DETAIL)
 	if not yard:
+		cloth.set_shader_parameter("contact_map",oak_floor.get_shader_parameter("contact_map"))
 		cloth.set_shader_parameter("felt",Color(course.orbit.colors[0]))
 		cloth.set_shader_parameter("piping",Color(course.orbit.colors[1]))
 	var geo := SurfaceTool.new()
 	geo.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var guide: Dictionary = course.orbit.get("runner_path",course.orbit)
 	var stop := float(course.hall.to) if course.has("hall") and not yard else float(course.exit)
 	for i in course.steps.size():
 		var a: Array = course.steps[i]
@@ -544,6 +547,8 @@ func _make_path(course: Dictionary, get_floor: Callable, yard: bool) -> void:
 			var kind: String = course.steps[i+1][2]
 			if kind=="spring": end -= 4.04
 			if kind=="ramp": end -= 8.04
+		if not yard and course.orbit.has("runner"):
+			x = maxf(x,course.orbit.runner[0][0])
 		if yard: x = maxf(x,course.garden.span[0])
 		if x>=end: continue
 		var height := float(get_floor.call(x))+(.064 if yard else (.014 if course.has("cartons") else .027))
@@ -557,8 +562,8 @@ func _make_path(course: Dictionary, get_floor: Callable, yard: bool) -> void:
 			if yard and absf((x+next)*.5-course.crossing.x)<4.26:
 				x = next
 				continue
-			var left := route_z(course.orbit,x)
-			var right := route_z(course.orbit,next)
+			var left := route_z(guide,x)
+			var right := route_z(guide,next)
 			for j in [0,2,1,1,2,3]:
 				var u := x if j<2 else next
 				var v := -1.0 if j%2==0 else 1.0

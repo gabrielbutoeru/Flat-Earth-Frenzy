@@ -68,10 +68,10 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 1234,
+      "count": 1850,
       "max": [
         0.9850626587867737,
-        2.0910000801086426,
+        2.0980000495910645,
         0.7773754000663757
       ],
       "min": [
@@ -84,58 +84,58 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 1234,
+      "count": 1850,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 1234,
+      "count": 1850,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 1234,
+      "count": 1850,
       "normalized": true,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5123,
-      "count": 2640,
+      "count": 3564,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 14808,
+      "byteLength": 22200,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 14808,
-      "byteOffset": 14808,
+      "byteLength": 22200,
+      "byteOffset": 22200,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9872,
-      "byteOffset": 29616,
+      "byteLength": 14800,
+      "byteOffset": 44400,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9872,
-      "byteOffset": 39488,
+      "byteLength": 14800,
+      "byteOffset": 59200,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 5280,
-      "byteOffset": 49360,
+      "byteLength": 7128,
+      "byteOffset": 74000,
       "target": 34963
     }
   ],
@@ -147,7 +147,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 54640,
+      "byteLength": 81128,
       "uri": "parlor_plant.bin"
     }
   ]

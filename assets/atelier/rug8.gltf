@@ -4,7 +4,8 @@
     "version": "2.0",
     "extras": {
       "bakedOcclusion": "COLOR_0",
-      "atlasPixels": 1024
+      "atlasPixels": 1024,
+      "geometry": "a3b266e143fbc3eae87384ef16112f0f382df71eddc970a6ca020002af53b0e7"
     }
   },
   "scene": 0,

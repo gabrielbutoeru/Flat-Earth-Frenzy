@@ -3,6 +3,7 @@ render_mode diffuse_lambert_wrap;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 uniform bool asphalt = false;
 uniform sampler2D fibres : repeat_enable, filter_linear_mipmap;
+#include "res://home/clerestory.gdshaderinc"
 uniform bool woven=false;
 uniform bool facade=false;
 uniform bool apron = false;
@@ -32,7 +33,7 @@ void fragment() {
 		vec2 grain_uv=vec2(local.x+.35*local.z,local.y+.83*local.z);
 		float grain = texture(fibres,grain_uv*vec2(.46,.656)).r;
 		color=mix(color,(id==7.?vec3(.777,.458,.237):vec3(.36,.138,.068))*COLOR.rgb,.59);
-		color *= .804+.364*grain;
+		color *= .739+.531*grain;
 	}
 	if (id==1. && up>.98 && asphalt) {
 		float aggregate = texture(fibres,world.xz*.087).g;
@@ -64,10 +65,11 @@ void fragment() {
 		color += vec3(.051,.061,.071)*smoothstep(.29,.348,diagonal);
 	}
 	if(woven) {
-		float thread = texture(fibres,world.xz*.49).b;
+		float thread = texture(fibres,world.xz*.228).b;
 		color = mix(color,textureLod(atlas,(cell+.5)*.25,3.).rgb,.78);
-		color *= (.571+.534*thread);
-		color=mix(color,vec3(.38,.178,.089),.078);
+		color *= (.472+.892*thread);
+		vec2 light_pair=floor_light(world.xz);
+		color=mix(color,vec3(.38,.178,.089),.082)*light_pair.x*(1.+.291*light_pair.y);
 	}
 	if (asphalt && (id==7. || id==14.) && up>.85 && abs(world.x)>5.71) {
 		vec2 tile=vec2((abs(world.x)-5.998)*.713,world.z*.5);
@@ -81,8 +83,8 @@ void fragment() {
 	}
 	float satin = float(id==6. || id==11. || id==12.);
 	float fresnel = 1.-max(0.,dot(NORMAL,VIEW));
-	ALBEDO = color*mix(vec3(.69,.78,.96),vec3(1.02,1.,.96),smoothstep(-.7,1.,up));
+	ALBEDO = color*mix(vec3(.754,.724,.709),vec3(1.02,1.,.96),smoothstep(-.7,1.,up));
 	SPECULAR = mix(.113,.24,satin);
 	ROUGHNESS = mix(.74,.37,satin);
-	EMISSION = vec3(.55,.82,1.)*.057*fresnel*fresnel*fresnel+color*(id==3. ? (light_on ? .9 : .16) : .042);
+	EMISSION = vec3(.55,.82,1.)*.057*fresnel*fresnel*fresnel+color*(id==3. ? (light_on ? 1.14 : .55) : .042);
 }
